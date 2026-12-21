@@ -1,0 +1,1128 @@
+asyncapi: 3.0.0
+id: https://swiftdash.local/contracts/asyncapi/kafka-events.yaml
+info:
+  title: SwiftDash Kafka Event Contracts
+  description: |
+    Kafka topics, schemas, consumer groups, and DLQ policy for the SwiftDash
+    delivery platform. All events carry an idempotency key (`eventId`) and are
+    produced via the transactional outbox pattern where applicable.
+  version: 1.0.0-mvp
+servers:
+  kafka-local:
+    url: localhost:9092
+    protocol: kafka
+    description: Local Kafka (Docker Compose)
+  kafka-prod:
+    url: msk.swiftdash.local:9092
+    protocol: kafka
+    description: Production MSK (AWS)
+defaultContentType: application/json
+tags:
+  - name: orders
+  - name: payments
+  - name: dispatch
+  - name: driver-location
+  - name: notifications
+  - name: outbox
+  - name: saga
+channels:
+  # ---------------------------------------------------------------- orders
+  orders.events:
+    subscribe:
+      summary: Order lifecycle events (created, confirmed, preparing, ...)
+      tags: [orders]
+      bindings:
+        kafka:
+          topic: orders.events
+          partitions: 24
+          key: order_id
+          groups:
+            order-service:
+              bindings:
+                kafka:
+                  groupId: order-service
+            payment-service:
+              bindings:
+                kafka:
+                  groupId: payment-service
+            dispatch-location-service:
+              bindings:
+                kafka:
+                  groupId: dispatch-location-service
+            notification-service:
+              bindings:
+                kafka:
+                  groupId: notification-service
+      messages:
+        order.created:
+          $ref: '#/components/messages/OrderCreated'
+        order.confirmed:
+          $ref: '#/components/messages/OrderConfirmed'
+        order.preparing:
+          $ref: '#/components/messages/OrderPreparing'
+        order.ready_for_pickup:
+          $ref: '#/components/messages/OrderReadyForPickup'
+        order.picked_up:
+          $ref: '#/components/messages/OrderPickedUp'
+        order.out_for_delivery:
+          $ref: '#/components/messages/OrderOutForDelivery'
+        order.delivered:
+          $ref: '#/components/messages/OrderDelivered'
+        order.completed:
+          $ref: '#/components/messages/OrderCompleted'
+        order.cancelled:
+          $ref: '#/components/messages/OrderCancelled'
+        order.payment_failed:
+          $ref: '#/components/messages/OrderPaymentFailed'
+  orders.events.dlq:
+    subscribe:
+      summary: Dead-letter queue for orders.events
+      tags: [orders]
+      bindings:
+        kafka:
+          topic: orders.events.dlq
+          partitions: 6
+          key: order_id
+          groups:
+            order-service-dlq:
+              bindings:
+                kafka:
+                  groupId: order-service-dlq
+  # ------------------------------------------------------------- payments
+  payments.events:
+    subscribe:
+      summary: Payment lifecycle events (pending, paid, failed, refunded)
+      tags: [payments]
+      bindings:
+        kafka:
+          topic: payments.events
+          partitions: 24
+          key: payment_id
+          groups:
+            payment-service:
+              bindings:
+                kafka:
+                  groupId: payment-service
+            order-service:
+              bindings:
+                kafka:
+                  groupId: order-service
+      messages:
+        payment.created:
+          $ref: '#/components/messages/PaymentCreated'
+        payment.pending:
+          $ref: '#/components/messages/PaymentPending'
+        payment.paid:
+          $ref: '#/components/messages/PaymentPaid'
+        payment.failed:
+          $ref: '#/components/messages/PaymentFailed'
+        payment.refunded:
+          $ref: '#/components/messages/PaymentRefunded'
+        payment.partially_refunded:
+          $ref: '#/components/messages/PaymentPartiallyRefunded'
+  payments.events.dlq:
+    subscribe:
+      summary: Dead-letter queue for payments.events
+      tags: [payments]
+      bindings:
+        kafka:
+          topic: payments.events.dlq
+          partitions: 6
+          key: payment_id
+          groups:
+            payment-service-dlq:
+              bindings:
+                kafka:
+                  groupId: payment-service-dlq
+  # ------------------------------------------------------------- dispatch
+  dispatch.events:
+    subscribe:
+      summary: Dispatch lifecycle events (offer created/accepted/expired)
+      tags: [dispatch]
+      bindings:
+        kafka:
+          topic: dispatch.events
+          partitions: 24
+          key: order_id
+          groups:
+            dispatch-location-service:
+              bindings:
+                kafka:
+                  groupId: dispatch-location-service
+            order-service:
+              bindings:
+                kafka:
+                  groupId: order-service
+            notification-service:
+              bindings:
+                kafka:
+                  groupId: notification-service
+      messages:
+        dispatch.created:
+          $ref: '#/components/messages/DispatchCreated'
+        dispatch.offered:
+          $ref: '#/components/messages/DispatchOffered'
+        dispatch.offer_accepted:
+          $ref: '#/components/messages/DispatchOfferAccepted'
+        dispatch.offer_rejected:
+          $ref: '#/components/messages/DispatchOfferRejected'
+        dispatch.offer_expired:
+          $ref: '#/components/messages/DispatchOfferExpired'
+        dispatch.driver_offline:
+          $ref: '#/components/messages/DispatchDriverOffline'
+  dispatch.events.dlq:
+    subscribe:
+      summary: Dead-letter queue for dispatch.events
+      tags: [dispatch]
+      bindings:
+        kafka:
+          topic: dispatch.events.dlq
+          partitions: 6
+          key: order_id
+          groups:
+            dispatch-location-service-dlq:
+              bindings:
+                kafka:
+                  groupId: dispatch-location-service-dlq
+  # --------------------------------------------------------- driver GPS
+  driver.location:
+    subscribe:
+      summary: Live driver GPS stream (max 1 Hz per driver)
+      tags: [driver-location]
+      bindings:
+        kafka:
+          topic: driver.location
+          partitions: 32
+          key: driver_id
+          groups:
+            dispatch-location-service:
+              bindings:
+                kafka:
+                  groupId: dispatch-location-service
+            notification-service:
+              bindings:
+                kafka:
+                  groupId: notification-service
+      messages:
+        driver.location.updated:
+          $ref: '#/components/messages/DriverLocationUpdated'
+  driver.location.dlq:
+    subscribe:
+      summary: Dead-letter queue for driver.location
+      tags: [driver-location]
+      bindings:
+        kafka:
+          topic: driver.location.dlq
+          partitions: 6
+          key: driver_id
+          groups:
+            dispatch-location-service-dlq:
+              bindings:
+                kafka:
+                  groupId: dispatch-location-service-dlq
+  # ------------------------------------------------------- notifications
+  notifications.dispatch:
+    subscribe:
+      summary: Notification dispatch commands from services
+      tags: [notifications]
+      bindings:
+        kafka:
+          topic: notifications.dispatch
+          partitions: 12
+          key: user_id
+          groups:
+            notification-service:
+              bindings:
+                kafka:
+                  groupId: notification-service
+      messages:
+        notification.send:
+          $ref: '#/components/messages/NotificationSend'
+  notifications.dispatch.dlq:
+    subscribe:
+      summary: Dead-letter queue for notifications.dispatch
+      tags: [notifications]
+      bindings:
+        kafka:
+          topic: notifications.dispatch.dlq
+          partitions: 6
+          key: user_id
+          groups:
+            notification-service-dlq:
+              bindings:
+                kafka:
+                  groupId: notification-service-dlq
+  # ------------------------------------------------------------ outbox
+  outbox.auth-user-service:
+    subscribe:
+      summary: Transactional outbox events for auth-user-service
+      tags: [outbox]
+      bindings:
+        kafka:
+          topic: outbox.auth-user-service
+          partitions: 6
+          key: aggregate_id
+          groups:
+            order-service-outbox:
+              bindings:
+                kafka:
+                  groupId: order-service-outbox
+      messages:
+        outbox.event:
+          $ref: '#/components/messages/OutboxEvent'
+  outbox.restaurant-menu-service:
+    subscribe:
+      summary: Transactional outbox events for restaurant-menu-service
+      tags: [outbox]
+      bindings:
+        kafka:
+          topic: outbox.restaurant-menu-service
+          partitions: 6
+          key: aggregate_id
+          groups:
+            order-service-outbox:
+              bindings:
+                kafka:
+                  groupId: order-service-outbox
+      messages:
+        outbox.event:
+          $ref: '#/components/messages/OutboxEvent'
+  outbox.order-service:
+    subscribe:
+      summary: Transactional outbox events for order-service
+      tags: [outbox]
+      bindings:
+        kafka:
+          topic: outbox.order-service
+          partitions: 12
+          key: aggregate_id
+          groups:
+            order-service-outbox:
+              bindings:
+                kafka:
+                  groupId: order-service-outbox
+      messages:
+        outbox.event:
+          $ref: '#/components/messages/OutboxEvent'
+  outbox.payment-service:
+    subscribe:
+      summary: Transactional outbox events for payment-service
+      tags: [outbox]
+      bindings:
+        kafka:
+          topic: outbox.payment-service
+          partitions: 6
+          key: aggregate_id
+          groups:
+            order-service-outbox:
+              bindings:
+                kafka:
+                  groupId: order-service-outbox
+      messages:
+        outbox.event:
+          $ref: '#/components/messages/OutboxEvent'
+  outbox.dispatch-location-service:
+    subscribe:
+      summary: Transactional outbox events for dispatch-location-service
+      tags: [outbox]
+      bindings:
+        kafka:
+          topic: outbox.dispatch-location-service
+          partitions: 6
+          key: aggregate_id
+          groups:
+            order-service-outbox:
+              bindings:
+                kafka:
+                  groupId: order-service-outbox
+      messages:
+        outbox.event:
+          $ref: '#/components/messages/OutboxEvent'
+  outbox.notification-service:
+    subscribe:
+      summary: Transactional outbox events for notification-service
+      tags: [outbox]
+      bindings:
+        kafka:
+          topic: outbox.notification-service
+          partitions: 6
+          key: aggregate_id
+          groups:
+            order-service-outbox:
+              bindings:
+                kafka:
+                  groupId: order-service-outbox
+      messages:
+        outbox.event:
+          $ref: '#/components/messages/OutboxEvent'
+  outbox.*.dlq:
+    subscribe:
+      summary: Dead-letter queues for outbox topics (one per service)
+      tags: [outbox]
+      bindings:
+        kafka:
+          topic: outbox.{service}.dlq
+          partitions: 3
+          key: aggregate_id
+          groups:
+            outbox-{service}-dlq:
+              bindings:
+                kafka:
+                  groupId: outbox-{service}-dlq
+      messages:
+        outbox.event:
+          $ref: '#/components/messages/OutboxEvent'
+  # ----------------------------------------------------------------- saga
+  saga.commands:
+    subscribe:
+      summary: Saga commands (reserve_payment, assign_driver, confirm_order)
+      tags: [saga]
+      bindings:
+        kafka:
+          topic: saga.commands
+          partitions: 12
+          key: saga_id
+          groups:
+            order-service:
+              bindings:
+                kafka:
+                  groupId: order-service
+      messages:
+        saga.command.reserve_payment:
+          $ref: '#/components/messages/SagaCommand'
+        saga.command.assign_driver:
+          $ref: '#/components/messages/SagaCommand'
+        saga.command.confirm_order:
+          $ref: '#/components/messages/SagaCommand'
+        saga.command.refund_payment:
+          $ref: '#/components/messages/SagaCommand'
+        saga.command.release_driver:
+          $ref: '#/components/messages/SagaCommand'
+        saga.command.cancel_order:
+          $ref: '#/components/messages/SagaCommand'
+  saga.commands.dlq:
+    subscribe:
+      summary: Dead-letter queue for saga.commands
+      tags: [saga]
+      bindings:
+        kafka:
+          topic: saga.commands.dlq
+          partitions: 6
+          key: saga_id
+          groups:
+            order-service-saga-dlq:
+              bindings:
+                kafka:
+                  groupId: order-service-saga-dlq
+  saga.replies:
+    subscribe:
+      summary: Saga replies (step completed / step failed)
+      tags: [saga]
+      bindings:
+        kafka:
+          topic: saga.replies
+          partitions: 12
+          key: saga_id
+          groups:
+            order-service:
+              bindings:
+                kafka:
+                  groupId: order-service
+      messages:
+        saga.reply.step_completed:
+          $ref: '#/components/messages/SagaReply'
+        saga.reply.step_failed:
+          $ref: '#/components/messages/SagaReply'
+  saga.replies.dlq:
+    subscribe:
+      summary: Dead-letter queue for saga.replies
+      tags: [saga]
+      bindings:
+        kafka:
+          topic: saga.replies.dlq
+          partitions: 6
+          key: saga_id
+          groups:
+            order-service-saga-dlq:
+              bindings:
+                kafka:
+                  groupId: order-service-saga-dlq
+
+components:
+  schemas:
+    # ------------------------------------------------------------- base
+    EventEnvelope:
+      type: object
+      required: [eventId, eventType, occurredAt, aggregateId, aggregateType]
+      properties:
+        eventId:
+          type: string
+          format: uuid
+          description: Idempotency key; deduplicated within 24h
+        eventType:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+        aggregateId:
+          type: string
+          format: uuid
+        aggregateType:
+          type: string
+        sourceService:
+          type: string
+        traceId:
+          type: string
+        correlationId:
+          type: string
+          nullable: true
+        sagaId:
+          type: string
+          format: uuid
+          nullable: true
+        schemaVersion:
+          type: string
+          default: "1.0"
+    # ------------------------------------------------------------- order
+    OrderCreated:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [orderId, customerUserId, restaurantId, total, status]
+          properties:
+            orderId:
+              type: string
+              format: uuid
+            customerUserId:
+              type: string
+              format: uuid
+            restaurantId:
+              type: string
+              format: uuid
+            subtotal:
+              type: number
+              format: decimal
+            deliveryFee:
+              type: number
+              format: decimal
+            tax:
+              type: number
+              format: decimal
+            tip:
+              type: number
+              format: decimal
+            total:
+              type: number
+              format: decimal
+            paymentStatus:
+              type: string
+              enum: [pending, paid, failed, refunded, partially_refunded]
+            status:
+              type: string
+              enum: [created, confirmed, preparing, ready_for_pickup, picked_up, out_for_delivery, delivered, completed, cancelled, payment_failed]
+            etaMin:
+              type: integer
+              nullable: true
+    OrderConfirmed:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [orderId, status, confirmedAt]
+          properties:
+            orderId:
+              type: string
+              format: uuid
+            status:
+              type: string
+            confirmedAt:
+              type: string
+              format: date-time
+    OrderPreparing:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [orderId, status]
+          properties:
+            orderId:
+              type: string
+              format: uuid
+            status:
+              type: string
+    OrderReadyForPickup:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [orderId, status, readyAt]
+          properties:
+            orderId:
+              type: string
+              format: uuid
+            status:
+              type: string
+            readyAt:
+              type: string
+              format: date-time
+    OrderPickedUp:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [orderId, driverUserId, pickedUpAt]
+          properties:
+            orderId:
+              type: string
+              format: uuid
+            driverUserId:
+              type: string
+              format: uuid
+            pickedUpAt:
+              type: string
+              format: date-time
+    OrderOutForDelivery:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [orderId, driverUserId]
+          properties:
+            orderId:
+              type: string
+              format: uuid
+            driverUserId:
+              type: string
+              format: uuid
+    OrderDelivered:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [orderId, driverUserId, deliveredAt]
+          properties:
+            orderId:
+              type: string
+              format: uuid
+            driverUserId:
+              type: string
+              format: uuid
+            deliveredAt:
+              type: string
+              format: date-time
+            proofOfDelivery:
+              type: string
+              nullable: true
+    OrderCompleted:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [orderId, status, completedAt]
+          properties:
+            orderId:
+              type: string
+              format: uuid
+            status:
+              type: string
+            completedAt:
+              type: string
+              format: date-time
+    OrderCancelled:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [orderId, status, cancelledBy, cancellationReason]
+          properties:
+            orderId:
+              type: string
+              format: uuid
+            status:
+              type: string
+            cancelledBy:
+              type: string
+              enum: [customer, merchant, driver, system]
+            cancellationReason:
+              type: string
+              nullable: true
+            refundAmount:
+              type: number
+              format: decimal
+              nullable: true
+    OrderPaymentFailed:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [orderId, status, paymentStatus]
+          properties:
+            orderId:
+              type: string
+              format: uuid
+            status:
+              type: string
+            paymentStatus:
+              type: string
+    # ------------------------------------------------------------ payment
+    PaymentCreated:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [paymentId, orderId, amount, currency, status]
+          properties:
+            paymentId:
+              type: string
+              format: uuid
+            orderId:
+              type: string
+              format: uuid
+            amount:
+              type: number
+              format: decimal
+            currency:
+              type: string
+            status:
+              type: string
+            provider:
+              type: string
+    PaymentPending:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [paymentId, orderId, status]
+          properties:
+            paymentId:
+              type: string
+              format: uuid
+            orderId:
+              type: string
+              format: uuid
+            status:
+              type: string
+    PaymentPaid:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [paymentId, orderId, status]
+          properties:
+            paymentId:
+              type: string
+              format: uuid
+            orderId:
+              type: string
+              format: uuid
+            status:
+              type: string
+    PaymentFailed:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [paymentId, orderId, status]
+          properties:
+            paymentId:
+              type: string
+              format: uuid
+            orderId:
+              type: string
+              format: uuid
+            status:
+              type: string
+            failureReason:
+              type: string
+              nullable: true
+    PaymentRefunded:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [paymentId, orderId, status, refundedAmount]
+          properties:
+            paymentId:
+              type: string
+              format: uuid
+            orderId:
+              type: string
+              format: uuid
+            status:
+              type: string
+            refundedAmount:
+              type: number
+              format: decimal
+    PaymentPartiallyRefunded:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [paymentId, orderId, status, refundedAmount]
+          properties:
+            paymentId:
+              type: string
+              format: uuid
+            orderId:
+              type: string
+              format: uuid
+            status:
+              type: string
+            refundedAmount:
+              type: number
+              format: decimal
+    # ------------------------------------------------------------- dispatch
+    DispatchCreated:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [dispatchId, orderId, driverUserId]
+          properties:
+            dispatchId:
+              type: string
+              format: uuid
+            orderId:
+              type: string
+              format: uuid
+            driverUserId:
+              type: string
+              format: uuid
+    DispatchOffered:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [offerId, dispatchId, driverUserId, payout, etaMin, expiresAt]
+          properties:
+            offerId:
+              type: string
+              format: uuid
+            dispatchId:
+              type: string
+              format: uuid
+            driverUserId:
+              type: string
+              format: uuid
+            payout:
+              type: number
+              format: decimal
+            etaMin:
+              type: integer
+            expiresAt:
+              type: string
+              format: date-time
+    DispatchOfferAccepted:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [offerId, dispatchId, driverUserId, respondedAt]
+          properties:
+            offerId:
+              type: string
+              format: uuid
+            dispatchId:
+              type: string
+              format: uuid
+            driverUserId:
+              type: string
+              format: uuid
+            respondedAt:
+              type: string
+              format: date-time
+    DispatchOfferRejected:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [offerId, dispatchId, driverUserId, respondedAt]
+          properties:
+            offerId:
+              type: string
+              format: uuid
+            dispatchId:
+              type: string
+              format: uuid
+            driverUserId:
+              type: string
+              format: uuid
+            respondedAt:
+              type: string
+              format: date-time
+    DispatchOfferExpired:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [offerId, dispatchId, driverUserId]
+          properties:
+            offerId:
+              type: string
+              format: uuid
+            dispatchId:
+              type: string
+              format: uuid
+            driverUserId:
+              type: string
+              format: uuid
+    DispatchDriverOffline:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [driverUserId, orderId]
+          properties:
+            driverUserId:
+              type: string
+              format: uuid
+            orderId:
+              type: string
+              format: uuid
+    # ----------------------------------------------------------- GPS
+    DriverLocationUpdated:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [driverUserId, latitude, longitude, updatedAt]
+          properties:
+            driverUserId:
+              type: string
+              format: uuid
+            latitude:
+              type: number
+            longitude:
+              type: number
+            accuracyM:
+              type: integer
+            heading:
+              type: number
+              nullable: true
+            speedMps:
+              type: number
+              nullable: true
+            updatedAt:
+              type: string
+              format: date-time
+    # ------------------------------------------------------- notification
+    NotificationSend:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [userId, type, title, body]
+          properties:
+            userId:
+              type: string
+              format: uuid
+            type:
+              type: string
+            title:
+              type: string
+            body:
+              type: string
+            data:
+              type: object
+              additionalProperties: true
+              nullable: true
+    # ------------------------------------------------------------- outbox
+    OutboxEvent:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [payload]
+          properties:
+            payload:
+              type: object
+              additionalProperties: true
+    # ------------------------------------------------------------- saga
+    SagaCommand:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [sagaId, orderId, step, stepType]
+          properties:
+            sagaId:
+              type: string
+              format: uuid
+            orderId:
+              type: string
+              format: uuid
+            step:
+              type: string
+              enum: [reserve_payment, assign_driver, confirm_order, refund_payment, release_driver, cancel_order]
+            stepType:
+              type: string
+              enum: [command, compensation]
+            payload:
+              type: object
+              additionalProperties: true
+            deadlineAt:
+              type: string
+              format: date-time
+              nullable: true
+    SagaReply:
+      allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - type: object
+          required: [sagaId, orderId, step, outcome]
+          properties:
+            sagaId:
+              type: string
+              format: uuid
+            orderId:
+              type: string
+              format: uuid
+            step:
+              type: string
+            outcome:
+              type: string
+              enum: [completed, failed]
+            failureReason:
+              type: string
+              nullable: true
+            payload:
+              type: object
+              additionalProperties: true
+              nullable: true
+  messages:
+    OrderCreated:
+      name: order.created
+      title: Order Created
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/OrderCreated'
+    OrderConfirmed:
+      name: order.confirmed
+      title: Order Confirmed
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/OrderConfirmed'
+    OrderPreparing:
+      name: order.preparing
+      title: Order Preparing
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/OrderPreparing'
+    OrderReadyForPickup:
+      name: order.ready_for_pickup
+      title: Order Ready For Pickup
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/OrderReadyForPickup'
+    OrderPickedUp:
+      name: order.picked_up
+      title: Order Picked Up
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/OrderPickedUp'
+    OrderOutForDelivery:
+      name: order.out_for_delivery
+      title: Order Out For Delivery
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/OrderOutForDelivery'
+    OrderDelivered:
+      name: order.delivered
+      title: Order Delivered
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/OrderDelivered'
+    OrderCompleted:
+      name: order.completed
+      title: Order Completed
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/OrderCompleted'
+    OrderCancelled:
+      name: order.cancelled
+      title: Order Cancelled
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/OrderCancelled'
+    OrderPaymentFailed:
+      name: order.payment_failed
+      title: Order Payment Failed
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/OrderPaymentFailed'
+    PaymentCreated:
+      name: payment.created
+      title: Payment Created
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/PaymentCreated'
+    PaymentPending:
+      name: payment.pending
+      title: Payment Pending
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/PaymentPending'
+    PaymentPaid:
+      name: payment.paid
+      title: Payment Paid
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/PaymentPaid'
+    PaymentFailed:
+      name: payment.failed
+      title: Payment Failed
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/PaymentFailed'
+    PaymentRefunded:
+      name: payment.refunded
+      title: Payment Refunded
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/PaymentRefunded'
+    PaymentPartiallyRefunded:
+      name: payment.partially_refunded
+      title: Payment Partially Refunded
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/PaymentPartiallyRefunded'
+    DispatchCreated:
+      name: dispatch.created
+      title: Dispatch Created
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/DispatchCreated'
+    DispatchOffered:
+      name: dispatch.offered
+      title: Dispatch Offered
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/DispatchOffered'
+    DispatchOfferAccepted:
+      name: dispatch.offer_accepted
+      title: Dispatch Offer Accepted
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/DispatchOfferAccepted'
+    DispatchOfferRejected:
+      name: dispatch.offer_rejected
+      title: Dispatch Offer Rejected
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/DispatchOfferRejected'
+    DispatchOfferExpired:
+      name: dispatch.offer_expired
+      title: Dispatch Offer Expired
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/DispatchOfferExpired'
+    DispatchDriverOffline:
+      name: dispatch.driver_offline
+      title: Dispatch Driver Offline
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/DispatchDriverOffline'
+    DriverLocationUpdated:
+      name: driver.location.updated
+      title: Driver Location Updated
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/DriverLocationUpdated'
+    NotificationSend:
+      name: notification.send
+      title: Notification Send
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/NotificationSend'
+    OutboxEvent:
+      name: outbox.event
+      title: Outbox Event
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/OutboxEvent'
+    SagaCommand:
+      name: saga.command
+      title: Saga Command
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/SagaCommand'
+    SagaReply:
+      name: saga.reply
+      title: Saga Reply
+      contentType: application/json
+      schema:
+        $ref: '#/components/schemas/SagaReply'

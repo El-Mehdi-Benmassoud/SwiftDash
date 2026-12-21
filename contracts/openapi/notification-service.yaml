@@ -1,0 +1,313 @@
+openapi: 3.1.0
+info:
+  title: SwiftDash Notification Service API
+  description: |
+    Notifications, preferences, and consumption of the Kafka notifications.dispatch
+    topic. Database-per-service: notification_service (PostgreSQL). MVP delivery
+    channels: in-app and email stub.
+  version: 1.0.0-mvp
+servers:
+  - url: http://localhost:8086
+    description: Local notification-service
+  - url: https://notify.swiftdash.local
+    description: Production notification-service
+jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
+tags:
+  - name: notifications
+    description: Notifications
+  - name: preferences
+    description: Notification preferences
+  - name: health
+    description: Service health
+paths:
+  /notifications:
+    get:
+      tags: [notifications]
+      operationId: listNotifications
+      summary: List notifications for current user
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: unreadOnly
+          in: query
+          schema:
+            type: boolean
+        - $ref: '#/components/queryParameters/page'
+        - $ref: '#/components/queryParameters/size'
+      responses:
+        '200':
+          description: Paginated notifications
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotifications'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /notifications/{notificationId}:
+    get:
+      tags: [notifications]
+      operationId: getNotification
+      summary: Get a notification by id (owner or ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/pathParameters/notificationId'
+      responses:
+        '200':
+          description: Notification detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /notifications/{notificationId}/read:
+    patch:
+      tags: [notifications]
+      operationId: markNotificationRead
+      summary: Mark a notification as read (owner)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/pathParameters/notificationId'
+      responses:
+        '200':
+          description: Notification marked read
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /notifications/preferences:
+    get:
+      tags: [preferences]
+      operationId: getPreferences
+      summary: Get current user's notification preferences
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Notification preferences
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      tags: [preferences]
+      operationId: updatePreferences
+      summary: Update current user's notification preferences
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreferencesUpdateRequest'
+      responses:
+        '200':
+          description: Preferences updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preferences'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /actuator/health:
+    get:
+      tags: [health]
+      operationId: notificationHealth
+      summary: Service health
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  schemas:
+    Notification:
+      type: object
+      required: [id, userId, type, title, body, isRead, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum: [order_confirmed, order_ready, driver_assigned, driver_picked_up, driver_arrived, delivered, cancelled, refund_approved, promo, system]
+        title:
+          type: string
+        body:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+          nullable: true
+        isRead:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    Preferences:
+      type: object
+      required: [userId, emailEnabled, pushEnabled, orderUpdates, promotions]
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        emailEnabled:
+          type: boolean
+        pushEnabled:
+          type: boolean
+        orderUpdates:
+          type: boolean
+        promotions:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+    PreferencesUpdateRequest:
+      type: object
+      properties:
+        emailEnabled:
+          type: boolean
+        pushEnabled:
+          type: boolean
+        orderUpdates:
+          type: boolean
+        promotions:
+          type: boolean
+    PaginatedNotifications:
+      type: object
+      required: [content, total]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        total:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+        components:
+          type: object
+          additionalProperties: true
+  pathParameters:
+    notificationId:
+      name: notificationId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  queryParameters:
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 0
+    size:
+      name: size
+      in: query
+      schema:
+        type: integer
+        default: 20
+  responses:
+    Unauthorized:
+      description: Missing or invalid authentication
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Insufficient role/permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unprocessable:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  Error:
+    type: object
+    required: [code, message]
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+      details:
+        type: object
+        additionalProperties: true
+      timestamp:
+        type: string
+        format: date-time
+security:
+  - bearerAuth: []
+securitySchemes:
+  bearerAuth:
+    type: http
+    scheme: bearer
+    bearerFormat: JWT
+    description: JWT issued by auth-user-service

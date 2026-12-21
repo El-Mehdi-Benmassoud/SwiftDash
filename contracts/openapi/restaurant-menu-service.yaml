@@ -1,0 +1,827 @@
+openapi: 3.1.0
+info:
+  title: SwiftDash Restaurant & Menu Service API
+  description: |
+    Restaurant CRUD, menu categories/items/modifiers, online/offline toggle,
+    item availability and out-of-stock management. Database-per-service:
+    restaurant_menu_service (PostgreSQL).
+  version: 1.0.0-mvp
+servers:
+  - url: http://localhost:8082
+    description: Local restaurant-menu-service
+  - url: https://menu.swiftdash.local
+    description: Production restaurant-menu-service
+jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
+tags:
+  - name: restaurants
+    description: Restaurant management
+  - name: menu
+    description: Menu categories and items
+  - name: availability
+    description: Availability & out-of-stock
+  - name: health
+    description: Service health
+paths:
+  /restaurants:
+    get:
+      tags: [restaurants]
+      operationId: listRestaurants
+      summary: List restaurants (discovery)
+      description: |
+        Public read. Supports pagination and optional filters: cuisine,
+        online, minOrder, deliveryFee.
+      parameters:
+        - $ref: '#/components/queryParameters/page'
+        - $ref: '#/components/queryParameters/size'
+        - name: cuisine
+          in: query
+          schema:
+            type: string
+        - name: isOnline
+          in: query
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Paginated restaurant list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedRestaurants'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [restaurants]
+      operationId: createRestaurant
+      summary: Create a restaurant (MERCHANT/ADMIN)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestaurantCreateRequest'
+      responses:
+        '201':
+          description: Restaurant created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Restaurant'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /restaurants/{restaurantId}:
+    get:
+      tags: [restaurants]
+      operationId: getRestaurant
+      summary: Get a restaurant by id
+      parameters:
+        - $ref: '#/components/pathParameters/restaurantId'
+      responses:
+        '200':
+          description: Restaurant detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Restaurant'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      tags: [restaurants]
+      operationId: updateRestaurant
+      summary: Update a restaurant (owner/ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/pathParameters/restaurantId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RestaurantUpdateRequest'
+      responses:
+        '200':
+          description: Restaurant updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Restaurant'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [restaurants]
+      operationId: deleteRestaurant
+      summary: Delete a restaurant (owner/ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/pathParameters/restaurantId'
+      responses:
+        '204':
+          description: Restaurant deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /restaurants/{restaurantId}/availability:
+    patch:
+      tags: [availability]
+      operationId: setRestaurantAvailability
+      summary: Set restaurant online/offline (owner/ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/pathParameters/restaurantId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityRequest'
+      responses:
+        '200':
+          description: Availability updated; out-of-stock sync event published
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Restaurant'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /menu/categories:
+    get:
+      tags: [menu]
+      operationId: listMenuCategories
+      summary: List menu categories for a restaurant
+      parameters:
+        - name: restaurantId
+          in: query
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - $ref: '#/components/queryParameters/page'
+        - $ref: '#/components/queryParameters/size'
+      responses:
+        '200':
+          description: Paginated categories
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMenuCategories'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [menu]
+      operationId: createMenuCategory
+      summary: Create a menu category (owner/ADMIN)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuCategoryCreateRequest'
+      responses:
+        '201':
+          description: Category created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /menu/categories/{categoryId}:
+    get:
+      tags: [menu]
+      operationId: getMenuCategory
+      summary: Get a menu category
+      parameters:
+        - $ref: '#/components/pathParameters/categoryId'
+      responses:
+        '200':
+          description: Category detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuCategory'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      tags: [menu]
+      operationId: updateMenuCategory
+      summary: Update a menu category (owner/ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/pathParameters/categoryId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuCategoryUpdateRequest'
+      responses:
+        '200':
+          description: Category updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [menu]
+      operationId: deleteMenuCategory
+      summary: Delete a menu category (owner/ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/pathParameters/categoryId'
+      responses:
+        '204':
+          description: Category deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /menu/items:
+    get:
+      tags: [menu]
+      operationId: listMenuItems
+      summary: List menu items
+      parameters:
+        - name: categoryId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: restaurantId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: availableOnly
+          in: query
+          schema:
+            type: boolean
+        - $ref: '#/components/queryParameters/page'
+        - $ref: '#/components/queryParameters/size'
+      responses:
+        '200':
+          description: Paginated menu items
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMenuItems'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [menu]
+      operationId: createMenuItem
+      summary: Create a menu item (owner/ADMIN)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuItemCreateRequest'
+      responses:
+        '201':
+          description: Menu item created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /menu/items/{itemId}:
+    get:
+      tags: [menu]
+      operationId: getMenuItem
+      summary: Get a menu item
+      parameters:
+        - $ref: '#/components/pathParameters/itemId'
+      responses:
+        '200':
+          description: Menu item detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuItem'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    patch:
+      tags: [menu]
+      operationId: updateMenuItem
+      summary: Update a menu item (owner/ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/pathParameters/itemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MenuItemUpdateRequest'
+      responses:
+        '200':
+          description: Menu item updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuItem'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [menu]
+      operationId: deleteMenuItem
+      summary: Delete a menu item (owner/ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/pathParameters/itemId'
+      responses:
+        '204':
+          description: Menu item deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /menu/items/{itemId}/availability:
+    patch:
+      tags: [availability]
+      operationId: setMenuItemAvailability
+      summary: Mark a menu item available / out of stock (owner/ADMIN)
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/pathParameters/itemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AvailabilityRequest'
+      responses:
+        '200':
+          description: Availability updated; out-of-stock sync event published
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MenuItem'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /actuator/health:
+    get:
+      tags: [health]
+      operationId: menuHealth
+      summary: Service health
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  schemas:
+    Restaurant:
+      type: object
+      required: [id, ownerUserId, name, cuisine, deliveryFee, minOrder, avgPrepMin, isOnline, isActive]
+      properties:
+        id:
+          type: string
+          format: uuid
+        ownerUserId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        cuisine:
+          type: string
+        description:
+          type: string
+        deliveryFee:
+          type: number
+          format: decimal
+        minOrder:
+          type: number
+          format: decimal
+        avgPrepMin:
+          type: integer
+        coverageZoneId:
+          type: string
+          format: uuid
+        isOnline:
+          type: boolean
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    RestaurantCreateRequest:
+      type: object
+      required: [name, cuisine, deliveryFee, minOrder, avgPrepMin]
+      properties:
+        name:
+          type: string
+        cuisine:
+          type: string
+        description:
+          type: string
+        deliveryFee:
+          type: number
+          format: decimal
+        minOrder:
+          type: number
+          format: decimal
+        avgPrepMin:
+          type: integer
+        coverageZoneId:
+          type: string
+          format: uuid
+    RestaurantUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        cuisine:
+          type: string
+        description:
+          type: string
+        deliveryFee:
+          type: number
+          format: decimal
+        minOrder:
+          type: number
+          format: decimal
+        avgPrepMin:
+          type: integer
+        coverageZoneId:
+          type: string
+          format: uuid
+        isOnline:
+          type: boolean
+        isActive:
+          type: boolean
+    AvailabilityRequest:
+      type: object
+      required: [isOnline]
+      properties:
+        isOnline:
+          type: boolean
+    MenuCategory:
+      type: object
+      required: [id, restaurantId, name, sortOrder, isAvailable]
+      properties:
+        id:
+          type: string
+          format: uuid
+        restaurantId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        sortOrder:
+          type: integer
+        isAvailable:
+          type: boolean
+    MenuCategoryCreateRequest:
+      type: object
+      required: [restaurantId, name]
+      properties:
+        restaurantId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        sortOrder:
+          type: integer
+    MenuCategoryUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        sortOrder:
+          type: integer
+        isAvailable:
+          type: boolean
+    MenuItem:
+      type: object
+      required: [id, categoryId, name, price, isAvailable, isOutOfStock, sortOrder]
+      properties:
+        id:
+          type: string
+          format: uuid
+        categoryId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+          format: decimal
+        isAvailable:
+          type: boolean
+        isOutOfStock:
+          type: boolean
+        imageUrl:
+          type: string
+        sortOrder:
+          type: integer
+    MenuItemCreateRequest:
+      type: object
+      required: [categoryId, name, price]
+      properties:
+        categoryId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+          format: decimal
+        imageUrl:
+          type: string
+        sortOrder:
+          type: integer
+    MenuItemUpdateRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+          format: decimal
+        isAvailable:
+          type: boolean
+        isOutOfStock:
+          type: boolean
+        imageUrl:
+          type: string
+        sortOrder:
+          type: integer
+    PaginatedRestaurants:
+      type: object
+      required: [content, total]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Restaurant'
+        total:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+    PaginatedMenuCategories:
+      type: object
+      required: [content, total]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuCategory'
+        total:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+    PaginatedMenuItems:
+      type: object
+      required: [content, total]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/MenuItem'
+        total:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+        components:
+          type: object
+          additionalProperties: true
+  pathParameters:
+    restaurantId:
+      name: restaurantId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    categoryId:
+      name: categoryId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    itemId:
+      name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  queryParameters:
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 0
+    size:
+      name: size
+      in: query
+      schema:
+        type: integer
+        default: 20
+  responses:
+    BadRequest:
+      description: Invalid request body
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or invalid authentication
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Insufficient role/permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unprocessable:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  Error:
+    type: object
+    required: [code, message]
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+      details:
+        type: object
+        additionalProperties: true
+      timestamp:
+        type: string
+        format: date-time
+security:
+  - bearerAuth: []
+securitySchemes:
+  bearerAuth:
+    type: http
+    scheme: bearer
+    bearerFormat: JWT
+    description: JWT issued by auth-user-service

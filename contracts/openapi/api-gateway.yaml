@@ -1,0 +1,150 @@
+openapi: 3.1.0
+info:
+  title: SwiftDash API Gateway API
+  description: |
+    Edge ingress for all SwiftDash microservices. Provides route introspection
+    and health. Actual service calls are proxied through the gateway; this spec
+    documents gateway-level routes/health only.
+  version: 1.0.0-mvp
+servers:
+  - url: http://localhost:8080
+    description: Local gateway
+  - url: https://api.swiftdash.local
+    description: Production gateway
+jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
+tags:
+  - name: gateway
+    description: Gateway route introspection
+  - name: health
+    description: Gateway health
+paths:
+  /actuator/health:
+    get:
+      tags: [health]
+      operationId: gatewayHealth
+      summary: Gateway liveness
+      security: []
+      responses:
+        '200':
+          description: Gateway is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /actuator/gateway/routes:
+    get:
+      tags: [gateway]
+      operationId: listGatewayRoutes
+      summary: List configured gateway routes
+      description: |
+        Requires ADMIN role. Returns active route definitions with predicates,
+        filters, and target service URIs (lb://-style load-balanced targets).
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: List of gateway routes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GatewayRoute'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /:
+    get:
+      tags: [gateway]
+      operationId: gatewayRoot
+      summary: Gateway root
+      security: []
+      responses:
+        '200':
+          description: Gateway welcome
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Root'
+
+components:
+  schemas:
+    GatewayRoute:
+      type: object
+      required: [id, predicate, uri, order]
+      properties:
+        id:
+          type: string
+        predicate:
+          type: string
+        uri:
+          type: string
+        order:
+          type: integer
+        filters:
+          type: array
+          items:
+            type: string
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+        components:
+          type: object
+          additionalProperties: true
+    Root:
+      type: object
+      required: [service, version]
+      properties:
+        service:
+          type: string
+        version:
+          type: string
+  responses:
+    Unauthorized:
+      description: Missing or invalid authentication
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Insufficient role/permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  Error:
+    type: object
+    required: [code, message]
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+      details:
+        type: object
+        additionalProperties: true
+      timestamp:
+        type: string
+        format: date-time
+security:
+  - bearerAuth: []
+securitySchemes:
+  bearerAuth:
+    type: http
+    scheme: bearer
+    bearerFormat: JWT
+    description: JWT issued by auth-user-service; forwarded downstream via Token Relay

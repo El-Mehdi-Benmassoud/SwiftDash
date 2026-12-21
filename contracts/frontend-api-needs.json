@@ -1,0 +1,419 @@
+[
+  {
+    "screen": "Login",
+    "panel": "SHARED",
+    "route": "(auth)/login",
+    "priority": "mvp",
+    "summary": "Authenticate customer/merchant/driver/admin; issue access + refresh tokens; role-based redirect to panel root.",
+    "endpoints": [
+      { "method": "POST", "path": "/auth/login", "service": "auth-user-service", "operationId": "login", "summary": "Authenticate and issue JWT access/refresh tokens", "request": { "email": "string (email)", "password": "string" }, "response": "{ accessToken, refreshToken, tokenType, expiresIn, user: User }", "notes": "Access token held in memory; refresh token persisted to SecureStore." },
+      { "method": "GET", "path": "/auth/me", "service": "auth-user-service", "operationId": "getMe", "summary": "Current user profile (session restore on app launch)", "request": null, "response": "User { id, email, firstName, lastName, phone, role, isActive, createdAt, updatedAt }", "notes": "Bearer auth; validates SecureStore session at cold start." }
+    ],
+    "websocket_events": [],
+    "payload_shape": { "request": { "email": "sarah@example.com", "password": "sup3rsecret" }, "response": { "accessToken": "eyJ...", "refreshToken": "eyJ...", "tokenType": "Bearer", "expiresIn": 900, "user": { "id": "550e8400-e29b-41d4-a716-446655440000", "email": "sarah@example.com", "role": "CUSTOMER", "isActive": true } } },
+    "notes": "Public endpoint (no bearer auth). Failed login shows inline error from API Error schema (401)."
+  },
+  {
+    "screen": "Register",
+    "panel": "SHARED",
+    "route": "(auth)/register",
+    "priority": "mvp",
+    "summary": "Create a new customer account; auto-login on success and redirect by role.",
+    "endpoints": [
+      { "method": "POST", "path": "/auth/register", "service": "auth-user-service", "operationId": "register", "summary": "Register a new user; issues access + refresh tokens", "request": { "email": "string", "password": "string (min 8)", "firstName": "string", "lastName": "string", "phone": "string", "role": "CUSTOMER|MERCHANT|DRIVER|ADMIN (requested only; admin assigns)" }, "response": "AuthResponse { accessToken, refreshToken, tokenType, expiresIn, user }", "notes": "409 = email already registered; 422 = validation errors." }
+    ],
+    "websocket_events": [],
+    "payload_shape": { "request": { "email": "sarah@example.com", "password": "sup3rsecret", "firstName": "Sarah", "lastName": "Connor", "phone": "+15550100" }, "response": { "accessToken": "eyJ...", "refreshToken": "eyJ...", "user": { "id": "...", "email": "sarah@example.com", "role": "CUSTOMER", "isActive": true } } },
+    "notes": "Role requested at registration is overridden by ADMIN; default role is CUSTOMER."
+  },
+  {
+    "screen": "Restaurant Discovery (Home)",
+    "panel": "CUSTOMER",
+    "route": "(customer)/",
+    "priority": "mvp",
+    "summary": "Browse/search restaurants with cuisine and online filters; paginated list.",
+    "endpoints": [
+      { "method": "GET", "path": "/restaurants", "service": "restaurant-menu-service", "operationId": "listRestaurants", "summary": "List restaurants (discovery) with optional cuisine/isOnline filters", "request": { "page": "number (0)", "size": "number (20)", "cuisine": "string?", "isOnline": "boolean?" }, "response": "PaginatedRestaurants { content: Restaurant[], total, page, size }", "notes": "Public read. Restaurant { id, name, cuisine, deliveryFee, minOrder, avgPrepMin, isOnline, coverageZoneId, ... }" }
+    ],
+    "websocket_events": [
+      { "direction": "subscribe", "channel": "user:{userId}", "event": "notification.created", "summary": "Push in-app notification badge while browsing" }
+    ],
+    "payload_shape": { "request": { "page": 0, "size": 20, "cuisine": "Italian", "isOnline": true }, "response": { "content": [ { "id": "...", "name": "Luigi's", "cuisine": "Italian", "deliveryFee": 3.99, "minOrder": 15.0, "avgPrepMin": 25, "isOnline": true } ], "total": 42, "page": 0, "size": 20 } },
+    "notes": "TanStack Query stale-while-revalidate (5 min); pull-to-refresh; online badge from isOnline."
+  },
+  {
+    "screen": "Restaurant Detail",
+    "panel": "CUSTOMER",
+    "route": "(customer)/restaurants/[restaurantId]",
+    "priority": "mvp",
+    "summary": "Restaurant page: hours, fees, min order, avg prep time, online status, entry to menu.",
+    "endpoints": [
+      { "method": "GET", "path": "/restaurants/{restaurantId}", "service": "restaurant-menu-service", "operationId": "getRestaurant", "summary": "Get a restaurant by id", "request": { "restaurantId": "UUID path" }, "response": "Restaurant { id, name, cuisine, deliveryFee, minOrder, avgPrepMin, isOnline, isActive, ... }", "notes": "404 if closed/deactivated." }
+    ],
+    "websocket_events": [],
+    "payload_shape": { "request": { "restaurantId": "550e8400-e29b-41d4-a716-446655440001" }, "response": { "id": "...", "name": "Luigi's", "cuisine": "Italian", "deliveryFee": 3.99, "minOrder": 15.0, "avgPrepMin": 25, "isOnline": true, "isActive": true } },
+    "notes": "avgPrepMin used as ETA placeholder until driver assigned (dynamic ETA from tracking screen)."
+  },
+  {
+    "screen": "Menu Browsing",
+    "panel": "CUSTOMER",
+    "route": "(customer)/restaurants/[restaurantId]/menu",
+    "priority": "mvp",
+    "summary": "Browse categories and items with prices; out-of-stock badges; add to cart.",
+    "endpoints": [
+      { "method": "GET", "path": "/menu/categories", "service": "restaurant-menu-service", "operationId": "listMenuCategories", "summary": "List menu categories for a restaurant", "request": { "restaurantId": "UUID query (required)", "page": "number", "size": "number" }, "response": "PaginatedMenuCategories { content: MenuCategory[], total, page, size }", "notes": "MenuCategory { id, restaurantId, name, description, sortOrder, isAvailable }" },
+      { "method": "GET", "path": "/menu/items", "service": "restaurant-menu-service", "operationId": "listMenuItems", "summary": "List menu items (optional category/restaurant/availableOnly filters)", "request": { "categoryId": "UUID?", "restaurantId": "UUID?", "availableOnly": "boolean?", "page": "number", "size": "number" }, "response": "PaginatedMenuItems { content: MenuItem[], total, page, size }", "notes": "MenuItem { id, categoryId, name, description, price, isAvailable, isOutOfStock, imageUrl, sortOrder }" }
+    ],
+    "websocket_events": [
+      { "direction": "subscribe", "channel": "outbox.restaurant-menu-service", "event": "outofstock.item", "summary": "Item marked out of stock → badge + cart line flagged in real time" },
+      { "direction": "subscribe", "channel": "outbox.restaurant-menu-service", "event": "item.available", "summary": "Item back in stock → badge cleared" }
+    ],
+    "payload_shape": { "request": { "restaurantId": "...", "availableOnly": false }, "response": { "content": [ { "id": "...", "categoryId": "...", "name": "Margherita Pizza", "price": 14.5, "isAvailable": true, "isOutOfStock": false, "imageUrl": "https://...", "sortOrder": 1 } ], "total": 18 } },
+    "notes": "Out-of-stock WS event updates menu within seconds; add-to-cart disabled for out-of-stock items."
+  },
+  {
+    "screen": "Cart",
+    "panel": "CUSTOMER",
+    "route": "(customer)/cart",
+    "priority": "mvp",
+    "summary": "Cart contents with optimistic qty/notes/remove; price roll-up; persisted across sessions.",
+    "endpoints": [
+      { "method": "GET", "path": "/cart", "service": "order-service", "operationId": "getCart", "summary": "Get current user's cart", "request": null, "response": "Cart { id, userId, restaurantId, version, items: CartItem[], updatedAt }", "notes": "Bearer auth." },
+      { "method": "POST", "path": "/cart/items", "service": "order-service", "operationId": "addCartItem", "summary": "Add item to cart", "request": "CartItemRequest { menuItemId, quantity (min 1), notes? }", "response": "Cart", "notes": "409 = out of stock or concurrent edit conflict." },
+      { "method": "PATCH", "path": "/cart/items/{itemId}", "service": "order-service", "operationId": "updateCartItem", "summary": "Update cart item quantity", "request": "CartItemUpdateRequest { quantity (min 0) }", "response": "Cart", "notes": "quantity 0 = remove; 404 if item gone." },
+      { "method": "DELETE", "path": "/cart/items/{itemId}", "service": "order-service", "operationId": "removeCartItem", "summary": "Remove item from cart", "request": { "itemId": "UUID path" }, "response": "Cart", "notes": "" }
+    ],
+    "websocket_events": [
+      { "direction": "subscribe", "channel": "outbox.restaurant-menu-service", "event": "outofstock.item", "summary": "Flag cart line item out of stock and block checkout until resolved" }
+    ],
+    "payload_shape": { "request": { "menuItemId": "...", "quantity": 2, "notes": "extra cheese" }, "response": { "id": "...", "userId": "...", "restaurantId": "...", "version": 3, "items": [ { "id": "...", "menuItemId": "...", "quantity": 2, "unitPrice": 14.5, "notes": "extra cheese" } ], "updatedAt": "2026-12-21T10:00:00Z" } },
+    "notes": "Optimistic local updates (Zustand + SecureStore) rolled back on error; versioned to detect concurrent edits (409 at checkout)."
+  },
+  {
+    "screen": "Checkout",
+    "panel": "CUSTOMER",
+    "route": "(customer)/checkout",
+    "priority": "mvp",
+    "summary": "Delivery address, payment method, tip, promo code, order total; place order via cart checkout.",
+    "endpoints": [
+      { "method": "POST", "path": "/cart/checkout", "service": "order-service", "operationId": "checkout", "summary": "Checkout cart into an order (created state); reserves payment via Saga; clears cart", "request": "CheckoutRequest { idempotencyKey (UUID client-generated), deliveryAddress, tip (default 0), promoCode?, paymentMethodId }", "response": "Order { id, status=created, subtotal, deliveryFee, tax, tip, total, paymentStatus=pending, items[], ... }", "notes": "Idempotency key prevents duplicate orders on retry. 402 = payment failed; 409 = out of stock / duplicate idempotency key." },
+      { "method": "POST", "path": "/admin/promotions/validate", "service": "admin-service", "operationId": "validatePromotion", "summary": "Validate a promo code and compute discount", "request": "PromotionValidateRequest { code, ... }", "response": "PromotionValidateResponse { discount, valid }", "notes": "Frozen contract (admin-service.yaml) but ADMIN-scoped; customer checkout applies promo via CheckoutRequest.promoCode instead. Promo field optional; degrades gracefully." }
+    ],
+    "websocket_events": [
+      { "direction": "subscribe", "channel": "user:{userId}", "event": "payment.failed", "summary": "Payment declined → offer retry-payment UI; order → payment_failed" },
+      { "direction": "subscribe", "channel": "user:{userId}", "event": "order.payment_failed", "summary": "Order moved to payment_failed state" }
+    ],
+    "payload_shape": { "request": { "idempotencyKey": "a1b2...-uuid", "deliveryAddress": "123 Main St, Apt 4", "tip": 3.0, "promoCode": "SAVE10", "paymentMethodId": "pm_visa_1234" }, "response": { "id": "9f1c...-uuid", "status": "created", "subtotal": 29.0, "deliveryFee": 3.99, "tax": 2.62, "tip": 3.0, "total": 38.61, "paymentStatus": "pending", "etaMin": null } },
+    "notes": "Payment capture is server-side Saga (order-service → payment-service); frontend only places the order. 409 handled with replace/remove options for out-of-stock lines."
+  },
+  {
+    "screen": "Order Tracking",
+    "panel": "CUSTOMER",
+    "route": "(customer)/tracking/[orderId]",
+    "priority": "mvp",
+    "summary": "Live order status FSM timeline + driver map with dynamic ETA.",
+    "endpoints": [
+      { "method": "GET", "path": "/orders/{orderId}", "service": "order-service", "operationId": "getOrder", "summary": "Get an order by id (role-scoped)", "request": { "orderId": "UUID path" }, "response": "Order full detail incl. items, status, paymentStatus, etaMin", "notes": "" },
+      { "method": "GET", "path": "/orders/{orderId}/status", "service": "order-service", "operationId": "getOrderStatus", "summary": "Get current order status (lightweight poll fallback)", "request": { "orderId": "UUID path" }, "response": "OrderStatusResponse { orderId, status, paymentStatus, etaMin, driverLocationUrl? }", "notes": "Used when WS is unavailable." },
+      { "method": "GET", "path": "/dispatch/tracking/{orderId}", "service": "dispatch-location-service", "operationId": "getOrderTracking", "summary": "Get order tracking state: last-known driver location + stale flag", "request": { "orderId": "UUID path" }, "response": "TrackingState { orderId, status, driverLocation: DriverLocation, stale, etaMin? }", "notes": "Redis hot state TTL 300s; stale=true when GPS lost." }
+    ],
+    "websocket_events": [
+      { "direction": "subscribe", "channel": "order:{orderId}", "event": "order.status.changed", "summary": "Advance FSM timeline (created→confirmed→preparing→ready_for_pickup→picked_up→out_for_delivery→delivered→completed)" },
+      { "direction": "subscribe", "channel": "driver:{driverId}", "event": "driver.location.updated", "summary": "Animate driver marker; recompute dynamic ETA" },
+      { "direction": "subscribe", "channel": "order:*", "event": "driver.offline", "summary": "Driver offline mid-trip → reassignment notice + stale indicator" },
+      { "direction": "subscribe", "channel": "user:{userId}", "event": "order.delivered / order.completed", "summary": "Unlock rating screen" }
+    ],
+    "payload_shape": { "request": {}, "response": { "orderId": "...", "status": "out_for_delivery", "paymentStatus": "paid", "etaMin": 12, "driverLocation": { "driverUserId": "...", "latitude": 37.7749, "longitude": -122.4194, "updatedAt": "2026-12-21T10:05:00Z", "ttlSeconds": 300 }, "stale": false } },
+    "notes": "react-native-maps: restaurant marker, customer dropoff marker, animated driver marker, polyline merchant→customer once out_for_delivery. Stale badge when location older than TTL."
+  },
+  {
+    "screen": "Order History & Cancellation",
+    "panel": "CUSTOMER",
+    "route": "(customer)/orders",
+    "priority": "mvp",
+    "summary": "Customer's order list with status filter + pagination; cancel within valid FSM states.",
+    "endpoints": [
+      { "method": "GET", "path": "/orders", "service": "order-service", "operationId": "listOrders", "summary": "List orders (role-scoped: CUSTOMER sees own orders)", "request": { "status": "string?", "page": "number", "size": "number" }, "response": "PaginatedOrders { content: Order[], total, page, size }", "notes": "Status filter: created, confirmed, preparing, ready_for_pickup, picked_up, out_for_delivery, delivered, completed, cancelled, payment_failed." },
+      { "method": "POST", "path": "/orders/{orderId}/cancel", "service": "order-service", "operationId": "cancelOrder", "summary": "Cancel an order (allowed in created/confirmed/preparing); Saga refund compensation", "request": "CancelRequest { cancelledBy: customer, cancellationReason? }", "response": "Order (status=cancelled)", "notes": "409 = cannot cancel in current state. Full refund if paymentStatus==paid." }
+    ],
+    "websocket_events": [
+      { "direction": "subscribe", "channel": "order:{orderId}", "event": "order.cancelled", "summary": "Refresh history row + show refund banner" }
+    ],
+    "payload_shape": { "request": { "status": "delivered", "page": 0, "size": 20 }, "response": { "content": [ { "id": "...", "status": "delivered", "total": 38.61, "paymentStatus": "paid", "createdAt": "2026-12-20T19:00:00Z" } ], "total": 7 } },
+    "notes": "Cancellation refund rule: full refund if paid; partial/none per timing after preparing."
+  },
+  {
+    "screen": "Ratings & Reviews",
+    "panel": "CUSTOMER",
+    "route": "(customer)/orders/[orderId]/rate",
+    "priority": "mvp",
+    "summary": "Rate order and driver (1–5 + comment) after delivery.",
+    "endpoints": [
+      { "method": "POST", "path": "/orders/{orderId}/rating", "service": "order-service", "operationId": null, "summary": "Submit order + driver rating", "request": { "orderRating": "number 1-5", "driverRating": "number 1-5", "comment": "string?" }, "response": "{ ok }", "notes": "ENDPOINT NOT IN FROZEN CONTRACT (order-service.yaml has no rating endpoint). Marked pending contract; screen stubbed with offline-capable local draft." }
+    ],
+    "websocket_events": [],
+    "payload_shape": { "request": { "orderRating": 5, "driverRating": 4, "comment": "Great service!" }, "response": { "ok": true } },
+    "notes": "Available only after order.delivered/completed. Pending backend contract."
+  },
+  {
+    "screen": "Merchant Dashboard",
+    "panel": "MERCHANT",
+    "route": "(merchant)/dashboard",
+    "priority": "mvp",
+    "summary": "Restaurant online/offline toggle, active order count, today's summary.",
+    "endpoints": [
+      { "method": "GET", "path": "/restaurants/{restaurantId}", "service": "restaurant-menu-service", "operationId": "getRestaurant", "summary": "Restaurant profile (hours, fees, online status)", "request": { "restaurantId": "UUID path" }, "response": "Restaurant", "notes": "Owner or ADMIN." },
+      { "method": "PATCH", "path": "/restaurants/{restaurantId}/availability", "service": "restaurant-menu-service", "operationId": "setRestaurantAvailability", "summary": "Set restaurant online/offline; publishes out-of-stock sync event", "request": "AvailabilityRequest { isOnline }", "response": "Restaurant", "notes": "Going offline publishes event; new orders stop routing here." },
+      { "method": "GET", "path": "/orders", "service": "order-service", "operationId": "listOrders", "summary": "List orders (role-scoped: MERCHANT sees own restaurant's orders)", "request": { "status": "string?", "page": "number", "size": "number" }, "response": "PaginatedOrders", "notes": "Filter status=created|confirmed for inbox counts." }
+    ],
+    "websocket_events": [
+      { "direction": "subscribe", "channel": "order:{orderId}", "event": "order.status.changed", "summary": "Refresh inbox counts in real time when order status changes" },
+      { "direction": "subscribe", "channel": "outbox.restaurant-menu-service", "event": "outofstock.item", "summary": "Confirm item unavailability pushed" }
+    ],
+    "payload_shape": { "request": { "isOnline": false }, "response": { "id": "...", "name": "Luigi's", "isOnline": false } },
+    "notes": "Optimistic toggle with rollback; WS order.status.changed refreshes counts without polling."
+  },
+  {
+    "screen": "Menu Management (CRUD)",
+    "panel": "MERCHANT",
+    "route": "(merchant)/menu",
+    "priority": "mvp",
+    "summary": "CRUD categories/items; prices, descriptions, images, availability; mark out of stock.",
+    "endpoints": [
+      { "method": "GET", "path": "/menu/categories", "service": "restaurant-menu-service", "operationId": "listMenuCategories", "summary": "List categories", "request": { "restaurantId": "UUID query" }, "response": "PaginatedMenuCategories", "notes": "" },
+      { "method": "POST", "path": "/menu/categories", "service": "restaurant-menu-service", "operationId": "createMenuCategory", "summary": "Create category", "request": "MenuCategoryCreateRequest { restaurantId, name, description?, sortOrder? }", "response": "MenuCategory", "notes": "Owner/ADMIN." },
+      { "method": "PATCH", "path": "/menu/categories/{categoryId}", "service": "restaurant-menu-service", "operationId": "updateMenuCategory", "summary": "Update category", "request": "MenuCategoryUpdateRequest", "response": "MenuCategory", "notes": "" },
+      { "method": "DELETE", "path": "/menu/categories/{categoryId}", "service": "restaurant-menu-service", "operationId": "deleteMenuCategory", "summary": "Delete category", "request": { "categoryId": "UUID path" }, "response": "204", "notes": "" },
+      { "method": "GET", "path": "/menu/items", "service": "restaurant-menu-service", "operationId": "listMenuItems", "summary": "List items", "request": { "restaurantId": "UUID?", "categoryId": "UUID?" }, "response": "PaginatedMenuItems", "notes": "" },
+      { "method": "POST", "path": "/menu/items", "service": "restaurant-menu-service", "operationId": "createMenuItem", "summary": "Create item", "request": "MenuItemCreateRequest { categoryId, name, price, description?, imageUrl?, sortOrder? }", "response": "MenuItem", "notes": "" },
+      { "method": "PATCH", "path": "/menu/items/{itemId}", "service": "restaurant-menu-service", "operationId": "updateMenuItem", "summary": "Update item", "request": "MenuItemUpdateRequest", "response": "MenuItem", "notes": "" },
+      { "method": "DELETE", "path": "/menu/items/{itemId}", "service": "restaurant-menu-service", "operationId": "deleteMenuItem", "summary": "Delete item", "request": { "itemId": "UUID path" }, "response": "204", "notes": "409 if referenced by existing orders." },
+      { "method": "PATCH", "path": "/menu/items/{itemId}/availability", "service": "restaurant-menu-service", "operationId": "setMenuItemAvailability", "summary": "Mark item available / out of stock", "request": "AvailabilityRequest { isOnline: boolean (reused for availability) }", "response": "MenuItem", "notes": "Publishes outofstock.item event → removed from customer carts/menus within seconds." }
+    ],
+    "websocket_events": [
+      { "direction": "subscribe", "channel": "outbox.restaurant-menu-service", "event": "outofstock.item", "summary": "Echo confirmation of own availability toggle" }
+    ],
+    "payload_shape": { "request": { "categoryId": "...", "name": "Margherita Pizza", "price": 14.5, "isOutOfStock": false }, "response": { "id": "...", "name": "Margherita Pizza", "price": 14.5, "isAvailable": true, "isOutOfStock": false } },
+    "notes": "Optimistic updates with rollback; image URL input; required-field validation."
+  },
+  {
+    "screen": "Merchant Order Inbox",
+    "panel": "MERCHANT",
+    "route": "(merchant)/orders",
+    "priority": "mvp",
+    "summary": "New orders list; accept/reject with reason; confirm prep time.",
+    "endpoints": [
+      { "method": "GET", "path": "/orders", "service": "order-service", "operationId": "listOrders", "summary": "List orders (restaurant-scoped)", "request": { "status": "created|confirmed", "page": "number", "size": "number" }, "response": "PaginatedOrders", "notes": "" },
+      { "method": "GET", "path": "/orders/{orderId}", "service": "order-service", "operationId": "getOrder", "summary": "Order detail with items, payment, dispatch", "request": { "orderId": "UUID path" }, "response": "Order", "notes": "" },
+      { "method": "POST", "path": "/orders/{orderId}/fsm-transition", "service": "order-service", "operationId": "fsmTransition", "summary": "Advance FSM: created→confirmed→preparing→ready_for_pickup (MERCHANT-scoped)", "request": "FsmTransitionRequest { to, actor? }", "response": "Order", "notes": "409 = invalid transition for current state." },
+      { "method": "POST", "path": "/orders/{orderId}/cancel", "service": "order-service", "operationId": "cancelOrder", "summary": "Merchant cancel with reason (created/confirmed/preparing)", "request": "CancelRequest { cancelledBy: merchant, cancellationReason }", "response": "Order (cancelled)", "notes": "Triggers Saga compensation: refund payment, release driver." }
+    ],
+    "websocket_events": [
+      { "direction": "subscribe", "channel": "order:{orderId}", "event": "order.status.changed", "summary": "New order pushed to top of inbox; status stepper advances" },
+      { "direction": "subscribe", "channel": "outbox.restaurant-menu-service", "event": "outofstock.item", "summary": "Item unavailability reflected on order detail" }
+    ],
+    "payload_shape": { "request": { "to": "preparing", "actor": "merchant_user_id" }, "response": { "id": "...", "status": "preparing", "etaMin": 25 } },
+    "notes": "Accept = transition created→confirmed with estimated prep time. Reject = cancel with cancellationReason=merchant."
+  },
+  {
+    "screen": "Merchant Order Detail",
+    "panel": "MERCHANT",
+    "route": "(merchant)/orders/[orderId]",
+    "priority": "mvp",
+    "summary": "Single order view: items, payment status, dispatch state, status stepper, ready-for-pickup action.",
+    "endpoints": [
+      { "method": "GET", "path": "/orders/{orderId}", "service": "order-service", "operationId": "getOrder", "summary": "Order detail", "request": { "orderId": "UUID path" }, "response": "Order", "notes": "" },
+      { "method": "POST", "path": "/orders/{orderId}/fsm-transition", "service": "order-service", "operationId": "fsmTransition", "summary": "Mark preparing → ready_for_pickup", "request": "FsmTransitionRequest { to: ready_for_pickup }", "response": "Order", "notes": "" }
+    ],
+    "websocket_events": [
+      { "direction": "subscribe", "channel": "order:{orderId}", "event": "order.status.changed", "summary": "Driver picked up (picked_up) → hand-off complete UI" },
+      { "direction": "subscribe", "channel": "order:{orderId}", "event": "order.cancelled", "summary": "Order cancelled → clear prep screen" }
+    ],
+    "payload_shape": { "request": {}, "response": { "id": "...", "status": "ready_for_pickup", "items": [ { "menuItemId": "...", "quantity": 2 } ], "paymentStatus": "paid" } },
+    "notes": "Part of merchant order management flow; reachable from inbox."
+  },
+  {
+    "screen": "Driver Dashboard & Availability",
+    "panel": "DRIVER",
+    "route": "(driver)/dashboard",
+    "priority": "mvp",
+    "summary": "Online/offline toggle for dispatch; driver profile.",
+    "endpoints": [
+      { "method": "GET", "path": "/auth/me", "service": "auth-user-service", "operationId": "getMe", "summary": "Driver profile + role", "request": null, "response": "User { role: DRIVER, ... }", "notes": "" },
+      { "method": "PATCH", "path": "/dispatch/drivers/me/availability", "service": "dispatch-location-service", "operationId": "setDriverAvailability", "summary": "Set driver online/offline for dispatch", "request": { "isOnline": "boolean" }, "response": "{ driverUserId, isOnline }", "notes": "DRIVER only. Offline drivers are excluded from Geo matching; toggle optimistic with rollback." }
+    ],
+    "websocket_events": [
+      { "direction": "publish", "channel": "driver:{driverId}", "event": "driver.online / driver.offline", "summary": "Availability change broadcast to dispatch" },
+      { "direction": "subscribe", "channel": "offers:driver:{driverId}", "event": "dispatch.offer.created", "summary": "Incoming offer pushes to dashboard" }
+    ],
+    "payload_shape": { "request": { "isOnline": true }, "response": { "driverUserId": "...", "isOnline": true } },
+    "notes": "Role gate DRIVER only. Offline mid-trip triggers reassign flow (customer notified)."
+  },
+  {
+    "screen": "Driver Offers",
+    "panel": "DRIVER",
+    "route": "(driver)/offers",
+    "priority": "mvp",
+    "summary": "Incoming delivery offers; accept/reject with payout + ETA; 60s TTL countdown.",
+    "endpoints": [
+      { "method": "GET", "path": "/dispatch/offers", "service": "dispatch-location-service", "operationId": "listOffers", "summary": "List delivery offers (role-scoped; filter driverId, status)", "request": { "driverId": "UUID?", "status": "offered?", "page": "number", "size": "number" }, "response": "PaginatedOffers { content: Offer[], ... }", "notes": "Offer { id, dispatchId, driverUserId, status, payout, etaMin, expiresAt }" },
+      { "method": "POST", "path": "/dispatch/offers/{offerId}/respond", "service": "dispatch-location-service", "operationId": "respondToOffer", "summary": "Accept or reject a delivery offer", "request": "OfferRespondRequest { response: accept|reject }", "response": "Offer (status=accepted|rejected)", "notes": "409 = already responded or expired. Max 1 concurrent offer per driver." }
+    ],
+    "websocket_events": [
+      { "direction": "subscribe", "channel": "offers:driver:{driverId}", "event": "dispatch.offer.created", "summary": "Push offer card with 60s countdown TTL" },
+      { "direction": "subscribe", "channel": "offers:driver:{driverId}", "event": "dispatch.offer.responded", "summary": "Dismiss stale offers after respond/expire" },
+      { "direction": "subscribe", "channel": "offers:driver:{driverId}", "event": "dispatch.offer.expired", "summary": "Remove expired offer card" }
+    ],
+    "payload_shape": { "request": { "response": "accept" }, "response": { "id": "...", "status": "accepted", "payout": 8.50, "etaMin": 12, "expiresAt": "2026-12-21T10:02:00Z" } },
+    "notes": "No double-accept guard (max_concurrent_offers=1); offer auto-expires after 60s."
+  },
+  {
+    "screen": "Driver Dispatch & Navigation",
+    "panel": "DRIVER",
+    "route": "(driver)/dispatch/[dispatchId]",
+    "priority": "mvp",
+    "summary": "Route to merchant pickup, then customer dropoff; live GPS publish while on trip.",
+    "endpoints": [
+      { "method": "GET", "path": "/dispatch/tracking/{orderId}", "service": "dispatch-location-service", "operationId": "getOrderTracking", "summary": "Order tracking state: driver location + status", "request": { "orderId": "UUID path" }, "response": "TrackingState", "notes": "Seeds pickup/dropoff addresses and current status." },
+      { "method": "POST", "path": "/dispatch/location", "service": "dispatch-location-service", "operationId": "updateDriverLocation", "summary": "Publish driver GPS location (Redis Geo TTL 30s + Kafka driver.location)", "request": "DriverLocationRequest { latitude, longitude, accuracyM?, heading?, speedMps? }", "response": "DriverLocation { driverUserId, latitude, longitude, updatedAt, ttlSeconds }", "notes": "DRIVER only; driverId must match authenticated user; max 1 Hz." },
+      { "method": "GET", "path": "/dispatch/nearby", "service": "dispatch-location-service", "operationId": "findNearbyDrivers", "summary": "Find nearest online drivers near a point (GeoSEARCH)", "request": { "longitude": "number", "latitude": "number", "radiusKm?": "number (5)", "zoneId?": "UUID", "page": "number", "size": "number" }, "response": "NearbyDrivers", "notes": "Admin/ops tooling; driver screen may use for context." }
+    ],
+    "websocket_events": [
+      { "direction": "publish", "channel": "driver.location", "event": "driver.location.publish", "summary": "Client→server GPS publish every ~4s while online/trip active" },
+      { "direction": "subscribe", "channel": "driver:{driverId}", "event": "driver.location.updated", "summary": "Server heartbeat ack; retry queue when offline" },
+      { "direction": "subscribe", "channel": "order:{orderId}", "event": "order.ready_for_pickup", "summary": "Merchant marked ready → navigate to pickup" }
+    ],
+    "payload_shape": { "request": { "latitude": 37.7749, "longitude": -122.4194, "accuracyM": 5, "heading": 180.0, "speedMps": 3.2 }, "response": { "driverUserId": "...", "latitude": 37.7749, "longitude": -122.4194, "updatedAt": "2026-12-21T10:05:00Z", "ttlSeconds": 30 } },
+    "notes": "react-native-maps polyline merchant→customer after picked_up. GPS-denied and publish-failure shown as user-visible fallback."
+  },
+  {
+    "screen": "Driver Handoff (Arrived / Picked Up / Out for Delivery)",
+    "panel": "DRIVER",
+    "route": "(driver)/dispatch/[dispatchId]/handoff",
+    "priority": "mvp",
+    "summary": "Mark arrived at merchant → picked up → out for delivery via FSM transitions.",
+    "endpoints": [
+      { "method": "POST", "path": "/orders/{orderId}/fsm-transition", "service": "order-service", "operationId": "fsmTransition", "summary": "DRIVER-scoped: picked_up→out_for_delivery→delivered", "request": "FsmTransitionRequest { to, actor? }", "response": "Order", "notes": "409 = invalid transition." },
+      { "method": "POST", "path": "/dispatches/{dispatchId}/events", "service": "dispatch-location-service", "operationId": null, "summary": "Handoff event: arrived_at_merchant", "request": { "event": "arrived_at_merchant", "timestamp": "ISO-8601 string" }, "response": "{ ok }", "notes": "ENDPOINT NOT IN FROZEN CONTRACT. pending contract; pinned to FSM transition where possible." }
+    ],
+    "websocket_events": [
+      { "direction": "subscribe", "channel": "order:{orderId}", "event": "order.status.changed", "summary": "Merchant ready_for_pickup enables picked_up action; delivered→completed unlocks POD" },
+      { "direction": "subscribe", "channel": "dispatch.events", "event": "dispatch.driver_offline", "summary": "Reassign notice if driver goes offline" }
+    ],
+    "payload_shape": { "request": { "to": "picked_up", "actor": "driver_user_id" }, "response": { "id": "...", "status": "picked_up", "pickedUpAt": "2026-12-21T10:10:00Z" } },
+    "notes": "Optimistic with rollback; 409 shown inline (e.g., order already cancelled)."
+  },
+  {
+    "screen": "Proof of Delivery (PIN or Photo)",
+    "panel": "DRIVER",
+    "route": "(driver)/pod/[orderId]",
+    "priority": "mvp",
+    "summary": "Enter 4-digit customer PIN or upload photo POD to mark delivered.",
+    "endpoints": [
+      { "method": "POST", "path": "/orders/{orderId}/pod", "service": "order-service", "operationId": null, "summary": "Submit proof of delivery (PIN verification or photo)", "request": { "pin": "string (4 digits)?", "photoUrl": "string?" }, "response": "{ orderId, status: delivered, proofOfDelivery }", "notes": "ENDPOINT NOT IN FROZEN CONTRACT (no /pod endpoint in order-service.yaml). Pending contract (S3 photo storage research gap)." },
+      { "method": "POST", "path": "/orders/{orderId}/fsm-transition", "service": "order-service", "operationId": "fsmTransition", "summary": "out_for_delivery→delivered (DRIVER-scoped)", "request": "FsmTransitionRequest { to: delivered }", "response": "Order", "notes": "Fallback path when POD endpoint unavailable." }
+    ],
+    "websocket_events": [
+      { "direction": "subscribe", "channel": "order:{orderId}", "event": "order.delivered", "summary": "Confirm delivered → completed; show earnings credit" },
+      { "direction": "subscribe", "channel": "order:{orderId}", "event": "order.completed", "summary": "Trip closed; earnings screen refreshes" }
+    ],
+    "payload_shape": { "request": { "pin": "1234" }, "response": { "orderId": "...", "status": "delivered", "proofOfDelivery": "pin_verified" } },
+    "notes": "PIN mismatch and photo-upload failure error states; customer-unreachable timeout → return to merchant flow."
+  },
+  {
+    "screen": "Driver Earnings",
+    "panel": "DRIVER",
+    "route": "(driver)/earnings",
+    "priority": "mvp",
+    "summary": "Per-trip payout; daily/weekly summary.",
+    "endpoints": [
+      { "method": "GET", "path": "/drivers/{driverId}/earnings", "service": "dispatch-location-service / payment-service", "operationId": null, "summary": "Driver earnings summary", "request": { "driverId": "UUID path" }, "response": "{ totalPaid, daily: [...], weekly: [...] }", "notes": "ENDPOINT NOT IN FROZEN CONTRACT. Pending contract (admin-service/payment-service earnings domain not frozen)." }
+    ],
+    "websocket_events": [
+      { "direction": "subscribe", "channel": "order:{orderId}", "event": "order.delivered", "summary": "Refresh earnings on delivery completion" }
+    ],
+    "payload_shape": { "request": {}, "response": { "totalPaid": 342.50, "daily": [ { "date": "2026-12-21", "trips": 4, "earned": 34.00 } ], "weekly": [ { "week": "2026-W51", "trips": 22, "earned": 187.00 } ] } },
+    "notes": "Empty state when no trips; WS order.delivered refreshes."
+  },
+  {
+    "screen": "Admin Live-Ops Dashboard",
+    "panel": "ADMIN",
+    "route": "(admin)/dashboard",
+    "priority": "mvp",
+    "summary": "Active orders, drivers online, alerts; ops board.",
+    "endpoints": [
+      { "method": "GET", "path": "/orders", "service": "order-service", "operationId": "listOrders", "summary": "List orders (ADMIN: all)", "request": { "status": "string?", "page": "number", "size": "number" }, "response": "PaginatedOrders", "notes": "Active-orders count by status." },
+      { "method": "GET", "path": "/dispatch/offers", "service": "dispatch-location-service", "operationId": "listOffers", "summary": "List offers (ADMIN: all)", "request": { "status": "offered?", "page": "number", "size": "number" }, "response": "PaginatedOffers", "notes": "Pending-offer volume for ops alert." },
+      { "method": "GET", "path": "/admin/users", "service": "admin-service", "operationId": null, "summary": "User list (ADMIN)", "request": { "role": "DRIVER?", "is_active": "boolean?", "page": "number", "size": "number" }, "response": "User[]", "notes": "ENDPOINT NOT IN FROZEN CONTRACT (admin-service has no OpenAPI spec yet). Pending contract." },
+      { "method": "GET", "path": "/actuator/gateway/routes", "service": "api-gateway", "operationId": "listGatewayRoutes", "summary": "List configured gateway routes (ADMIN)", "request": null, "response": "GatewayRoute[]", "notes": "Ops introspection of edge routing." }
+    ],
+    "websocket_events": [
+      { "direction": "subscribe", "channel": "order:*", "event": "order.status.changed", "summary": "Feed ops board; new-order alerts" },
+      { "direction": "subscribe", "channel": "driver:*", "event": "driver.offline", "summary": "Raise offline alert; trigger reassign" },
+      { "direction": "subscribe", "channel": "user:{userId}", "event": "notification.created", "summary": "System alerts" }
+    ],
+    "payload_shape": { "request": {}, "response": { "activeOrders": 14, "driversOnline": 23, "merchantsOnline": 8, "alerts": [ { "type": "driver_offline", "driverUserId": "...", "orderId": "..." } ] } },
+    "notes": "Admin panel runs as RN Web inside the same Expo app; auto-refresh 10s with WS override."
+  },
+  {
+    "screen": "Admin Zone Management",
+    "panel": "ADMIN",
+    "route": "(admin)/zones",
+    "priority": "mvp",
+    "summary": "Create/edit delivery zones with coverage polygons and base delivery fee.",
+    "endpoints": [
+      { "method": "GET", "path": "/admin/zones", "service": "admin-service", "operationId": null, "summary": "List zones", "request": { "page": "number", "size": "number" }, "response": "Zone[]", "notes": "ENDPOINT NOT IN FROZEN CONTRACT." },
+      { "method": "POST", "path": "/admin/zones", "service": "admin-service", "operationId": null, "summary": "Create zone", "request": "Zone { name, coverage_polygon: GeoJSON, base_delivery_fee, is_active }", "response": "Zone", "notes": "Pending contract." },
+      { "method": "PUT", "path": "/admin/zones/{zoneId}", "service": "admin-service", "operationId": null, "summary": "Update zone", "request": "Zone", "response": "Zone", "notes": "Pending contract." },
+      { "method": "DELETE", "path": "/admin/zones/{zoneId}", "service": "admin-service", "operationId": null, "summary": "Delete zone", "request": { "zoneId": "UUID path" }, "response": "204", "notes": "Pending contract." }
+    ],
+    "websocket_events": [],
+    "payload_shape": { "request": { "name": "Downtown", "coverage_polygon": { "type": "Polygon", "coordinates": [[[0,0],[1,0],[1,1],[0,1],[0,0]]] }, "base_delivery_fee": 4.99, "is_active": true }, "response": { "id": "...", "name": "Downtown", "is_active": true } },
+    "notes": "Map-based polygon editor reuses components/map patterns. Invalid polygon and duplicate-name validation."
+  },
+  {
+    "screen": "Admin Promotions",
+    "panel": "ADMIN",
+    "route": "(admin)/promotions",
+    "priority": "mvp",
+    "summary": "Create/edit promo codes: discount type/value, min/max order, validity windows, usage limits.",
+    "endpoints": [
+      { "method": "GET", "path": "/admin/promotions", "service": "admin-service", "operationId": null, "summary": "List promotions", "request": null, "response": "Promotion[]", "notes": "ENDPOINT NOT IN FROZEN CONTRACT." },
+      { "method": "POST", "path": "/admin/promotions", "service": "admin-service", "operationId": null, "summary": "Create promotion", "request": "Promotion { code, discount_type, discount_value, min_order?, max_discount?, starts_at, expires_at, is_active, usage_limit? }", "response": "Promotion", "notes": "Pending contract." }
+    ],
+    "websocket_events": [
+      { "direction": "subscribe", "channel": "user:*", "event": "promotion.applied", "summary": "Promo usage events for ops visibility" }
+    ],
+    "payload_shape": { "request": { "code": "WELCOME20", "discount_type": "percent", "discount_value": 20, "min_order": 25.0, "max_discount": 15.0, "starts_at": "2026-12-21T00:00:00Z", "expires_at": "2027-01-31T23:59:59Z", "usage_limit": 1000 }, "response": { "id": "...", "code": "WELCOME20", "is_active": true } },
+    "notes": "Date-range and code-uniqueness validation; inactive instead of hard delete where supported."
+  },
+  {
+    "screen": "Admin Moderation (Users/Drivers/Merchants)",
+    "panel": "ADMIN",
+    "route": "(admin)/moderation",
+    "priority": "mvp",
+    "summary": "Suspend/activate accounts; role changes (CUSTOMER/MERCHANT/DRIVER/ADMIN).",
+    "endpoints": [
+      { "method": "GET", "path": "/auth/roles", "service": "auth-user-service", "operationId": "listRoles", "summary": "List all roles and permissions (ADMIN only)", "request": null, "response": "Role[] { id, name, permissions[] }", "notes": "" },
+      { "method": "PATCH", "path": "/auth/users/{userId}/role", "service": "auth-user-service", "operationId": "updateUserRole", "summary": "Change user role (ADMIN only)", "request": "UpdateRoleRequest { role }", "response": "User", "notes": "" },
+      { "method": "PATCH", "path": "/auth/users/{userId}/suspend", "service": "auth-user-service", "operationId": "suspendUser", "summary": "Suspend or activate a user account (ADMIN only)", "request": "SuspendRequest { isActive }", "response": "User", "notes": "" }
+    ],
+    "websocket_events": [],
+    "payload_shape": { "request": { "role": "DRIVER", "isActive": false }, "response": { "id": "...", "email": "...", "role": "DRIVER", "isActive": false } },
+    "notes": "Cannot deactivate own account (client guard). User list endpoint pending admin-service contract."
+  },
+  {
+    "screen": "Admin Throttling / Rate-Limit Config",
+    "panel": "ADMIN",
+    "route": "(admin)/throttling",
+    "priority": "mvp",
+    "summary": "View/update API gateway rate limits per role/client; circuit-breaker tuning.",
+    "endpoints": [
+      { "method": "GET", "path": "/admin/throttling", "service": "api-gateway / admin-service", "operationId": null, "summary": "Rate limits per role/path (rpm, burst)", "request": null, "response": "{ role, path, rpm, burst }[]", "notes": "Provisional — no throttling entity in frozen domain model; pending backend contract." },
+      { "method": "PUT", "path": "/admin/throttling", "service": "api-gateway / admin-service", "operationId": null, "summary": "Update rate-limit config", "request": "{ role, path, rpm, burst }[]", "response": "{ ok }", "notes": "Pending contract." }
+    ],
+    "websocket_events": [],
+    "payload_shape": { "request": [{ "role": "CUSTOMER", "path": "/orders", "rpm": 60, "burst": 10 }], "response": { "ok": true } },
+    "notes": "Enforced by gateway (Redis RequestRateLimiter) + Resilience4j circuit breakers; UI is config surface only."
+  }
+]

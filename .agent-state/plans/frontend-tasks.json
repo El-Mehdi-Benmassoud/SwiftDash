@@ -1,0 +1,515 @@
+{
+  "platform": "SwiftDash",
+  "version": "1.0.0-mvp",
+  "description": "Frontend task DAG grouped into Waves 0-4, aligned with backend waves T001-T014 (.agent-state/plans/backend-tasks.json). Wave N frontend tasks may only depend on Wave < N frontend task ids (dag_rule). owned_paths are strict directory path prefixes under apps/mobile/, packages/shared/, packages/ui-kit/, scripts/codegen/ — a frontend generator may only create/modify files inside its owned_paths. backend_depends_on documents which backend wave/task must be live for end-to-end verification (informational; not a frontend dependency edge).",
+  "source_documents": ["specs/frontend-architecture.md", "contracts/frontend-api-needs.json", "specs/01-domain-requirements.json"],
+  "monorepo_roots": ["apps/mobile/", "packages/shared/", "packages/ui-kit/", "scripts/codegen/"],
+  "dag_rule": "Wave N tasks may only depend on Wave < N tasks",
+  "backend_alignment": {
+    "wave_0": "contracts frozen; codegen runs against contracts/openapi/*.yaml",
+    "wave_1": "backend T001-T005 (discovery, gateway, docker compose) live for Token Relay and local dev",
+    "wave_2": "backend T006 (auth-user-service), T007 (restaurant-menu-service), T008 (order-service) live",
+    "wave_3": "backend T010 (dispatch-location-service) live for driver/GPS/tracking",
+    "wave_4": "backend T012 (admin-service) live for zones/promotions/moderation/throttling"
+  },
+  "tasks": [
+    {
+      "id": "W0-01",
+      "name": "Repo scaffolding: monorepo layout, toolchain, lint/test config",
+      "wave": 0,
+      "depends_on": [],
+      "backend_depends_on": [],
+      "owned_paths": ["apps/mobile/", "packages/shared/", "packages/ui-kit/"],
+      "acceptance_criteria": [
+        "Repo root has workspace config (package.json workspaces: apps/mobile, packages/shared, packages/ui-kit), tsconfig.base.json with strict TypeScript, eslint + prettier config",
+        "apps/mobile/ is an Expo SDK project (TypeScript) with expo-router, @tanstack/react-query, zustand, react-native-maps, expo-secure-store, websocket ponyfill installed",
+        "packages/shared/ and packages/ui-kit/ compile as TypeScript libraries",
+        "Jest + React Native Testing Library configured for apps/mobile/",
+        "npx tsc --noEmit and npx eslint exit 0 on the empty scaffold",
+        "Git branch created off main; commit contains only scaffold files"
+      ],
+      "test_command": "npx tsc --noEmit && npx eslint apps/mobile packages/shared packages/ui-kit && npx jest --silent"
+    },
+    {
+      "id": "W0-02",
+      "name": "OpenAPI typed API client codegen setup",
+      "wave": 0,
+      "depends_on": ["W0-01"],
+      "backend_depends_on": [],
+      "owned_paths": ["packages/shared/api-client/", "scripts/codegen/"],
+      "acceptance_criteria": [
+        "scripts/codegen/generate-clients.sh invokes @openapitools/openapi-generator-cli against contracts/openapi/*.yaml (7 specs, never modified)",
+        "Generated TypeScript client (typescript-axios) written to packages/shared/api-client/generated/",
+        "Handwritten wrapper in packages/shared/api-client/ exposes a configured axios instance (base URL from gateway, bearer token hook) and typed query helpers",
+        "packages/shared/api-client/ passes npx tsc --noEmit after codegen run; regenerates cleanly when contracts change",
+        "Codegen is read-only for later waves: no screen task owns packages/shared/api-client/generated/"
+      ],
+      "test_command": "bash scripts/codegen/generate-clients.sh && npx tsc --noEmit -p packages/shared/api-client/tsconfig.json"
+    },
+    {
+      "id": "W0-03",
+      "name": "AsyncAPI / WebSocket event type definitions",
+      "wave": 0,
+      "depends_on": [],
+      "backend_depends_on": [],
+      "owned_paths": ["packages/shared/events/"],
+      "acceptance_criteria": [
+        "packages/shared/events/ contains TS types for every event in contracts/frontend-api-needs.json websocket_events (order.status.changed, driver.location.updated, dispatch.offer.created/responded/expired, dispatch.driver_offline, payment.failed/paid/refunded, outofstock.item, notification.created, subscribe/envelope)",
+        "Channel subscription message schema and DriverLocationPublishRequest (client→server) typed",
+        "Types exported as a single index and consumed by apps/mobile/lib/ws in Wave 1",
+        "npx tsc --noEmit passes on packages/shared/events/"
+      ],
+      "test_command": "npx tsc --noEmit -p packages/shared/events/tsconfig.json"
+    },
+    {
+      "id": "W0-04",
+      "name": "SecureStore auth token layer + refresh interceptor skeleton",
+      "wave": 0,
+      "depends_on": ["W0-01"],
+      "backend_depends_on": ["T006"],
+      "owned_paths": ["packages/shared/auth/"],
+      "acceptance_criteria": [
+        "SecureStore wrapper: set/get/delete for refresh_token (Keychain / EncryptedSharedPreferences)",
+        "Token helpers: getAccessToken (memory), setAccessToken, clearTokens",
+        "Refresh-on-401 interceptor skeleton: retry queue, POST /auth/refresh call, replay on success, logout on failure",
+        "Unit tests for token storage and refresh queue with mocked SecureStore/axios (Jest)",
+        "npx tsc --noEmit and npx jest pass on packages/shared/auth/"
+      ],
+      "test_command": "npx tsc --noEmit -p packages/shared/auth/tsconfig.json && npx jest packages/shared/auth --silent"
+    },
+    {
+      "id": "W1-01",
+      "name": "Expo/React Native app scaffold & dependencies",
+      "wave": 1,
+      "depends_on": ["W0-01"],
+      "backend_depends_on": ["T001", "T004"],
+      "owned_paths": ["apps/mobile/"],
+      "acceptance_criteria": [
+        "Expo app builds in dev mode and tsc passes",
+        "All Wave 0 dependencies wired: expo-router, tanstack-query, zustand, react-native-maps, expo-secure-store, websocket",
+        "App entry registers error boundary and offline/online listeners",
+        "App id, name, scheme configured for SwiftDash",
+        "npx tsc --noEmit, npx eslint, and Jest exit 0"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx eslint apps/mobile && npx jest apps/mobile --silent"
+    },
+    {
+      "id": "W1-02",
+      "name": "Navigation layouts + role-based screen gating",
+      "wave": 1,
+      "depends_on": ["W0-01", "W1-01"],
+      "backend_depends_on": ["T006"],
+      "owned_paths": ["apps/mobile/app/", "apps/mobile/components/ui/", "apps/mobile/components/navigation/", "apps/mobile/lib/"],
+      "acceptance_criteria": [
+        "Expo Router layouts: root _layout.tsx with auth provider wrapper; (auth)/, (customer)/, (merchant)/, (driver)/, (admin)/ tab/stack layouts",
+        "RequireAuth guard gates panel routes by role (CUSTOMER/MERCHANT/DRIVER/ADMIN); mismatched role → unauthorized screen",
+        "Unauthenticated access to any panel route redirects to (auth)/login",
+        "Route names for all 24 screens in contracts/frontend-api-needs.json are resolvable (screen files added in Waves 2-4)",
+        "Shared ui-kit components (Button, Input, Card, ListItem, Badge, LoadingState, ErrorState, EmptyState) in packages/ui-kit re-exported via apps/mobile/components/ui/",
+        "npx tsc --noEmit and Jest snapshot tests for navigation guards pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app apps/mobile/components/navigation --silent && npx eslint apps/mobile/app apps/mobile/components/navigation"
+    },
+    {
+      "id": "W1-03",
+      "name": "Generated API client wiring + TanStack Query + auth middleware",
+      "wave": 1,
+      "depends_on": ["W0-02", "W0-04", "W1-01"],
+      "backend_depends_on": ["T001", "T004"],
+      "owned_paths": ["apps/mobile/lib/api/", "apps/mobile/hooks/"],
+      "acceptance_criteria": [
+        "Axios instance with base URL from contracts; request interceptor injects Bearer access token from Zustand auth store",
+        "Response interceptor: 401 → pause request, call packages/shared/auth refresh, replay queue; refresh failure → logout",
+        "TanStack Query QueryClient: stale-while-revalidate defaults, refetchOnReconnect, retry=2 with exponential backoff",
+        "Typed wrapper around generated client exported as api client singleton; hooks layer (useAuth, useOrders, useRestaurants, useCart, useDispatch, useWebSocket) stubs implemented",
+        "All REST calls from screens route through this client (no direct fetch/axios elsewhere)",
+        "npx tsc --noEmit, npx eslint, and jest for lib/api pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/lib/api --silent && npx eslint apps/mobile/lib/api apps/mobile/hooks"
+    },
+    {
+      "id": "W1-04",
+      "name": "Auth screens: login/register + SecureStore persistence",
+      "wave": 1,
+      "depends_on": ["W1-02", "W1-03", "W1-05"],
+      "backend_depends_on": ["T006"],
+      "owned_paths": ["apps/mobile/app/(auth)/", "apps/mobile/components/auth/"],
+      "acceptance_criteria": [
+        "Login screen: POST /auth/login, stores access token (memory) + refresh token (SecureStore), role-based redirect",
+        "Register screen: POST /auth/register with validation, auto-login on success",
+        "SecureStore persistence survives app restart; session restore via GET /auth/me",
+        "Loading/error/empty states on every form; inline error messages from API Error schema",
+        "Unit + RNTL tests for login/register flows with mocked API client",
+        "npx tsc --noEmit, npx eslint, npx jest pass for (auth)/ and components/auth/"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(auth) apps/mobile/components/auth --silent && npx eslint apps/mobile/app/(auth) apps/mobile/components/auth"
+    },
+    {
+      "id": "W1-05",
+      "name": "Auth Zustand store: session, refresh flow, logout",
+      "wave": 1,
+      "depends_on": ["W0-04", "W1-01"],
+      "backend_depends_on": ["T006"],
+      "owned_paths": ["apps/mobile/store/", "apps/mobile/lib/auth/"],
+      "acceptance_criteria": [
+        "Zustand auth slice: user, accessToken (memory), isAuthenticated, login(), logout(), refreshSession()",
+        "Refresh flow integrated with W1-03 retry queue; concurrent 401s collapse to a single refresh call",
+        "Logout clears memory + SecureStore + cart + WebSocket connection",
+        "App launch splash: valid SecureStore session → panel root; invalid → (auth)/login",
+        "Tests cover token round-trip, refresh success/failure, logout",
+        "npx tsc --noEmit and npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/store apps/mobile/lib/auth --silent"
+    },
+    {
+      "id": "W2-01",
+      "name": "Customer: restaurant discovery (home + search + filters)",
+      "wave": 2,
+      "depends_on": ["W1-01", "W1-02", "W1-03", "W1-05"],
+      "backend_depends_on": ["T007"],
+      "owned_paths": ["apps/mobile/app/(customer)/discovery/", "apps/mobile/components/discovery/"],
+      "acceptance_criteria": [
+        "Home screen lists restaurants via GET /restaurants with search/cuisine/isOnline filters",
+        "Restaurant card shows name, cuisine, delivery fee, avg prep time (ETA proxy), online badge",
+        "TanStack Query stale-while-revalidate (5 min); loading/error/empty states from ui-kit",
+        "Pull-to-refresh and error retry implemented",
+        "RNTL tests cover list render, filter query params, error state",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(customer)/discovery apps/mobile/components/discovery --silent && npx eslint apps/mobile/app/(customer)/discovery apps/mobile/components/discovery"
+    },
+    {
+      "id": "W2-02",
+      "name": "Customer: restaurant detail + menu browsing",
+      "wave": 2,
+      "depends_on": ["W1-01", "W1-02", "W1-03", "W1-05"],
+      "backend_depends_on": ["T007"],
+      "owned_paths": ["apps/mobile/app/(customer)/restaurants/", "apps/mobile/components/menu/"],
+      "acceptance_criteria": [
+        "Restaurant detail: GET /restaurants/{id} (hours, fee, min order, prep time, online status)",
+        "Menu: GET /menu/categories + GET /menu/items renders categories + items with out-of-stock badges",
+        "Add-to-cart triggers optimistic cart mutation (W2-03); disabled for out-of-stock items",
+        "Out-of-stock WS event (outofstock.item) updates menu in real time",
+        "RNTL tests for detail render, menu list, out-of-stock handling",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(customer)/restaurants apps/mobile/components/menu --silent && npx eslint apps/mobile/app/(customer)/restaurants apps/mobile/components/menu"
+    },
+    {
+      "id": "W2-03",
+      "name": "Customer: cart (optimistic, persisted)",
+      "wave": 2,
+      "depends_on": ["W1-01", "W1-02", "W1-03", "W1-05"],
+      "backend_depends_on": ["T008"],
+      "owned_paths": ["apps/mobile/app/(customer)/cart/", "apps/mobile/components/cart/", "apps/mobile/store/cart/"],
+      "acceptance_criteria": [
+        "Cart: GET /cart load; POST/PUT/DELETE /cart/items optimistic with rollback on error",
+        "Zustand cart slice persisted to SecureStore; versioned; cross-session restore",
+        "Price roll-up (subtotal/fee/tax/tip/total), qty +/-, notes, remove, clear",
+        "Out-of-stock WS event flags cart line item and blocks checkout until resolved",
+        "RNTL tests cover optimistic update, rollback, SecureStore persistence",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(customer)/cart apps/mobile/components/cart apps/mobile/store/cart --silent && npx eslint apps/mobile/app/(customer)/cart apps/mobile/components/cart apps/mobile/store/cart"
+    },
+    {
+      "id": "W2-04",
+      "name": "Customer: checkout (address, payment, promo, total)",
+      "wave": 2,
+      "depends_on": ["W1-01", "W1-02", "W1-03", "W1-05", "W2-03"],
+      "backend_depends_on": ["T008", "T009"],
+      "owned_paths": ["apps/mobile/app/(customer)/checkout/", "apps/mobile/components/checkout/", "apps/mobile/components/payment/"],
+      "acceptance_criteria": [
+        "Checkout: delivery address, payment method, tip, promo code (degraded if POST /promotions/validate contract absent), order total",
+        "Place order: POST /cart/checkout then Saga reserves server-side; 409 out-of-stock/concurrent cart edit handled with replace/remove options",
+        "Payment failure WS (payment.failed / order.payment_failed) shows retry-payment UI; order → payment_failed",
+        "Loading/error/empty states; disabled states while submitting",
+        "RNTL tests cover promo validation, order placement, 409 handling",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(customer)/checkout apps/mobile/components/checkout apps/mobile/components/payment --silent && npx eslint apps/mobile/app/(customer)/checkout apps/mobile/components/checkout apps/mobile/components/payment"
+    },
+    {
+      "id": "W2-05",
+      "name": "Customer: order history + cancellation",
+      "wave": 2,
+      "depends_on": ["W1-01", "W1-02", "W1-03", "W1-05"],
+      "backend_depends_on": ["T008"],
+      "owned_paths": ["apps/mobile/app/(customer)/orders/", "apps/mobile/components/orders/"],
+      "acceptance_criteria": [
+        "Order history: GET /orders (customer_user_id=me) with status filter, pagination",
+        "Cancel: POST /orders/{id}/cancel (allowed in created/confirmed/preparing); 409 handled inline",
+        "Empty state for no orders; loading/error states",
+        "WS order.cancelled refreshes history row + refund banner",
+        "RNTL tests for history list, cancel, validation",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(customer)/orders apps/mobile/components/orders --silent && npx eslint apps/mobile/app/(customer)/orders apps/mobile/components/orders"
+    },
+    {
+      "id": "W2-06",
+      "name": "Merchant: dashboard (online/offline toggle, inbox summary)",
+      "wave": 2,
+      "depends_on": ["W1-01", "W1-02", "W1-03", "W1-05"],
+      "backend_depends_on": ["T007", "T008"],
+      "owned_paths": ["apps/mobile/app/(merchant)/dashboard/", "apps/mobile/components/merchant/dashboard/"],
+      "acceptance_criteria": [
+        "Restaurant profile via GET /restaurants/{id}; online/offline toggle via PATCH /restaurants/{id}/availability",
+        "Inbox counts by status via GET /orders (restaurant_id, status)",
+        "WS order.status.changed refreshes inbox counts in real time",
+        "Toggle optimistic with rollback; loading/error states",
+        "RNTL tests for toggle and counts",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(merchant)/dashboard apps/mobile/components/merchant/dashboard --silent && npx eslint apps/mobile/app/(merchant)/dashboard apps/mobile/components/merchant/dashboard"
+    },
+    {
+      "id": "W2-07",
+      "name": "Merchant: menu management CRUD",
+      "wave": 2,
+      "depends_on": ["W1-01", "W1-02", "W1-03", "W1-05"],
+      "backend_depends_on": ["T007"],
+      "owned_paths": ["apps/mobile/app/(merchant)/menu/", "apps/mobile/components/merchant/menu/"],
+      "acceptance_criteria": [
+        "Menu CRUD: GET /menu/categories; POST/PUT/DELETE /menu/categories; POST/PUT/DELETE /menu/items",
+        "Availability toggle: PATCH /menu/items/{id}/availability pushes outofstock.item event",
+        "Image URL input, price, sort order, required-field validation",
+        "Optimistic updates with rollback; delete blocked when referenced by orders (409 handled)",
+        "RNTL tests for create/update/delete/availability",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(merchant)/menu apps/mobile/components/merchant/menu --silent && npx eslint apps/mobile/app/(merchant)/menu apps/mobile/components/merchant/menu"
+    },
+    {
+      "id": "W2-08",
+      "name": "Merchant: order inbox + detail + FSM status transitions",
+      "wave": 2,
+      "depends_on": ["W0-03", "W1-01", "W1-02", "W1-03", "W1-05"],
+      "backend_depends_on": ["T008"],
+      "owned_paths": ["apps/mobile/app/(merchant)/orders/", "apps/mobile/components/merchant/orders/"],
+      "acceptance_criteria": [
+        "Inbox: GET /orders (restaurant_id, status=created|confirmed); new orders pushed via WS order.status.changed",
+        "Order detail: GET /orders/{id} with items, payment, dispatch; status stepper",
+        "Actions: POST /orders/{id}/fsm-transition (created→confirmed→preparing→ready_for_pickup, MERCHANT-scoped); merchant cancel via POST /orders/{id}/cancel",
+        "409 invalid FSM transition shown inline; WS outofstock.item confirmation rendered",
+        "RNTL tests for accept/confirm transitions and WS handling",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(merchant)/orders apps/mobile/components/merchant/orders --silent && npx eslint apps/mobile/app/(merchant)/orders apps/mobile/components/merchant/orders"
+    },
+    {
+      "id": "W3-01",
+      "name": "Customer: live-tracking map screen (order status + driver location)",
+      "wave": 3,
+      "depends_on": ["W0-03", "W1-01", "W1-02", "W1-03"],
+      "backend_depends_on": ["T008", "T010"],
+      "owned_paths": ["apps/mobile/app/(customer)/tracking/", "apps/mobile/components/map/"],
+      "acceptance_criteria": [
+        "Tracking: GET /orders/{id} + GET /orders/{id}/status + GET /dispatch/tracking/{orderId} fallback; FSM timeline + dynamic ETA",
+        "react-native-maps: restaurant marker, customer dropoff marker, animated driver marker, route polyline (out_for_delivery)",
+        "WS subscriptions: order.status.changed (order:{orderId}), driver.location.updated (driver:{driverId}), driver.offline (stale indicator + reassignment notice)",
+        "Stale indicator when driver location older than TTL; offline banner with reconnect",
+        "RNTL tests for marker animation, status advance, stale handling",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(customer)/tracking apps/mobile/components/map --silent && npx eslint apps/mobile/app/(customer)/tracking apps/mobile/components/map"
+    },
+    {
+      "id": "W3-02",
+      "name": "Driver: dashboard + availability toggle",
+      "wave": 3,
+      "depends_on": ["W1-01", "W1-02", "W1-03"],
+      "backend_depends_on": ["T006", "T010"],
+      "owned_paths": ["apps/mobile/app/(driver)/dashboard/", "apps/mobile/components/driver/dashboard/"],
+      "acceptance_criteria": [
+        "Driver profile via GET /auth/me; role gate DRIVER",
+        "Online/offline toggle via PATCH /drivers/me/availability (optimistic, rollback on error) — stubbed pending contract",
+        "Loading/error states; toggle disabled while in flight",
+        "RNTL tests for toggle behavior",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(driver)/dashboard apps/mobile/components/driver/dashboard --silent && npx eslint apps/mobile/app/(driver)/dashboard apps/mobile/components/driver/dashboard"
+    },
+    {
+      "id": "W3-03",
+      "name": "Driver: offer screen (accept/reject, payout + ETA)",
+      "wave": 3,
+      "depends_on": ["W0-03", "W1-01", "W1-02", "W1-03"],
+      "backend_depends_on": ["T010"],
+      "owned_paths": ["apps/mobile/app/(driver)/offers/", "apps/mobile/components/driver/offers/"],
+      "acceptance_criteria": [
+        "Pending offers via GET /dispatch/offers (driverId, status=offered); offer card shows payout, ETA, restaurant",
+        "WS dispatch.offer.created (offers:driver:{driverId}) pushes offer with 60s countdown TTL",
+        "Accept/reject via POST /dispatch/offers/{id}/respond; dispatch.offer.responded/expired dismisses stale offers",
+        "No double-accept (max_concurrent_offers=1) guard; loading/error states",
+        "RNTL tests for push offer, countdown, respond, expiry",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(driver)/offers apps/mobile/components/driver/offers --silent && npx eslint apps/mobile/app/(driver)/offers apps/mobile/components/driver/offers"
+    },
+    {
+      "id": "W3-04",
+      "name": "Driver: navigation to merchant pickup then customer dropoff + GPS publish",
+      "wave": 3,
+      "depends_on": ["W1-01", "W1-02", "W1-03"],
+      "backend_depends_on": ["T010"],
+      "owned_paths": ["apps/mobile/app/(driver)/dispatch/navigation/", "apps/mobile/components/driver/navigation/"],
+      "acceptance_criteria": [
+        "Dispatch detail via GET /dispatch/tracking/{orderId} with pickup/dropoff addresses; route polyline merchant → customer",
+        "GPS publish: POST /dispatch/location + WS driver.location.publish every ~4s; Redis TTL 30s ack",
+        "Server ack WS driver.location.updated as heartbeat; retry queue when offline",
+        "GPS denied and publish-failure handling with user-visible fallback",
+        "RNTL tests for route render and location publish batching",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(driver)/dispatch/navigation apps/mobile/components/driver/navigation --silent && npx eslint apps/mobile/app/(driver)/dispatch/navigation apps/mobile/components/driver/navigation"
+    },
+    {
+      "id": "W3-05",
+      "name": "Driver: handoff events (arrived / picked up / out for delivery)",
+      "wave": 3,
+      "depends_on": ["W1-01", "W1-02", "W1-03"],
+      "backend_depends_on": ["T008", "T010"],
+      "owned_paths": ["apps/mobile/app/(driver)/dispatch/handoff/", "apps/mobile/components/driver/handoff/"],
+      "acceptance_criteria": [
+        "Handoff actions via POST /orders/{id}/fsm-transition: picked_up → out_for_delivery → delivered (DRIVER-scoped); arrived_at_merchant stubbed pending contract",
+        "WS order.status.changed enables next action when merchant marks ready_for_pickup",
+        "409 invalid FSM transition shown inline; optimistic with rollback",
+        "RNTL tests for event sequencing and 409 handling",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(driver)/dispatch/handoff apps/mobile/components/driver/handoff --silent && npx eslint apps/mobile/app/(driver)/dispatch/handoff apps/mobile/components/driver/handoff"
+    },
+    {
+      "id": "W3-06",
+      "name": "Driver: proof of delivery (4-digit PIN or photo)",
+      "wave": 3,
+      "depends_on": ["W1-01", "W1-02", "W1-03"],
+      "backend_depends_on": ["T008"],
+      "owned_paths": ["apps/mobile/app/(driver)/pod/", "apps/mobile/components/driver/pod/"],
+      "acceptance_criteria": [
+        "POD screen: enter 4-digit customer PIN or capture/upload photo via POST /orders/{id}/pod (stubbed pending contract)",
+        "Fallback: POST /orders/{id}/fsm-transition (out_for_delivery→delivered)",
+        "WS order.status.changed confirms delivered → completed; shows earnings credit",
+        "PIN mismatch and photo upload failure error states; customer-unreachable timeout → return to merchant flow",
+        "RNTL tests for PIN submit, photo path, error states",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(driver)/pod apps/mobile/components/driver/pod --silent && npx eslint apps/mobile/app/(driver)/pod apps/mobile/components/driver/pod"
+    },
+    {
+      "id": "W3-07",
+      "name": "Driver: earnings (per-trip payout, daily/weekly summary)",
+      "wave": 3,
+      "depends_on": ["W1-01", "W1-02", "W1-03"],
+      "backend_depends_on": ["T009", "T010"],
+      "owned_paths": ["apps/mobile/app/(driver)/earnings/", "apps/mobile/components/driver/earnings/"],
+      "acceptance_criteria": [
+        "Earnings via GET /drivers/{id}/earnings (stubbed pending contract): total_paid, daily, weekly breakdown",
+        "WS order.status.changed (delivered) refreshes earnings",
+        "Empty state when no trips; loading/error states",
+        "RNTL tests for summary render and refresh",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(driver)/earnings apps/mobile/components/driver/earnings --silent && npx eslint apps/mobile/app/(driver)/earnings apps/mobile/components/driver/earnings"
+    },
+    {
+      "id": "W3-08",
+      "name": "Customer: ratings & reviews + notifications",
+      "wave": 3,
+      "depends_on": ["W1-01", "W1-02", "W1-03", "W2-05"],
+      "backend_depends_on": [],
+      "owned_paths": ["apps/mobile/app/(customer)/rate/", "apps/mobile/components/ratings/", "apps/mobile/components/notifications/"],
+      "acceptance_criteria": [
+        "Rate order screen: POST /orders/{id}/rating (order + driver rating 1-5 + comment) after delivery — stubbed pending contract",
+        "Notifications: GET /notifications list; PATCH /notifications/{id}/read; preferences GET/PATCH",
+        "WS notification.created (user:{userId}) shows in-app toast/badge",
+        "Only enabled after order.delivered/completed; validation 1-5 stars",
+        "RNTL tests for rating submit, notification list/read",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(customer)/rate apps/mobile/components/ratings apps/mobile/components/notifications --silent && npx eslint apps/mobile/app/(customer)/rate apps/mobile/components/ratings apps/mobile/components/notifications"
+    },
+    {
+      "id": "W4-01",
+      "name": "Admin: live-ops dashboard",
+      "wave": 4,
+      "depends_on": ["W0-03", "W1-01", "W1-02", "W1-03"],
+      "backend_depends_on": ["T008", "T010", "T012"],
+      "owned_paths": ["apps/mobile/app/(admin)/dashboard/", "apps/mobile/components/admin/dashboard/"],
+      "acceptance_criteria": [
+        "Admin dashboard (RN Web): GET /orders active orders + stats (drivers online, merchants online, alerts)",
+        "WS order.status.changed (order:*) feeds ops board; driver.offline raises alert",
+        "GET /dispatch/offers pending-offer volume; GET /actuator/gateway/routes route introspection",
+        "Loading/error/empty states; auto-refresh 10s with WS override",
+        "RNTL tests for stats render and WS alert handling",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(admin)/dashboard apps/mobile/components/admin/dashboard --silent && npx eslint apps/mobile/app/(admin)/dashboard apps/mobile/components/admin/dashboard"
+    },
+    {
+      "id": "W4-02",
+      "name": "Admin: zone management (coverage polygons)",
+      "wave": 4,
+      "depends_on": ["W1-01", "W1-02", "W1-03", "W3-01"],
+      "backend_depends_on": ["T012"],
+      "owned_paths": ["apps/mobile/app/(admin)/zones/", "apps/mobile/components/admin/zones/"],
+      "acceptance_criteria": [
+        "Zone CRUD: GET/POST/PUT/DELETE /admin/zones with coverage_polygon (GeoJSON) and base_delivery_fee (stubbed pending admin-service contract)",
+        "Map-based polygon editor (reuses map patterns from W3-01 components/map)",
+        "Invalid polygon and duplicate-name validation; optimistic with rollback",
+        "RNTL tests for create/edit/delete and polygon validation",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(admin)/zones apps/mobile/components/admin/zones --silent && npx eslint apps/mobile/app/(admin)/zones apps/mobile/components/admin/zones"
+    },
+    {
+      "id": "W4-03",
+      "name": "Admin: promotions (CRUD promo codes)",
+      "wave": 4,
+      "depends_on": ["W1-01", "W1-02", "W1-03"],
+      "backend_depends_on": ["T012"],
+      "owned_paths": ["apps/mobile/app/(admin)/promotions/", "apps/mobile/components/admin/promotions/"],
+      "acceptance_criteria": [
+        "Promo CRUD: GET/POST/PUT/DELETE /admin/promotions (code, discount type/value, min/max, validity, usage limit) (stubbed pending admin-service contract)",
+        "Date-range and code-uniqueness validation; inactive instead of hard delete where supported",
+        "Loading/error/empty states",
+        "RNTL tests for promotion form and list",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(admin)/promotions apps/mobile/components/admin/promotions --silent && npx eslint apps/mobile/app/(admin)/promotions apps/mobile/components/admin/promotions"
+    },
+    {
+      "id": "W4-04",
+      "name": "Admin: user/driver/merchant moderation",
+      "wave": 4,
+      "depends_on": ["W1-01", "W1-02", "W1-03"],
+      "backend_depends_on": ["T006", "T012"],
+      "owned_paths": ["apps/mobile/app/(admin)/moderation/", "apps/mobile/components/admin/moderation/"],
+      "acceptance_criteria": [
+        "User list: GET /auth/roles + user list (admin-service endpoint stubbed pending contract) with role/is_active filters and pagination",
+        "Suspend/activate (is_active) and role change via PATCH /auth/users/{id}/role and PATCH /auth/users/{id}/suspend",
+        "Cannot deactivate own account guard; loading/error states",
+        "RNTL tests for list, toggle, role change",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(admin)/moderation apps/mobile/components/admin/moderation --silent && npx eslint apps/mobile/app/(admin)/moderation apps/mobile/components/admin/moderation"
+    },
+    {
+      "id": "W4-05",
+      "name": "Admin: throttling / rate-limit configuration",
+      "wave": 4,
+      "depends_on": ["W1-01", "W1-02", "W1-03"],
+      "backend_depends_on": ["T004", "T012"],
+      "owned_paths": ["apps/mobile/app/(admin)/throttling/", "apps/mobile/components/admin/throttling/"],
+      "acceptance_criteria": [
+        "GET /admin/throttling shows rate limits per role/path (rpm, burst); PUT updates config (provisional — pending backend contract)",
+        "Validation of rpm/burst values; loading/error states",
+        "RNTL tests for config table and update",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(admin)/throttling apps/mobile/components/admin/throttling --silent && npx eslint apps/mobile/app/(admin)/throttling apps/mobile/components/admin/throttling"
+    }
+  ],
+  "dag_constraint_summary": "W0: 4 tasks (no frontend deps); W1: 5 tasks depend on W0 (+W1-01 self-chain); W2: 8 tasks depend on W1; W3: 8 tasks depend on W0-03/W1; W4: 5 tasks depend on W1 (+W3-01 for zones). Within a wave all tasks are independent."
+}

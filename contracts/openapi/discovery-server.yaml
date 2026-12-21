@@ -1,0 +1,259 @@
+openapi: 3.1.0
+info:
+  title: SwiftDash Discovery Server API
+  description: |
+    Eureka service registry. Lists registered microservices and their instances.
+    Used internally by the platform; not exposed to end-user mobile clients.
+  version: 1.0.0-mvp
+servers:
+  - url: http://localhost:8761
+    description: Local Eureka server
+  - url: https://eureka.swiftdash.local
+    description: Production Eureka
+jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
+tags:
+  - name: registry
+    description: Eureka registry queries
+  - name: health
+    description: Service health
+paths:
+  /eureka/apps:
+    get:
+      tags: [registry]
+      operationId: listRegisteredServices
+      summary: List all registered services
+      security: []
+      responses:
+        '200':
+          description: Map of service name to instance list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Applications'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /eureka/apps/{serviceId}:
+    get:
+      tags: [registry]
+      operationId: getServiceInstances
+      summary: List instances of a registered service
+      security: []
+      parameters:
+        - $ref: '#/components/pathParameters/serviceId'
+      responses:
+        '200':
+          description: Instances of the service
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Application'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /eureka/apps/{serviceId}/{instanceId}:
+    get:
+      tags: [registry]
+      operationId: getInstanceDetail
+      summary: Detail of a single service instance
+      security: []
+      parameters:
+        - $ref: '#/components/pathParameters/serviceId'
+        - $ref: '#/components/pathParameters/instanceId'
+      responses:
+        '200':
+          description: Instance detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstanceInfo'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /actuator/health:
+    get:
+      tags: [health]
+      operationId: discoveryHealth
+      summary: Discovery server health
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  schemas:
+    Applications:
+      type: object
+      required: [applications]
+      properties:
+        applications:
+          type: object
+          properties:
+            application:
+              type: array
+              items:
+                $ref: '#/components/schemas/Application'
+        versions__delta:
+          type: string
+        apps__hashcode:
+          type: string
+    Application:
+      type: object
+      required: [name, instance]
+      properties:
+        name:
+          type: string
+        instance:
+          type: array
+          items:
+            $ref: '#/components/schemas/InstanceInfo'
+    InstanceInfo:
+      type: object
+      required: [instanceId, hostName, app, ipAddr, status, port]
+      properties:
+        instanceId:
+          type: string
+        hostName:
+          type: string
+        app:
+          type: string
+        ipAddr:
+          type: string
+        status:
+          type: string
+          enum: [UP, DOWN, STARTING, OUT_OF_SERVICE, UNKNOWN]
+        port:
+          $ref: '#/components/schemas/PortInfo'
+        securePort:
+          $ref: '#/components/schemas/PortInfo'
+        countryId:
+          type: integer
+        dataCenterInfo:
+          $ref: '#/components/schemas/DataCenterInfo'
+        leaseInfo:
+          $ref: '#/components/schemas/LeaseInfo'
+        metadata:
+          type: object
+          additionalProperties: true
+        homePageUrl:
+          type: string
+        statusPageUrl:
+          type: string
+        healthCheckUrl:
+          type: string
+        vipAddress:
+          type: string
+        secureVipAddress:
+          type: string
+        isCoordinatingDiscoveryServer:
+          type: boolean
+        lastUpdatedTimestamp:
+          type: string
+          format: date-time
+        lastDirtyTimestamp:
+          type: string
+          format: date-time
+        actionType:
+          type: string
+          enum: [ADDED, MODIFIED, DELETED]
+    PortInfo:
+      type: object
+      required: [port, enabled]
+      properties:
+        port:
+          type: integer
+        enabled:
+          type: boolean
+    DataCenterInfo:
+      type: object
+      required: [name, "@class"]
+      properties:
+        name:
+          type: string
+        '@class':
+          type: string
+    LeaseInfo:
+      type: object
+      required: [renewalIntervalInSecs, durationInSecs, registrationTimestamp, lastRenewalTimestamp, lastUpdateTimestamp, serviceUpTimestamp]
+      properties:
+        renewalIntervalInSecs:
+          type: integer
+        renewalTimestamp:
+          type: string
+          format: date-time
+        durationInSecs:
+          type: integer
+        registrationTimestamp:
+          type: integer
+        lastRenewalTimestamp:
+          type: integer
+        lastUpdateTimestamp:
+          type: integer
+        serviceUpTimestamp:
+          type: integer
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+        components:
+          type: object
+          additionalProperties: true
+  pathParameters:
+    serviceId:
+      name: serviceId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Eureka serviceId (e.g. order-service)
+    instanceId:
+      name: instanceId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Eureka instanceId
+  responses:
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  Error:
+    type: object
+    required: [code, message]
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+      details:
+        type: object
+        additionalProperties: true
+      timestamp:
+        type: string
+        format: date-time
+security:
+  - bearerAuth: []
+securitySchemes:
+  bearerAuth:
+    type: http
+    scheme: bearer
+    bearerFormat: JWT
+    description: JWT issued by auth-user-service

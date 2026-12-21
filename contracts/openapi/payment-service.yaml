@@ -1,0 +1,571 @@
+openapi: 3.1.0
+info:
+  title: SwiftDash Payment Service API
+  description: 'Payment capture, refunds, and provider webhooks. Database-per-service:
+
+    payment_service (PostgreSQL). Publishes payments.events to Kafka; consumes
+
+    saga.commands (reserve_payment / refund_payment) and saga.replies.
+
+    '
+  version: 1.0.0-mvp
+servers:
+- url: http://localhost:8084
+  description: Local payment-service
+- url: https://payment.swiftdash.local
+  description: Production payment-service
+jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
+tags:
+- name: payments
+  description: Payment capture
+- name: refunds
+  description: Refunds
+- name: webhooks
+  description: Provider webhooks (public, signature-verified)
+- name: health
+  description: Service health
+paths:
+  /payments:
+    post:
+      tags:
+      - payments
+      operationId: createPayment
+      summary: Create a payment intent / capture payment
+      description: 'Reserves or captures payment for an order. Part of the order Saga
+
+        (reserve_payment step). Idempotency key prevents double capture.
+
+        '
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+      responses:
+        '201':
+          description: Payment created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          description: Payment declined / failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Payment already exists for idempotency key
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    get:
+      tags:
+      - payments
+      operationId: listPayments
+      summary: List payments (role-scoped)
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: orderId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/queryParameters/page'
+      - $ref: '#/components/queryParameters/size'
+      responses:
+        '200':
+          description: Paginated payments
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPayments'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /payments/{paymentId}:
+    get:
+      tags:
+      - payments
+      operationId: getPayment
+      summary: Get a payment by id
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/pathParameters/paymentId'
+      responses:
+        '200':
+          description: Payment detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /payments/{paymentId}/refund:
+    post:
+      tags:
+      - refunds
+      operationId: createRefund
+      summary: Request a refund for a payment
+      description: 'CUSTOMER requests via order cancellation; ADMIN approves/refunds
+
+        directly. Publishes refund_payment compensation when part of a Saga.
+
+        '
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/pathParameters/paymentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundRequest'
+      responses:
+        '201':
+          description: Refund created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Payment not refundable in current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /refunds/{refundId}:
+    get:
+      tags:
+      - refunds
+      operationId: getRefund
+      summary: Get a refund by id
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/pathParameters/refundId'
+      responses:
+        '200':
+          description: Refund detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /payments/webhooks:
+    post:
+      tags:
+      - webhooks
+      operationId: providerWebhook
+      summary: Payment provider webhook
+      description: 'Public endpoint. Authenticated by provider signature header, not
+        JWT.
+
+        Updates payment status (paid/failed) and notifies order-service via
+
+        payments.events.
+
+        '
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WebhookRequest'
+      responses:
+        '200':
+          description: Webhook processed
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: Invalid webhook signature
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /drivers/{driverId}/earnings:
+    get:
+      tags:
+      - payments
+      operationId: getDriverEarnings
+      summary: Driver earnings summary (per-trip payout, daily/weekly)
+      description: DRIVER only (or ADMIN). Returns total paid plus daily/weekly breakdown.
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/pathParameters/driverId'
+      responses:
+        '200':
+          description: Earnings summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverEarnings'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /actuator/health:
+    get:
+      tags:
+      - health
+      operationId: paymentHealth
+      summary: Service health
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  schemas:
+    Payment:
+      type: object
+      required:
+      - id
+      - orderId
+      - amount
+      - currency
+      - status
+      - provider
+      - createdAt
+      - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        orderId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+          format: decimal
+        currency:
+          type: string
+        status:
+          type: string
+          enum:
+          - pending
+          - paid
+          - failed
+          - refunded
+          - partially_refunded
+        provider:
+          type: string
+        providerPaymentId:
+          type: string
+          nullable: true
+        refundedAmount:
+          type: number
+          format: decimal
+          default: 0
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Refund:
+      type: object
+      required:
+      - id
+      - paymentId
+      - amount
+      - status
+      - reason
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        paymentId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+          format: decimal
+        status:
+          type: string
+          enum:
+          - requested
+          - approved
+          - processed
+          - rejected
+        reason:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    PaymentRequest:
+      type: object
+      required:
+      - orderId
+      - amount
+      - currency
+      - paymentMethodId
+      properties:
+        idempotencyKey:
+          type: string
+          description: Client-generated idempotency key (UUID)
+        orderId:
+          type: string
+          format: uuid
+        amount:
+          type: number
+          format: decimal
+        currency:
+          type: string
+        paymentMethodId:
+          type: string
+        sagaId:
+          type: string
+          format: uuid
+          nullable: true
+    RefundRequest:
+      type: object
+      required:
+      - amount
+      - reason
+      properties:
+        idempotencyKey:
+          type: string
+        amount:
+          type: number
+          format: decimal
+        reason:
+          type: string
+        sagaId:
+          type: string
+          format: uuid
+          nullable: true
+    WebhookRequest:
+      type: object
+      required:
+      - eventType
+      - payload
+      properties:
+        eventType:
+          type: string
+        payload:
+          type: object
+          additionalProperties: true
+        signature:
+          type: string
+          nullable: true
+    PaginatedPayments:
+      type: object
+      required:
+      - content
+      - total
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+        total:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+    Health:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          type: string
+        components:
+          type: object
+          additionalProperties: true
+    DriverEarnings:
+      type: object
+      required:
+      - driverUserId
+      - totalPaid
+      - daily
+      - weekly
+      properties:
+        driverUserId:
+          type: string
+          format: uuid
+        totalPaid:
+          type: number
+          format: decimal
+        daily:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+                format: date
+              trips:
+                type: integer
+              earned:
+                type: number
+                format: decimal
+        weekly:
+          type: array
+          items:
+            type: object
+            properties:
+              week:
+                type: string
+              trips:
+                type: integer
+              earned:
+                type: number
+                format: decimal
+  pathParameters:
+    paymentId:
+      name: paymentId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    refundId:
+      name: refundId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    driverId:
+      name: driverId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  queryParameters:
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 0
+    size:
+      name: size
+      in: query
+      schema:
+        type: integer
+        default: 20
+  responses:
+    BadRequest:
+      description: Invalid request body
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or invalid authentication
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Insufficient role/permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unprocessable:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  Error:
+    type: object
+    required:
+    - code
+    - message
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+      details:
+        type: object
+        additionalProperties: true
+      timestamp:
+        type: string
+        format: date-time
+security:
+- bearerAuth: []
+securitySchemes:
+  bearerAuth:
+    type: http
+    scheme: bearer
+    bearerFormat: JWT
+    description: JWT issued by auth-user-service

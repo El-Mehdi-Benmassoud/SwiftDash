@@ -1,0 +1,824 @@
+openapi: 3.1.0
+info:
+  title: SwiftDash Admin Service API
+  description: |
+    Admin live-ops: zone management (delivery zones + coverage polygons),
+    promotions (promo codes), throttling/rate-limit configuration surface,
+    and admin dashboard stats. Database-per-service: admin_service (PostgreSQL).
+    All endpoints are ADMIN-only RBAC.
+  version: 1.0.0-mvp
+servers:
+  - url: http://localhost:8087
+    description: Local admin-service
+  - url: https://admin.swiftdash.local
+    description: Production admin-service
+jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
+tags:
+  - name: zones
+    description: Delivery zone CRUD with coverage polygons
+  - name: promotions
+    description: Promo code CRUD
+  - name: throttling
+    description: Rate-limit configuration surface
+  - name: dashboard
+    description: Live-ops dashboard stats
+  - name: health
+    description: Service health
+paths:
+  /admin/zones:
+    get:
+      tags: [zones]
+      operationId: listZones
+      summary: List delivery zones
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/queryParameters/page'
+        - $ref: '#/components/queryParameters/size'
+      responses:
+        '200':
+          description: Paginated zones
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedZones'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [zones]
+      operationId: createZone
+      summary: Create a delivery zone
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ZoneRequest'
+      responses:
+        '201':
+          description: Zone created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Zone'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Duplicate zone name
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /admin/zones/{zoneId}:
+    get:
+      tags: [zones]
+      operationId: getZone
+      summary: Get a delivery zone by id
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/pathParameters/zoneId'
+      responses:
+        '200':
+          description: Zone detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Zone'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags: [zones]
+      operationId: updateZone
+      summary: Update a delivery zone
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/pathParameters/zoneId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ZoneRequest'
+      responses:
+        '200':
+          description: Zone updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Zone'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Duplicate zone name
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [zones]
+      operationId: deleteZone
+      summary: Delete a delivery zone
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/pathParameters/zoneId'
+      responses:
+        '204':
+          description: Zone deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /admin/users:
+    get:
+      tags: [users]
+      operationId: listUsers
+      summary: List users (ADMIN) with role/is_active filters and pagination
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: role
+          in: query
+          schema:
+            type: string
+            enum: [CUSTOMER, MERCHANT, DRIVER, ADMIN]
+        - name: is_active
+          in: query
+          schema:
+            type: boolean
+        - $ref: '#/components/queryParameters/page'
+        - $ref: '#/components/queryParameters/size'
+      responses:
+        '200':
+          description: Paginated users
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUsers'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /admin/promotions:
+    get:
+      tags: [promotions]
+      operationId: listPromotions
+      summary: List promotions
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/queryParameters/page'
+        - $ref: '#/components/queryParameters/size'
+      responses:
+        '200':
+          description: Paginated promotions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPromotions'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      tags: [promotions]
+      operationId: createPromotion
+      summary: Create a promotion
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromotionRequest'
+      responses:
+        '201':
+          description: Promotion created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promotion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          description: Duplicate promo code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /admin/promotions/validate:
+    post:
+      tags: [promotions]
+      operationId: validatePromotion
+      summary: Validate a promo code and compute discount
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromotionValidateRequest'
+      responses:
+        '200':
+          description: Promotion valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PromotionValidateResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /promotions/validate:
+    post:
+      tags: [promotions]
+      operationId: validatePromotion
+      summary: Validate a promo code and compute discount
+      description: Public-ish checkout promo validation (no bearer auth required for MVP checkout flow).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromotionValidateRequest'
+      responses:
+        '200':
+          description: Promotion valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PromotionValidateResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /admin/promotions/{promotionId}:
+    put:
+      tags: [promotions]
+      operationId: updatePromotion
+      summary: Update a promotion
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/pathParameters/promotionId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PromotionRequest'
+      responses:
+        '200':
+          description: Promotion updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Promotion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Duplicate promo code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags: [promotions]
+      operationId: deletePromotion
+      summary: Delete (deactivate) a promotion
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/pathParameters/promotionId'
+      responses:
+        '204':
+          description: Promotion deactivated
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /admin/throttling:
+    get:
+      tags: [throttling]
+      operationId: getThrottlingConfig
+      summary: Get rate-limit config per role/path
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Rate-limit config list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ThrottleRule'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    put:
+      tags: [throttling]
+      operationId: updateThrottlingConfig
+      summary: Update rate-limit config per role/path
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/ThrottleRule'
+      responses:
+        '200':
+          description: Config updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OkResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /admin/dashboard/stats:
+    get:
+      tags: [dashboard]
+      operationId: getDashboardStats
+      summary: Live-ops dashboard stats
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardStats'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /actuator/health:
+    get:
+      tags: [health]
+      operationId: adminHealth
+      summary: Service health
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  schemas:
+    Zone:
+      type: object
+      required: [id, name, coveragePolygon, baseDeliveryFee, isActive]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        coveragePolygon:
+          type: object
+          description: GeoJSON Polygon
+          properties:
+            type:
+              type: string
+              enum: [Polygon]
+            coordinates:
+              type: array
+        baseDeliveryFee:
+          type: number
+          format: decimal
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ZoneRequest:
+      type: object
+      required: [name, coveragePolygon, baseDeliveryFee]
+      properties:
+        name:
+          type: string
+        coveragePolygon:
+          type: object
+        baseDeliveryFee:
+          type: number
+          format: decimal
+        isActive:
+          type: boolean
+          default: true
+    PaginatedZones:
+      type: object
+      required: [content, total]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Zone'
+        total:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+    Promotion:
+      type: object
+      required: [id, code, discountType, discountValue, startsAt, expiresAt, isActive]
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        discountType:
+          type: string
+          enum: [percent, fixed]
+        discountValue:
+          type: number
+          format: decimal
+        minOrder:
+          type: number
+          format: decimal
+          nullable: true
+        maxDiscount:
+          type: number
+          format: decimal
+          nullable: true
+        startsAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        isActive:
+          type: boolean
+        usageLimit:
+          type: integer
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+    PromotionRequest:
+      type: object
+      required: [code, discountType, discountValue, startsAt, expiresAt]
+      properties:
+        code:
+          type: string
+        discountType:
+          type: string
+          enum: [percent, fixed]
+        discountValue:
+          type: number
+          format: decimal
+        minOrder:
+          type: number
+          format: decimal
+          nullable: true
+        maxDiscount:
+          type: number
+          format: decimal
+          nullable: true
+        startsAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        isActive:
+          type: boolean
+          default: true
+        usageLimit:
+          type: integer
+          nullable: true
+    PaginatedPromotions:
+      type: object
+      required: [content, total]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Promotion'
+        total:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+    ThrottleRule:
+      type: object
+      required: [role, path, rpm, burst]
+      properties:
+        role:
+          type: string
+          enum: [CUSTOMER, MERCHANT, DRIVER, ADMIN]
+        path:
+          type: string
+        rpm:
+          type: integer
+          minimum: 1
+        burst:
+          type: integer
+          minimum: 1
+    PaginatedUsers:
+      type: object
+      required: [content, total]
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        total:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+    User:
+      type: object
+      required: [id, email, role, isActive]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        firstName:
+          type: string
+          nullable: true
+        lastName:
+          type: string
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        role:
+          type: string
+          enum: [CUSTOMER, MERCHANT, DRIVER, ADMIN]
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    PromotionValidateRequest:
+      type: object
+      required: [code, orderTotal]
+      properties:
+        code:
+          type: string
+        orderTotal:
+          type: number
+          format: decimal
+    PromotionValidateResponse:
+      type: object
+      required: [code, valid, discount]
+      properties:
+        code:
+          type: string
+        valid:
+          type: boolean
+        discount:
+          type: number
+          format: decimal
+        discountType:
+          type: string
+          enum: [percent, fixed]
+          nullable: true
+        maxDiscount:
+          type: number
+          format: decimal
+          nullable: true
+    DashboardStats:
+      type: object
+      required: [activeOrders, driversOnline, merchantsOnline, alerts]
+      properties:
+        activeOrders:
+          type: integer
+        driversOnline:
+          type: integer
+        merchantsOnline:
+          type: integer
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Alert'
+    Alert:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+        driverUserId:
+          type: string
+          format: uuid
+          nullable: true
+        orderId:
+          type: string
+          format: uuid
+          nullable: true
+        message:
+          type: string
+          nullable: true
+    OkResponse:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+        components:
+          type: object
+          additionalProperties: true
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+        timestamp:
+          type: string
+          format: date-time
+  pathParameters:
+    zoneId:
+      name: zoneId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    promotionId:
+      name: promotionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  queryParameters:
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 0
+    size:
+      name: size
+      in: query
+      schema:
+        type: integer
+        default: 20
+  responses:
+    BadRequest:
+      description: Invalid request body
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or invalid authentication
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Insufficient role/permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unprocessable:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+security:
+  - bearerAuth: []
+securitySchemes:
+  bearerAuth:
+    type: http
+    scheme: bearer
+    bearerFormat: JWT
+    description: JWT issued by auth-user-service

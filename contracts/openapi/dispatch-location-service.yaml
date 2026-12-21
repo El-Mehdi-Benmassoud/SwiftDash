@@ -1,0 +1,664 @@
+openapi: 3.1.0
+info:
+  title: SwiftDash Dispatch & Location Service API
+  description: 'Driver online/offline, live GPS location stream (Kafka driver.location),
+
+    Redis Geo nearest-driver matching, delivery offer lifecycle, and order
+
+    tracking stream. Database: dispatch_service (PostgreSQL) + Redis Geo index
+
+    and hot tracking state.
+
+    '
+  version: 1.0.0-mvp
+servers:
+- url: http://localhost:8085
+  description: Local dispatch-location-service
+- url: https://dispatch.swiftdash.local
+  description: Production dispatch-location-service
+jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
+tags:
+- name: location
+  description: Driver location updates
+- name: dispatch
+  description: Delivery offers & dispatch
+- name: tracking
+  description: Order tracking stream
+- name: health
+  description: Service health
+paths:
+  /dispatch/location:
+    post:
+      tags:
+      - location
+      operationId: updateDriverLocation
+      summary: Publish driver GPS location
+      description: 'DRIVER only. driverId must match the authenticated driver''s user
+        id.
+
+        Written to Redis Geo index (TTL 30s) and published to Kafka
+
+        driver.location (partition key: driver_id). Max 1 Hz per driver.
+
+        '
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DriverLocationRequest'
+      responses:
+        '200':
+          description: Location updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverLocation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /dispatch/location/{driverId}:
+    get:
+      tags:
+      - location
+      operationId: getDriverLocation
+      summary: Get driver's last known location
+      parameters:
+      - $ref: '#/components/pathParameters/driverId'
+      responses:
+        '200':
+          description: Last known driver location
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverLocation'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /dispatch/nearby:
+    get:
+      tags:
+      - dispatch
+      operationId: findNearbyDrivers
+      summary: Find nearest online drivers near a point
+      description: 'Redis GEOSEARCH within coverage zone radius; filtered to online
+
+        drivers; scored by distance + wait_time + driver_rating.
+
+        '
+      parameters:
+      - name: longitude
+        in: query
+        required: true
+        schema:
+          type: number
+      - name: latitude
+        in: query
+        required: true
+        schema:
+          type: number
+      - name: radiusKm
+        in: query
+        schema:
+          type: number
+          default: 5
+      - name: zoneId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - $ref: '#/components/queryParameters/page'
+      - $ref: '#/components/queryParameters/size'
+      responses:
+        '200':
+          description: Nearby drivers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NearbyDrivers'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /dispatch/offers:
+    get:
+      tags:
+      - dispatch
+      operationId: listOffers
+      summary: List delivery offers (role-scoped)
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: orderId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: driverId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/queryParameters/page'
+      - $ref: '#/components/queryParameters/size'
+      responses:
+        '200':
+          description: Paginated offers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOffers'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /dispatch/offers/{offerId}:
+    get:
+      tags:
+      - dispatch
+      operationId: getOffer
+      summary: Get a delivery offer
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/pathParameters/offerId'
+      responses:
+        '200':
+          description: Offer detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offer'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /dispatch/offers/{offerId}/respond:
+    post:
+      tags:
+      - dispatch
+      operationId: respondToOffer
+      summary: Accept or reject a delivery offer (DRIVER only)
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/pathParameters/offerId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OfferRespondRequest'
+      responses:
+        '200':
+          description: Offer responded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offer'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Offer already responded or expired
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /dispatch/tracking/{orderId}:
+    get:
+      tags:
+      - tracking
+      operationId: getOrderTracking
+      summary: Get order tracking state (driver location + status)
+      description: 'Returns last-known driver location and hot tracking state from
+        Redis
+
+        (TTL 300s). Shows `stale` indicator when GPS is lost.
+
+        '
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/pathParameters/orderId'
+      responses:
+        '200':
+          description: Tracking state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrackingState'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /dispatch/drivers/me/availability:
+    patch:
+      tags:
+      - dispatch
+      operationId: setDriverAvailability
+      summary: Set driver online/offline for dispatch
+      description: DRIVER only. Toggles driver availability; offline drivers are excluded
+        from Geo matching.
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DriverAvailabilityRequest'
+      responses:
+        '200':
+          description: Availability updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverAvailabilityResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /dispatches/{dispatchId}/events:
+    post:
+      tags:
+      - dispatch
+      operationId: recordDispatchEvent
+      summary: Record a dispatch handoff event (arrived/picked_up/out_for_delivery)
+      description: DRIVER only. Records arrived_at_merchant -> picked_up -> out_for_delivery
+        handoff events.
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/pathParameters/dispatchId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DispatchEventRequest'
+      responses:
+        '200':
+          description: Event recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DispatchEventResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Invalid handoff sequence
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /actuator/health:
+    get:
+      tags:
+      - health
+      operationId: dispatchHealth
+      summary: Service health
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  schemas:
+    DriverLocation:
+      type: object
+      required:
+      - driverUserId
+      - latitude
+      - longitude
+      - updatedAt
+      properties:
+        driverUserId:
+          type: string
+          format: uuid
+        latitude:
+          type: number
+        longitude:
+          type: number
+        accuracyM:
+          type: integer
+        heading:
+          type: number
+          nullable: true
+        speedMps:
+          type: number
+          nullable: true
+        updatedAt:
+          type: string
+          format: date-time
+        ttlSeconds:
+          type: integer
+    DriverLocationRequest:
+      type: object
+      required:
+      - latitude
+      - longitude
+      properties:
+        latitude:
+          type: number
+        longitude:
+          type: number
+        accuracyM:
+          type: integer
+        heading:
+          type: number
+          nullable: true
+        speedMps:
+          type: number
+          nullable: true
+    NearbyDrivers:
+      type: object
+      required:
+      - drivers
+      properties:
+        drivers:
+          type: array
+          items:
+            $ref: '#/components/schemas/DriverLocation'
+        centerLongitude:
+          type: number
+        centerLatitude:
+          type: number
+        radiusKm:
+          type: number
+        page:
+          type: integer
+        size:
+          type: integer
+        total:
+          type: integer
+    Offer:
+      type: object
+      required:
+      - id
+      - dispatchId
+      - driverUserId
+      - status
+      - payout
+      - etaMin
+      - expiresAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        dispatchId:
+          type: string
+          format: uuid
+        driverUserId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - offered
+          - accepted
+          - rejected
+          - expired
+        payout:
+          type: number
+          format: decimal
+        etaMin:
+          type: integer
+        expiresAt:
+          type: string
+          format: date-time
+        respondedAt:
+          type: string
+          format: date-time
+          nullable: true
+    OfferRespondRequest:
+      type: object
+      required:
+      - response
+      properties:
+        response:
+          type: string
+          enum:
+          - accept
+          - reject
+    TrackingState:
+      type: object
+      required:
+      - orderId
+      - status
+      - driverLocation
+      - stale
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        driverLocation:
+          $ref: '#/components/schemas/DriverLocation'
+        stale:
+          type: boolean
+        etaMin:
+          type: integer
+          nullable: true
+    PaginatedOffers:
+      type: object
+      required:
+      - content
+      - total
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Offer'
+        total:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+    Health:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          type: string
+        components:
+          type: object
+          additionalProperties: true
+    DriverAvailabilityRequest:
+      type: object
+      required:
+      - isOnline
+      properties:
+        isOnline:
+          type: boolean
+    DriverAvailabilityResponse:
+      type: object
+      required:
+      - driverUserId
+      - isOnline
+      properties:
+        driverUserId:
+          type: string
+          format: uuid
+        isOnline:
+          type: boolean
+    DispatchEventRequest:
+      type: object
+      required:
+      - event
+      properties:
+        event:
+          type: string
+          enum:
+          - arrived_at_merchant
+          - picked_up
+          - out_for_delivery
+        timestamp:
+          type: string
+          format: date-time
+          nullable: true
+    DispatchEventResponse:
+      type: object
+      required:
+      - ok
+      properties:
+        ok:
+          type: boolean
+  pathParameters:
+    driverId:
+      name: driverId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    offerId:
+      name: offerId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    orderId:
+      name: orderId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    dispatchId:
+      name: dispatchId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  queryParameters:
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 0
+    size:
+      name: size
+      in: query
+      schema:
+        type: integer
+        default: 20
+  responses:
+    BadRequest:
+      description: Invalid request body
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or invalid authentication
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Insufficient role/permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unprocessable:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  Error:
+    type: object
+    required:
+    - code
+    - message
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+      details:
+        type: object
+        additionalProperties: true
+      timestamp:
+        type: string
+        format: date-time
+security:
+- bearerAuth: []
+securitySchemes:
+  bearerAuth:
+    type: http
+    scheme: bearer
+    bearerFormat: JWT
+    description: JWT issued by auth-user-service

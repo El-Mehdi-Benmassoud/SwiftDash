@@ -1,0 +1,930 @@
+openapi: 3.1.0
+info:
+  title: SwiftDash Order Service API
+  description: 'Cart lifecycle, order creation/checkout, Order FSM enforcement,
+
+    cancellation, and FSM transitions. Database-per-service: order_service
+
+    (PostgreSQL). Publishes orders.events and saga.commands/replies to Kafka;
+
+    consumes payments.events and dispatch.events.
+
+    '
+  version: 1.0.0-mvp
+servers:
+- url: http://localhost:8083
+  description: Local order-service
+- url: https://order.swiftdash.local
+  description: Production order-service
+jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
+tags:
+- name: cart
+  description: Shopping cart
+- name: orders
+  description: Order lifecycle
+- name: fsm
+  description: Order FSM transitions
+- name: health
+  description: Service health
+paths:
+  /cart:
+    get:
+      tags:
+      - cart
+      operationId: getCart
+      summary: Get current user's cart
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Cart contents
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /cart/items:
+    post:
+      tags:
+      - cart
+      operationId: addCartItem
+      summary: Add item to cart
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemRequest'
+      responses:
+        '200':
+          description: Cart updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: Out of stock or concurrent edit conflict
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /cart/items/{itemId}:
+    patch:
+      tags:
+      - cart
+      operationId: updateCartItem
+      summary: Update cart item quantity
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/pathParameters/itemId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemUpdateRequest'
+      responses:
+        '200':
+          description: Cart updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      tags:
+      - cart
+      operationId: removeCartItem
+      summary: Remove item from cart
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/pathParameters/itemId'
+      responses:
+        '200':
+          description: Cart updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /cart/checkout:
+    post:
+      tags:
+      - cart
+      operationId: checkout
+      summary: Checkout cart into an order
+      description: 'Creates an order in state `created`, reserves payment via Saga
+
+        (publishes to saga.commands), and clears the cart. Idempotency key
+
+        prevents duplicate orders on retry.
+
+        '
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+      responses:
+        '201':
+          description: Order created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '402':
+          description: Payment required / failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Conflict (out of stock, duplicate idempotency key)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /orders:
+    get:
+      tags:
+      - orders
+      operationId: listOrders
+      summary: List orders (role-scoped)
+      description: 'CUSTOMER: own orders. MERCHANT: own restaurant''s orders. DRIVER:
+
+        own dispatches. ADMIN: all.
+
+        '
+      security:
+      - bearerAuth: []
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/queryParameters/page'
+      - $ref: '#/components/queryParameters/size'
+      responses:
+        '200':
+          description: Paginated orders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedOrders'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /orders/{orderId}:
+    get:
+      tags:
+      - orders
+      operationId: getOrder
+      summary: Get an order by id (role-scoped)
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/pathParameters/orderId'
+      responses:
+        '200':
+          description: Order detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /orders/{orderId}/cancel:
+    post:
+      tags:
+      - orders
+      operationId: cancelOrder
+      summary: Cancel an order (allowed in created/confirmed/preparing)
+      description: 'Triggers Saga compensation (refund payment, release driver).
+
+        Refund rule: full refund if payment_status == paid.
+
+        '
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/pathParameters/orderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelRequest'
+      responses:
+        '200':
+          description: Order cancelled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Cannot cancel in current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /orders/{orderId}/fsm-transition:
+    post:
+      tags:
+      - fsm
+      operationId: fsmTransition
+      summary: Advance Order FSM state
+      description: 'Valid transitions only; any invalid transition returns 409.
+
+        Role-scoped: MERCHANT (confirming→preparing→ready_for_pickup),
+
+        DRIVER (picked_up→out_for_delivery→delivered), ADMIN (all).
+
+        '
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/pathParameters/orderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FsmTransitionRequest'
+      responses:
+        '200':
+          description: FSM state advanced
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Invalid transition for current state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /orders/{orderId}/status:
+    get:
+      tags:
+      - orders
+      operationId: getOrderStatus
+      summary: Get current order status
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/pathParameters/orderId'
+      responses:
+        '200':
+          description: Current order status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderStatusResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /orders/{orderId}/pod:
+    post:
+      tags:
+      - orders
+      operationId: submitProofOfDelivery
+      summary: Submit proof of delivery (PIN or photo)
+      description: DRIVER only. Verify 4-digit customer PIN or photo POD to mark order
+        delivered.
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/pathParameters/orderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PodRequest'
+      responses:
+        '200':
+          description: POD accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PodResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: PIN mismatch or invalid state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /orders/{orderId}/rating:
+    post:
+      tags:
+      - orders
+      operationId: rateOrder
+      summary: Rate order and driver (1-5 + comment)
+      description: CUSTOMER only. Available after order delivered/completed.
+      security:
+      - bearerAuth: []
+      parameters:
+      - $ref: '#/components/pathParameters/orderId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RatingRequest'
+      responses:
+        '200':
+          description: Rating submitted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RatingResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Order not delivered yet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /actuator/health:
+    get:
+      tags:
+      - health
+      operationId: orderHealth
+      summary: Service health
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  schemas:
+    Order:
+      type: object
+      required:
+      - id
+      - customerUserId
+      - restaurantId
+      - status
+      - subtotal
+      - deliveryFee
+      - tax
+      - tip
+      - total
+      - paymentStatus
+      - createdAt
+      - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        customerUserId:
+          type: string
+          format: uuid
+        restaurantId:
+          type: string
+          format: uuid
+        driverUserId:
+          type: string
+          format: uuid
+          nullable: true
+        status:
+          type: string
+          enum:
+          - created
+          - confirmed
+          - preparing
+          - ready_for_pickup
+          - picked_up
+          - out_for_delivery
+          - delivered
+          - completed
+          - cancelled
+          - payment_failed
+        subtotal:
+          type: number
+          format: decimal
+        deliveryFee:
+          type: number
+          format: decimal
+        tax:
+          type: number
+          format: decimal
+        tip:
+          type: number
+          format: decimal
+        total:
+          type: number
+          format: decimal
+        promoCode:
+          type: string
+          nullable: true
+        discount:
+          type: number
+          format: decimal
+        deliveryAddress:
+          type: string
+        etaMin:
+          type: integer
+          nullable: true
+        paymentStatus:
+          type: string
+          enum:
+          - pending
+          - paid
+          - failed
+          - refunded
+          - partially_refunded
+        confirmedAt:
+          type: string
+          format: date-time
+          nullable: true
+        readyAt:
+          type: string
+          format: date-time
+          nullable: true
+        pickedUpAt:
+          type: string
+          format: date-time
+          nullable: true
+        deliveredAt:
+          type: string
+          format: date-time
+          nullable: true
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+        cancelledAt:
+          type: string
+          format: date-time
+          nullable: true
+        cancellationReason:
+          type: string
+          nullable: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    OrderItem:
+      type: object
+      required:
+      - id
+      - orderId
+      - menuItemId
+      - quantity
+      - unitPrice
+      properties:
+        id:
+          type: string
+          format: uuid
+        orderId:
+          type: string
+          format: uuid
+        menuItemId:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+        unitPrice:
+          type: number
+          format: decimal
+        substituteOf:
+          type: string
+          format: uuid
+          nullable: true
+    Cart:
+      type: object
+      required:
+      - id
+      - userId
+      - restaurantId
+      - version
+      - items
+      - updatedAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        restaurantId:
+          type: string
+          format: uuid
+        version:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+        updatedAt:
+          type: string
+          format: date-time
+    CartItem:
+      type: object
+      required:
+      - id
+      - cartId
+      - menuItemId
+      - quantity
+      - unitPrice
+      properties:
+        id:
+          type: string
+          format: uuid
+        cartId:
+          type: string
+          format: uuid
+        menuItemId:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+        unitPrice:
+          type: number
+          format: decimal
+        notes:
+          type: string
+          nullable: true
+    CartItemRequest:
+      type: object
+      required:
+      - menuItemId
+      - quantity
+      properties:
+        menuItemId:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          minimum: 1
+        notes:
+          type: string
+          nullable: true
+    CartItemUpdateRequest:
+      type: object
+      required:
+      - quantity
+      properties:
+        quantity:
+          type: integer
+          minimum: 0
+    CheckoutRequest:
+      type: object
+      required:
+      - deliveryAddress
+      - paymentMethodId
+      properties:
+        idempotencyKey:
+          type: string
+          description: Client-generated idempotency key (UUID). Duplicate keys return
+            the original order without side effects.
+        deliveryAddress:
+          type: string
+        tip:
+          type: number
+          format: decimal
+          default: 0
+        promoCode:
+          type: string
+          nullable: true
+        paymentMethodId:
+          type: string
+    CancelRequest:
+      type: object
+      required:
+      - cancelledBy
+      properties:
+        cancelledBy:
+          type: string
+          enum:
+          - customer
+          - merchant
+          - driver
+          - system
+        cancellationReason:
+          type: string
+    FsmTransitionRequest:
+      type: object
+      required:
+      - to
+      properties:
+        to:
+          type: string
+          enum:
+          - confirmed
+          - preparing
+          - ready_for_pickup
+          - picked_up
+          - out_for_delivery
+          - delivered
+          - completed
+          - cancelled
+          - payment_failed
+        actor:
+          type: string
+    OrderStatusResponse:
+      type: object
+      required:
+      - orderId
+      - status
+      - paymentStatus
+      - etaMin
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        paymentStatus:
+          type: string
+        etaMin:
+          type: integer
+          nullable: true
+        driverLocationUrl:
+          type: string
+          nullable: true
+    PaginatedOrders:
+      type: object
+      required:
+      - content
+      - total
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        total:
+          type: integer
+        page:
+          type: integer
+        size:
+          type: integer
+    Health:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          type: string
+        components:
+          type: object
+          additionalProperties: true
+    PodRequest:
+      type: object
+      properties:
+        pin:
+          type: string
+          maxLength: 4
+          nullable: true
+        photoUrl:
+          type: string
+          nullable: true
+    PodResponse:
+      type: object
+      required:
+      - orderId
+      - status
+      - proofOfDelivery
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum:
+          - delivered
+        proofOfDelivery:
+          type: string
+          enum:
+          - pin_verified
+          - photo_verified
+    RatingRequest:
+      type: object
+      required:
+      - orderRating
+      - driverRating
+      properties:
+        orderRating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        driverRating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          nullable: true
+    RatingResponse:
+      type: object
+      required:
+      - ok
+      properties:
+        ok:
+          type: boolean
+  pathParameters:
+    orderId:
+      name: orderId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    itemId:
+      name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  queryParameters:
+    page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        default: 0
+    size:
+      name: size
+      in: query
+      schema:
+        type: integer
+        default: 20
+  responses:
+    BadRequest:
+      description: Invalid request body
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unauthorized:
+      description: Missing or invalid authentication
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Insufficient role/permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: State conflict (invalid transition, out of stock)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unprocessable:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  Error:
+    type: object
+    required:
+    - code
+    - message
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+      details:
+        type: object
+        additionalProperties: true
+      timestamp:
+        type: string
+        format: date-time
+security:
+- bearerAuth: []
+securitySchemes:
+  bearerAuth:
+    type: http
+    scheme: bearer
+    bearerFormat: JWT
+    description: JWT issued by auth-user-service
