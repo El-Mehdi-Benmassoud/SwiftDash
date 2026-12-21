@@ -221,7 +221,7 @@
       "owned_paths": ["apps/mobile/app/(customer)/checkout/", "apps/mobile/components/checkout/", "apps/mobile/components/payment/"],
       "acceptance_criteria": [
         "Checkout: delivery address, payment method, tip, promo code (degraded if POST /promotions/validate contract absent), order total",
-        "Place order: POST /cart/checkout then Saga reserves server-side; 409 out-of-stock/concurrent cart edit handled with replace/remove options",
+        "Place order: POST /cart/checkout then Saga reserves server-side; promo applied via CheckoutRequest.promoCode; 409 out-of-stock/concurrent cart edit handled with replace/remove options",
         "Payment failure WS (payment.failed / order.payment_failed) shows retry-payment UI; order → payment_failed",
         "Loading/error/empty states; disabled states while submitting",
         "RNTL tests cover promo validation, order placement, 409 handling",
@@ -323,7 +323,7 @@
       "owned_paths": ["apps/mobile/app/(driver)/dashboard/", "apps/mobile/components/driver/dashboard/"],
       "acceptance_criteria": [
         "Driver profile via GET /auth/me; role gate DRIVER",
-        "Online/offline toggle via PATCH /drivers/me/availability (optimistic, rollback on error) — stubbed pending contract",
+        "Online/offline toggle via PATCH /dispatch/drivers/me/availability (optimistic, rollback on error) — frozen contract (dispatch-location-service.yaml)",
         "Loading/error states; toggle disabled while in flight",
         "RNTL tests for toggle behavior",
         "npx tsc --noEmit, npx eslint, npx jest pass"
@@ -372,7 +372,7 @@
       "backend_depends_on": ["T008", "T010"],
       "owned_paths": ["apps/mobile/app/(driver)/dispatch/handoff/", "apps/mobile/components/driver/handoff/"],
       "acceptance_criteria": [
-        "Handoff actions via POST /orders/{id}/fsm-transition: picked_up → out_for_delivery → delivered (DRIVER-scoped); arrived_at_merchant stubbed pending contract",
+        "Handoff actions via POST /orders/{id}/fsm-transition: picked_up → out_for_delivery → delivered (DRIVER-scoped); arrived_at_merchant via POST /dispatches/{dispatchId}/events (recordDispatchEvent, frozen contract)",
         "WS order.status.changed enables next action when merchant marks ready_for_pickup",
         "409 invalid FSM transition shown inline; optimistic with rollback",
         "RNTL tests for event sequencing and 409 handling",
@@ -388,7 +388,7 @@
       "backend_depends_on": ["T008"],
       "owned_paths": ["apps/mobile/app/(driver)/pod/", "apps/mobile/components/driver/pod/"],
       "acceptance_criteria": [
-        "POD screen: enter 4-digit customer PIN or capture/upload photo via POST /orders/{id}/pod (stubbed pending contract)",
+        "POD screen: enter 4-digit customer PIN or capture/upload photo via POST /orders/{id}/pod (submitProofOfDelivery, frozen contract)",
         "Fallback: POST /orders/{id}/fsm-transition (out_for_delivery→delivered)",
         "WS order.status.changed confirms delivered → completed; shows earnings credit",
         "PIN mismatch and photo upload failure error states; customer-unreachable timeout → return to merchant flow",
@@ -405,7 +405,7 @@
       "backend_depends_on": ["T009", "T010"],
       "owned_paths": ["apps/mobile/app/(driver)/earnings/", "apps/mobile/components/driver/earnings/"],
       "acceptance_criteria": [
-        "Earnings via GET /drivers/{id}/earnings (stubbed pending contract): total_paid, daily, weekly breakdown",
+        "Earnings via GET /drivers/{id}/earnings (getDriverEarnings, frozen contract): total_paid, daily, weekly breakdown",
         "WS order.status.changed (delivered) refreshes earnings",
         "Empty state when no trips; loading/error states",
         "RNTL tests for summary render and refresh",
@@ -421,7 +421,7 @@
       "backend_depends_on": [],
       "owned_paths": ["apps/mobile/app/(customer)/rate/", "apps/mobile/components/ratings/", "apps/mobile/components/notifications/"],
       "acceptance_criteria": [
-        "Rate order screen: POST /orders/{id}/rating (order + driver rating 1-5 + comment) after delivery — stubbed pending contract",
+        "Rate order screen: POST /orders/{id}/rating (rateOrder, frozen contract; order + driver rating 1-5 + comment) after delivery",
         "Notifications: GET /notifications list; PATCH /notifications/{id}/read; preferences GET/PATCH",
         "WS notification.created (user:{userId}) shows in-app toast/badge",
         "Only enabled after order.delivered/completed; validation 1-5 stars",
@@ -455,7 +455,7 @@
       "backend_depends_on": ["T012"],
       "owned_paths": ["apps/mobile/app/(admin)/zones/", "apps/mobile/components/admin/zones/"],
       "acceptance_criteria": [
-        "Zone CRUD: GET/POST/PUT/DELETE /admin/zones with coverage_polygon (GeoJSON) and base_delivery_fee (stubbed pending admin-service contract)",
+        "Zone CRUD: GET/POST/PUT/DELETE /admin/zones (listZones/createZone/updateZone/deleteZone, frozen contract) with coverage_polygon (GeoJSON) and base_delivery_fee",
         "Map-based polygon editor (reuses map patterns from W3-01 components/map)",
         "Invalid polygon and duplicate-name validation; optimistic with rollback",
         "RNTL tests for create/edit/delete and polygon validation",
@@ -471,7 +471,7 @@
       "backend_depends_on": ["T012"],
       "owned_paths": ["apps/mobile/app/(admin)/promotions/", "apps/mobile/components/admin/promotions/"],
       "acceptance_criteria": [
-        "Promo CRUD: GET/POST/PUT/DELETE /admin/promotions (code, discount type/value, min/max, validity, usage limit) (stubbed pending admin-service contract)",
+        "Promo CRUD: GET/POST/PUT/DELETE /admin/promotions (listPromotions/createPromotion/updatePromotion/deletePromotion, frozen contract) with code, discount type/value, min/max, validity, usage limit",
         "Date-range and code-uniqueness validation; inactive instead of hard delete where supported",
         "Loading/error/empty states",
         "RNTL tests for promotion form and list",
@@ -503,7 +503,7 @@
       "backend_depends_on": ["T004", "T012"],
       "owned_paths": ["apps/mobile/app/(admin)/throttling/", "apps/mobile/components/admin/throttling/"],
       "acceptance_criteria": [
-        "GET /admin/throttling shows rate limits per role/path (rpm, burst); PUT updates config (provisional — pending backend contract)",
+        "GET /admin/throttling shows rate limits per role/path (rpm, burst) (getThrottlingConfig/updateThrottlingConfig, frozen contract); PUT updates config",
         "Validation of rpm/burst values; loading/error states",
         "RNTL tests for config table and update",
         "npx tsc --noEmit, npx eslint, npx jest pass"

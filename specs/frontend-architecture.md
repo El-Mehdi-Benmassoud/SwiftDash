@@ -25,15 +25,17 @@ Real-time event types consumed over the gateway WebSocket bridge are drawn from
 `contracts/asyncapi/kafka-events.yaml` (topics: `orders.events`, `dispatch.events`,
 `driver.location`, `notifications.dispatch`, outbox topics).
 
-**Coverage gaps (endpoints not yet frozen):** rating submit (`POST /orders/{id}/rating`),
-promo validation (`POST /promotions/validate`), driver availability toggle
-(`PATCH /drivers/me/availability`), driver earnings (`GET /drivers/{id}/earnings`),
-POD submit (`POST /orders/{id}/pod`), handoff events
-(`POST /dispatches/{id}/events`), admin zone/promotion/throttling/user CRUD
-(`/admin/*` — admin-service has no frozen OpenAPI spec; Wave 4). Screens
-depending on these are marked `priority: "pending_contract"` in
-`frontend-api-needs.json` and ship as offline-capable stubs that switch to live
-endpoints when the backend contract lands.
+**Coverage status:** all customer/merchant/driver screen endpoints are now
+frozen in `contracts/openapi/*.yaml` (auth-user-service, restaurant-menu-service,
+order-service, payment-service, dispatch-location-service) and
+`contracts/openapi/admin-service.yaml` (zones, promotions, throttling). The only
+genuinely unfrozen screen endpoint is the admin user-list (`GET /admin/users`);
+no OpenAPI spec exposes it, so the Admin Moderation screen ships as an
+offline-capable stub that switches to the live endpoint when the contract lands.
+Promo validation at checkout is admin-scoped (`POST /admin/promotions/validate`);
+the customer checkout applies promo via `CheckoutRequest.promoCode` and degrades
+gracefully. All other screens reference frozen `operationId`s in
+`contracts/frontend-api-needs.json`.
 
 ---
 
