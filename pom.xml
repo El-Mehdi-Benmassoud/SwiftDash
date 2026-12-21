@@ -69,19 +69,13 @@
         </pluginManagement>
     </build>
 
+    <modules>
+        <module>services/shared</module>
+    </modules>
+
     <!--
-      NOTE (T001): Service modules are intentionally NOT declared here.
-      The module directories/poms for
-        services/discovery-server, services/api-gateway,
-        services/auth-user-service, services/restaurant-menu-service,
-        services/order-service, services/payment-service,
-        services/dispatch-location-service, services/notification-service,
-        services/admin-service, services/shared
-      do not exist yet (they are created by downstream tasks T002–T012, each
-      owning only its own service path). Declaring them now would break
-      `./mvnw validate` because Maven resolves every <module> pom at project
-      read time. They will be added to this root pom by the owning tasks once
-      the module directories exist. No file under services/* is touched by T001.
+      NOTE (T002): services/shared is declared above. Remaining service modules
+      are declared by their owning tasks once module directories exist.
     -->
 
 </project>
