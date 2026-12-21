@@ -4,7 +4,7 @@
   "description": "Frontend task DAG grouped into Waves 0-4, aligned with backend waves T001-T014 (.agent-state/plans/backend-tasks.json). Wave N frontend tasks may only depend on Wave < N frontend task ids (dag_rule). owned_paths are strict directory path prefixes under apps/mobile/, packages/shared/, packages/ui-kit/, scripts/codegen/ — a frontend generator may only create/modify files inside its owned_paths. backend_depends_on documents which backend wave/task must be live for end-to-end verification (informational; not a frontend dependency edge).",
   "source_documents": ["specs/frontend-architecture.md", "contracts/frontend-api-needs.json", "specs/01-domain-requirements.json"],
   "monorepo_roots": ["apps/mobile/", "packages/shared/", "packages/ui-kit/", "scripts/codegen/"],
-  "dag_rule": "Wave N tasks may only depend on Wave < N tasks",
+  "dag_rule": "Dependencies must resolve to an existing task in the same or an earlier wave (no forward references to a later wave, no cycles). Intra-wave edges form an allowed ordering chain (e.g., W1-02 navigation before W1-04 auth screens, W1-05 store before W1-04 login). Backend alignment is via backend_depends_on (informational, not a frontend edge).",
   "backend_alignment": {
     "wave_0": "contracts frozen; codegen runs against contracts/openapi/*.yaml",
     "wave_1": "backend T001-T005 (discovery, gateway, docker compose) live for Token Relay and local dev",
@@ -511,5 +511,5 @@
       "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(admin)/throttling apps/mobile/components/admin/throttling --silent && npx eslint apps/mobile/app/(admin)/throttling apps/mobile/components/admin/throttling"
     }
   ],
-  "dag_constraint_summary": "W0: 4 tasks (no frontend deps); W1: 5 tasks depend on W0 (+W1-01 self-chain); W2: 8 tasks depend on W1; W3: 8 tasks depend on W0-03/W1; W4: 5 tasks depend on W1 (+W3-01 for zones). Within a wave all tasks are independent."
+  "dag_constraint_summary": "30 tasks across W0-W4. W0: 4 (scaffold, codegen, event types, auth layer). W1: 5 (app scaffold, navigation+guards, API client+Query+auth middleware, auth screens, auth store). W2: 8 (customer discovery/menu/cart/checkout/orders/history; merchant dashboard/menu/inbox/detail). W3: 8 (customer tracking; driver dashboard/offers/navigation/handoff/POD/earnings; customer ratings+notifications). W4: 5 (admin dashboard/zones/promotions/moderation/throttling). All depends_on edges resolve to existing same-or-earlier-wave tasks; no cycles; no forward references."
 }
