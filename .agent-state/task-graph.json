@@ -91,28 +91,32 @@
   "tasks": [
     {
       "id": "T001",
-      "name": "Repository scaffolding (root Gradle build, Java 21, Spring Boot 3.4 BOM, dependency management)",
+      "name": "Repository scaffolding (root Maven build, Java 17, Spring Boot 3.4 BOM, dependency management)",
       "type": "backend",
       "owner": "backend-generator",
       "wave": 0,
       "depends_on": [],
       "owned_paths": [
-        "."
+        "pom.xml",
+        ".mvn/",
+        "mvnw",
+        "mvnw.cmd"
       ],
       "acceptance_criteria": [
-        "Root settings.gradle + root build.gradle apply Spring Boot 3.4+ Gradle plugin and Java 21 toolchain",
-        "Version catalog (gradle/libs.versions.toml) pins Spring Cloud 2024.0.x, Spring Kafka, Resilience4j, Micrometer, OpenTelemetry, Flyway, PostgreSQL, Redis clients",
-        "No service source code under services/* is touched; no files under contracts/ are touched",
-        "./gradlew wrapper produces gradlew and gradle wrapper properties"
+        "Root pom.xml applies Spring Boot 3.4+ parent/BOM and Java 17 toolchain; modules for each service + shared",
+        "Maven wrapper (mvnw, .mvn/maven-wrapper.properties) present; ./mvnw -v exits 0",
+        "Version-management pins Spring Cloud 2024.0.x, Spring Kafka, Resilience4j, Micrometer, OpenTelemetry, Flyway, PostgreSQL, Redis clients",
+        "No service source under services/* touched; no files under contracts/ touched",
+        "No Gradle files (build.gradle, settings.gradle, gradlew) present"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/T001.json",
       "eval_path": ".agent-state/evals/T001.json",
       "source": "backend",
-      "build_command": "./gradlew wrapper --gradle-version 8.10",
-      "test_command": "./gradlew :build-config:compileJava -q || true"
+      "build_command": "./mvnw -q -DskipTests validate",
+      "test_command": "./mvnw -q validate"
     },
     {
       "id": "T002",

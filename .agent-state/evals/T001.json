@@ -9,5 +9,5 @@
     { "command": "grep -riE 'ribbon|hystrix|zuul|sleuth|RestTemplate' --include=pom.xml .", "result": "PASS (zero matches)" },
     { "command": "git diff --name-only main + untracked files", "result": "PASS (only pom.xml, .mvn/wrapper/maven-wrapper.properties, mvnw, mvnw.cmd)" }
   ],
-  "summary": "T001 repo scaffolding passes all checks: root pom.xml with Spring Boot 3.4.2 + Spring Cloud 2024.0.2 BOM, Java 17 toolchain, version pins present, Maven wrapper works, ./mvnw validate exits 0, no forbidden libraries (Ribbon/Hystrix/Zuul/Sleuth/RestTemplate), ownership limited to owned_paths (pom.xml, .mvn/, mvnw, mvnw.cmd). contracts/ untouched."
+  "summary": "T001 repo scaffolding PASS. Root Maven reactor (packaging=pom) with Spring Boot 3.4.2 parent, Java 17 toolchain, Spring Cloud 2024.0.2 BOM, Spring Kafka 3.3.6, Resilience4j 2.2.0, Micrometer 1.13.6, OpenTelemetry 1.46.0, Flyway 10.19.0, PostgreSQL 42.7.4, Lettuce 6.8.1. Maven wrapper present; ./mvnw validate exits 0. No Gradle files; no forbidden libraries; contracts/ untouched; ownership limited to owned_paths."
 }
