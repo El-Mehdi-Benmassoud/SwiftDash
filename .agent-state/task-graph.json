@@ -129,20 +129,21 @@
         "services/shared/"
       ],
       "acceptance_criteria": [
-        "services/shared/ is a Gradle module consumed by all backend services",
+        "services/shared/ is a Maven module consumed by all backend services",
         "OpenAPI 3.1 client DTOs generated from contracts/openapi/*.yaml (read-only; contracts are never modified)",
         "Kafka event record classes generated from contracts/asyncapi/kafka-events.yaml (read-only)",
         "Shared exception classes, ErrorResponse DTO, pagination, idempotency-key support",
-        "services/shared compiles and its unit tests pass"
+        "services/shared compiles and its unit tests pass",
+        "Root pom.xml declares <module>services/shared</module>; ./mvnw validate exits 0"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/T002.json",
       "eval_path": ".agent-state/evals/T002.json",
       "source": "backend",
-      "build_command": "./gradlew :services:shared:build -x test",
-      "test_command": "./gradlew :services:shared:test"
+      "build_command": "./mvnw -pl services/shared -am -q -DskipTests package",
+      "test_command": "./mvnw -pl services/shared -am test"
     },
     {
       "id": "T003",
