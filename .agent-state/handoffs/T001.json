@@ -1,0 +1,10 @@
+{
+  "task_id": "T001",
+  "branch": "main",
+  "changed_files": ["pom.xml", ".mvn/wrapper/maven-wrapper.properties", "mvnw", "mvnw.cmd"],
+  "implemented_endpoints": [],
+  "kafka_topics_produced": [],
+  "kafka_topics_consumed": [],
+  "verification_commands": ["./mvnw -v", "./mvnw -q -DskipTests validate", "./mvnw -q validate"],
+  "notes_for_downstream_agents": "Root Maven reactor (packaging=pom) with Spring Boot 3.4.2 parent, Java 17 toolchain, Spring Cloud 2024.0.2 BOM, Spring Kafka 3.3.6, Resilience4j 2.2.0, Micrometer 1.13.6, OpenTelemetry 1.46.0, Flyway 10.19.0, PostgreSQL 42.7.4, Lettuce 6.8.1. Maven wrapper present; ./mvnw validate exits 0. Service modules NOT declared yet — downstream tasks T002-T012 add their own module poms and declare modules in this root pom once directories exist. No Gradle files; no forbidden libraries; contracts/ untouched."
+}
