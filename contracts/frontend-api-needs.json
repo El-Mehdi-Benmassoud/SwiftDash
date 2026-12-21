@@ -149,11 +149,11 @@
     "priority": "mvp",
     "summary": "Rate order and driver (1–5 + comment) after delivery.",
     "endpoints": [
-      { "method": "POST", "path": "/orders/{orderId}/rating", "service": "order-service", "operationId": null, "summary": "Submit order + driver rating", "request": { "orderRating": "number 1-5", "driverRating": "number 1-5", "comment": "string?" }, "response": "{ ok }", "notes": "ENDPOINT NOT IN FROZEN CONTRACT (order-service.yaml has no rating endpoint). Marked pending contract; screen stubbed with offline-capable local draft." }
+      { "method": "POST", "path": "/orders/{orderId}/rating", "service": "order-service", "operationId": "rateOrder", "summary": "Submit order + driver rating (1-5 + comment)", "request": { "orderRating": "number 1-5", "driverRating": "number 1-5", "comment": "string?" }, "response": "{ ok }", "notes": "Frozen contract (order-service.yaml). Available only after order.delivered/completed; backend 409s if not delivered." }
     ],
     "websocket_events": [],
     "payload_shape": { "request": { "orderRating": 5, "driverRating": 4, "comment": "Great service!" }, "response": { "ok": true } },
-    "notes": "Available only after order.delivered/completed. Pending backend contract."
+    "notes": "Available only after order.delivered/completed. Backend 409s if not in a ratable state."
   },
   {
     "screen": "Merchant Dashboard",
@@ -294,7 +294,7 @@
     "summary": "Mark arrived at merchant → picked up → out for delivery via FSM transitions.",
     "endpoints": [
       { "method": "POST", "path": "/orders/{orderId}/fsm-transition", "service": "order-service", "operationId": "fsmTransition", "summary": "DRIVER-scoped: picked_up→out_for_delivery→delivered", "request": "FsmTransitionRequest { to, actor? }", "response": "Order", "notes": "409 = invalid transition." },
-      { "method": "POST", "path": "/dispatches/{dispatchId}/events", "service": "dispatch-location-service", "operationId": null, "summary": "Handoff event: arrived_at_merchant", "request": { "event": "arrived_at_merchant", "timestamp": "ISO-8601 string" }, "response": "{ ok }", "notes": "ENDPOINT NOT IN FROZEN CONTRACT. pending contract; pinned to FSM transition where possible." }
+      { "method": "POST", "path": "/dispatches/{dispatchId}/events", "service": "dispatch-location-service", "operationId": "recordDispatchEvent", "summary": "Record dispatch handoff event (arrived_at_merchant / picked_up / out_for_delivery)", "request": { "event": "arrived_at_merchant|picked_up|out_for_delivery", "timestamp": "ISO-8601 string?" }, "response": "{ ok, dispatchId }", "notes": "Frozen contract (dispatch-location-service.yaml). DRIVER only; 409 on invalid handoff sequence." }
     ],
     "websocket_events": [
       { "direction": "subscribe", "channel": "order:{orderId}", "event": "order.status.changed", "summary": "Merchant ready_for_pickup enables picked_up action; delivered→completed unlocks POD" },
@@ -310,7 +310,7 @@
     "priority": "mvp",
     "summary": "Enter 4-digit customer PIN or upload photo POD to mark delivered.",
     "endpoints": [
-      { "method": "POST", "path": "/orders/{orderId}/pod", "service": "order-service", "operationId": null, "summary": "Submit proof of delivery (PIN verification or photo)", "request": { "pin": "string (4 digits)?", "photoUrl": "string?" }, "response": "{ orderId, status: delivered, proofOfDelivery }", "notes": "ENDPOINT NOT IN FROZEN CONTRACT (no /pod endpoint in order-service.yaml). Pending contract (S3 photo storage research gap)." },
+      { "method": "POST", "path": "/orders/{orderId}/pod", "service": "order-service", "operationId": "submitProofOfDelivery", "summary": "Submit proof of delivery (4-digit PIN or photo POD)", "request": "PodRequest { pin?: string (max 4), photoUrl?: string }", "response": "PodResponse { orderId, status: delivered, proofOfDelivery: pin_verified|photo_verified }", "notes": "Frozen contract (order-service.yaml). DRIVER only. 409 on PIN mismatch or invalid state." },
       { "method": "POST", "path": "/orders/{orderId}/fsm-transition", "service": "order-service", "operationId": "fsmTransition", "summary": "out_for_delivery→delivered (DRIVER-scoped)", "request": "FsmTransitionRequest { to: delivered }", "response": "Order", "notes": "Fallback path when POD endpoint unavailable." }
     ],
     "websocket_events": [
@@ -327,7 +327,7 @@
     "priority": "mvp",
     "summary": "Per-trip payout; daily/weekly summary.",
     "endpoints": [
-      { "method": "GET", "path": "/drivers/{driverId}/earnings", "service": "dispatch-location-service / payment-service", "operationId": null, "summary": "Driver earnings summary", "request": { "driverId": "UUID path" }, "response": "{ totalPaid, daily: [...], weekly: [...] }", "notes": "ENDPOINT NOT IN FROZEN CONTRACT. Pending contract (admin-service/payment-service earnings domain not frozen)." }
+      { "method": "GET", "path": "/drivers/{driverId}/earnings", "service": "payment-service", "operationId": "getDriverEarnings", "summary": "Driver earnings summary (per-trip payout, daily/weekly)", "request": { "driverId": "UUID path" }, "response": "DriverEarnings { driverUserId, totalPaid, daily[{date,trips,earned}], weekly[{week,trips,earned}] }", "notes": "Frozen contract (payment-service.yaml). DRIVER only (or ADMIN)." }
     ],
     "websocket_events": [
       { "direction": "subscribe", "channel": "order:{orderId}", "event": "order.delivered", "summary": "Refresh earnings on delivery completion" }
@@ -362,10 +362,10 @@
     "priority": "mvp",
     "summary": "Create/edit delivery zones with coverage polygons and base delivery fee.",
     "endpoints": [
-      { "method": "GET", "path": "/admin/zones", "service": "admin-service", "operationId": null, "summary": "List zones", "request": { "page": "number", "size": "number" }, "response": "Zone[]", "notes": "ENDPOINT NOT IN FROZEN CONTRACT." },
-      { "method": "POST", "path": "/admin/zones", "service": "admin-service", "operationId": null, "summary": "Create zone", "request": "Zone { name, coverage_polygon: GeoJSON, base_delivery_fee, is_active }", "response": "Zone", "notes": "Pending contract." },
-      { "method": "PUT", "path": "/admin/zones/{zoneId}", "service": "admin-service", "operationId": null, "summary": "Update zone", "request": "Zone", "response": "Zone", "notes": "Pending contract." },
-      { "method": "DELETE", "path": "/admin/zones/{zoneId}", "service": "admin-service", "operationId": null, "summary": "Delete zone", "request": { "zoneId": "UUID path" }, "response": "204", "notes": "Pending contract." }
+      { "method": "GET", "path": "/admin/zones", "service": "admin-service", "operationId": "listZones", "summary": "List delivery zones (paginated)", "request": { "page": "number", "size": "number" }, "response": "PaginatedZones { content: Zone[], total, page, size }", "notes": "Frozen contract (admin-service.yaml). ADMIN only." },
+      { "method": "POST", "path": "/admin/zones", "service": "admin-service", "operationId": "createZone", "summary": "Create a delivery zone", "request": "ZoneRequest { name, coveragePolygon: GeoJSON Polygon, baseDeliveryFee, isActive? }", "response": "Zone", "notes": "Frozen contract (admin-service.yaml). ADMIN only." },
+      { "method": "PUT", "path": "/admin/zones/{zoneId}", "service": "admin-service", "operationId": "updateZone", "summary": "Update a delivery zone", "request": "ZoneRequest", "response": "Zone", "notes": "Frozen contract (admin-service.yaml). ADMIN only." },
+      { "method": "DELETE", "path": "/admin/zones/{zoneId}", "service": "admin-service", "operationId": "deleteZone", "summary": "Delete a delivery zone", "request": { "zoneId": "UUID path" }, "response": "204", "notes": "Frozen contract (admin-service.yaml). ADMIN only." }
     ],
     "websocket_events": [],
     "payload_shape": { "request": { "name": "Downtown", "coverage_polygon": { "type": "Polygon", "coordinates": [[[0,0],[1,0],[1,1],[0,1],[0,0]]] }, "base_delivery_fee": 4.99, "is_active": true }, "response": { "id": "...", "name": "Downtown", "is_active": true } },
@@ -378,8 +378,8 @@
     "priority": "mvp",
     "summary": "Create/edit promo codes: discount type/value, min/max order, validity windows, usage limits.",
     "endpoints": [
-      { "method": "GET", "path": "/admin/promotions", "service": "admin-service", "operationId": null, "summary": "List promotions", "request": null, "response": "Promotion[]", "notes": "ENDPOINT NOT IN FROZEN CONTRACT." },
-      { "method": "POST", "path": "/admin/promotions", "service": "admin-service", "operationId": null, "summary": "Create promotion", "request": "Promotion { code, discount_type, discount_value, min_order?, max_discount?, starts_at, expires_at, is_active, usage_limit? }", "response": "Promotion", "notes": "Pending contract." }
+      { "method": "GET", "path": "/admin/promotions", "service": "admin-service", "operationId": "listPromotions", "summary": "List promotions (paginated)", "request": { "page": "number", "size": "number" }, "response": "PaginatedPromotions { content: Promotion[], total, page, size }", "notes": "Frozen contract (admin-service.yaml). ADMIN only." },
+      { "method": "POST", "path": "/admin/promotions", "service": "admin-service", "operationId": "createPromotion", "summary": "Create a promotion", "request": "PromotionRequest { code, discountType, discountValue, minOrder?, maxDiscount?, startsAt, expiresAt, isActive?, usageLimit? }", "response": "Promotion", "notes": "Frozen contract (admin-service.yaml). ADMIN only." }
     ],
     "websocket_events": [
       { "direction": "subscribe", "channel": "user:*", "event": "promotion.applied", "summary": "Promo usage events for ops visibility" }
@@ -409,8 +409,8 @@
     "priority": "mvp",
     "summary": "View/update API gateway rate limits per role/client; circuit-breaker tuning.",
     "endpoints": [
-      { "method": "GET", "path": "/admin/throttling", "service": "api-gateway / admin-service", "operationId": null, "summary": "Rate limits per role/path (rpm, burst)", "request": null, "response": "{ role, path, rpm, burst }[]", "notes": "Provisional — no throttling entity in frozen domain model; pending backend contract." },
-      { "method": "PUT", "path": "/admin/throttling", "service": "api-gateway / admin-service", "operationId": null, "summary": "Update rate-limit config", "request": "{ role, path, rpm, burst }[]", "response": "{ ok }", "notes": "Pending contract." }
+      { "method": "GET", "path": "/admin/throttling", "service": "admin-service", "operationId": "getThrottlingConfig", "summary": "Get rate-limit config per role/path", "request": null, "response": "ThrottleRule[] { role, path, rpm, burst }", "notes": "Frozen contract (admin-service.yaml). ADMIN only." },
+      { "method": "PUT", "path": "/admin/throttling", "service": "admin-service", "operationId": "updateThrottlingConfig", "summary": "Update rate-limit config per role/path", "request": "ThrottleRule[]", "response": "OkResponse { ok }", "notes": "Frozen contract (admin-service.yaml). ADMIN only." }
     ],
     "websocket_events": [],
     "payload_shape": { "request": [{ "role": "CUSTOMER", "path": "/orders", "rpm": 60, "burst": 10 }], "response": { "ok": true } },

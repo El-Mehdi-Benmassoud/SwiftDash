@@ -1,88 +1,104 @@
 {
   "platform": "SwiftDash",
   "description": "DoorDash-style food & local delivery platform",
-  "panels": ["CUSTOMER", "MERCHANT", "DRIVER", "ADMIN"],
-  "roles": ["CUSTOMER", "MERCHANT", "DRIVER", "ADMIN"],
   "version": "1.0.0-mvp",
 
-  "entities": {
-    "User": {
-      "attributes": ["id:UUID", "email:string", "password_hash:string", "first_name:string", "last_name:string", "phone:string", "role:Role", "is_active:boolean", "created_at:timestamp", "updated_at:timestamp"],
-      "mvp": true
-    },
-    "Role": {
-      "attributes": ["id:UUID", "name:Role", "permissions:string[]"],
-      "mvp": true
-    },
-    "Restaurant": {
-      "attributes": ["id:UUID", "owner_user_id:UUID", "name:string", "cuisine:string", "description:text", "delivery_fee:decimal", "min_order:decimal", "avg_prep_min:int", "coverage_zone_id:UUID", "is_online:boolean", "is_active:boolean", "created_at:timestamp"],
-      "mvp": true
-    },
-    "MenuCategory": {
-      "attributes": ["id:UUID", "restaurant_id:UUID", "name:string", "description:text", "sort_order:int", "is_available:boolean"],
-      "mvp": true
-    },
-    "MenuItem": {
-      "attributes": ["id:UUID", "category_id:UUID", "name:string", "description:text", "price:decimal", "is_available:boolean", "is_out_of_stock:boolean", "image_url:string", "sort_order:int"],
-      "mvp": true
-    },
-    "Modifier": {
-      "attributes": ["id:UUID", "menu_item_id:UUID", "name:string", "price_delta:decimal", "is_required:boolean"],
-      "mvp": false
-    },
-    "Cart": {
-      "attributes": ["id:UUID", "user_id:UUID", "restaurant_id:UUID", "version:int", "updated_at:timestamp"],
-      "mvp": true
-    },
-    "CartItem": {
-      "attributes": ["id:UUID", "cart_id:UUID", "menu_item_id:UUID", "quantity:int", "unit_price:decimal", "notes:text"],
-      "mvp": true
-    },
-    "Order": {
-      "attributes": ["id:UUID", "customer_user_id:UUID", "restaurant_id:UUID", "driver_user_id:UUID nullable", "status:OrderStatus", "subtotal:decimal", "delivery_fee:decimal", "tax:decimal", "tip:decimal", "total:decimal", "promo_code:string nullable", "discount:decimal", "delivery_address:text", "eta_min:int nullable", "confirmed_at:timestamp nullable", "ready_at:timestamp nullable", "picked_up_at:timestamp nullable", "delivered_at:timestamp nullable", "completed_at:timestamp nullable", "cancelled_at:timestamp nullable", "cancellation_reason:text nullable", "payment_status:PaymentStatus", "created_at:timestamp", "updated_at:timestamp"],
-      "mvp": true
-    },
-    "OrderItem": {
-      "attributes": ["id:UUID", "order_id:UUID", "menu_item_id:UUID", "quantity:int", "unit_price:decimal", "substitute_of:UUID nullable"],
-      "mvp": true
-    },
-    "Payment": {
-      "attributes": ["id:UUID", "order_id:UUID", "amount:decimal", "currency:string", "status:PaymentStatus", "provider:string", "provider_payment_id:string nullable", "refunded_amount:decimal", "created_at:timestamp", "updated_at:timestamp"],
-      "mvp": true
-    },
-    "Refund": {
-      "attributes": ["id:UUID", "payment_id:UUID", "amount:decimal", "status:RefundStatus", "reason:text", "created_at:timestamp"],
-      "mvp": true
-    },
-    "Dispatch": {
-      "attributes": ["id:UUID", "order_id:UUID", "driver_user_id:UUID", "offer_status:OfferStatus", "offered_at:timestamp", "responded_at:timestamp nullable", "picked_up_at:timestamp nullable", "delivered_at:timestamp nullable", "created_at:timestamp"],
-      "mvp": true
-    },
-    "DriverLocation": {
-      "attributes": ["driver_user_id:UUID", "latitude:decimal", "longitude:decimal", "accuracy_m:int", "heading:double nullable", "speed_mps:double nullable", "updated_at:timestamp", "ttl_seconds:int"],
-      "mvp": true
-    },
-    "Offer": {
-      "attributes": ["id:UUID", "dispatch_id:UUID", "driver_user_id:UUID", "status:OfferStatus", "payout:decimal", "eta_min:int", "expires_at:timestamp", "responded_at:timestamp nullable"],
-      "mvp": true
-    },
-    "Notification": {
-      "attributes": ["id:UUID", "user_id:UUID", "type:string", "title:string", "body:text", "data:json nullable", "is_read:boolean", "created_at:timestamp"],
-      "mvp": true
-    },
-    "Zone": {
-      "attributes": ["id:UUID", "name:string", "coverage_polygon:json", "is_active:boolean", "base_delivery_fee:decimal"],
-      "mvp": true
-    },
-    "Promotion": {
-      "attributes": ["id:UUID", "code:string", "discount_type:string", "discount_value:decimal", "min_order:decimal nullable", "max_discount:decimal nullable", "starts_at:timestamp", "expires_at:timestamp", "is_active:boolean", "usage_limit:int nullable"],
-      "mvp": true
-    },
-    "Event": {
-      "attributes": ["id:UUID", "type:string", "aggregate_id:UUID", "aggregate_type:string", "payload:json", "occurred_at:timestamp"],
-      "mvp": true
-    }
-  },
+  "panels": ["CUSTOMER", "MERCHANT", "DRIVER", "ADMIN"],
+
+  "roles": ["CUSTOMER", "MERCHANT", "DRIVER", "ADMIN"],
+
+  "features": [
+    { "id": "cust-01", "panel": "CUSTOMER", "name": "Restaurant discovery", "description": "Search/browse restaurants with filters (cuisine, price, delivery time) and ratings", "priority": "mvp", "source": "https://deliveroo.co.uk/, https://developer.doordash.com/" },
+    { "id": "cust-02", "panel": "CUSTOMER", "name": "Menu browsing", "description": "Browse categories, items, modifiers/options, prices, descriptions, images", "priority": "mvp", "source": "https://developer.doordash.com/, https://merchants.deliveroo.com/" },
+    { "id": "cust-03", "panel": "CUSTOMER", "name": "Cart", "description": "Add/remove/update quantity, modifiers, price roll-up, persist across sessions", "priority": "mvp", "source": "https://developer.doordash.com/" },
+    { "id": "cust-04", "panel": "CUSTOMER", "name": "Checkout", "description": "Delivery address, payment method, tip, promo code, order total", "priority": "mvp", "source": "https://developer.doordash.com/" },
+    { "id": "cust-05", "panel": "CUSTOMER", "name": "Payment", "description": "Card/digital wallet via payment-service, saved methods, receipt", "priority": "mvp", "source": "https://developer.doordash.com/" },
+    { "id": "cust-06", "panel": "CUSTOMER", "name": "Order tracking", "description": "Live order status (FSM) plus driver location stream over WebSocket/SSE", "priority": "mvp", "source": "https://deliveroo.co.uk/, https://developer.doordash.com/" },
+    { "id": "cust-07", "panel": "CUSTOMER", "name": "Dynamic ETA", "description": "Prep time plus travel time, recomputed on dispatch and driver GPS events", "priority": "mvp", "source": "https://developer.doordash.com/" },
+    { "id": "cust-08", "panel": "CUSTOMER", "name": "Ratings & reviews", "description": "Rate order and driver after delivery", "priority": "mvp", "source": "https://developer.doordash.com/" },
+    { "id": "cust-09", "panel": "CUSTOMER", "name": "Proof of delivery (PIN)", "description": "4-digit PIN shown to customer; driver enters it to mark delivered", "priority": "mvp", "source": "https://help.doordash.com/dashers/" },
+    { "id": "cust-10", "panel": "CUSTOMER", "name": "Cancellation & refund", "description": "Cancel within valid FSM states; refund per payment state", "priority": "mvp", "source": "https://developer.doordash.com/" },
+    { "id": "cust-11", "panel": "CUSTOMER", "name": "Reorder", "description": "Reorder from order history", "priority": "phase2", "source": "https://developer.doordash.com/" },
+    { "id": "cust-12", "panel": "CUSTOMER", "name": "Substitutions", "description": "Choose/accept substitute item when out of stock", "priority": "phase2", "source": "https://developer.doordash.com/" },
+    { "id": "cust-13", "panel": "CUSTOMER", "name": "Order scheduling", "description": "Schedule order for a future date/time", "priority": "phase2", "source": "https://developer.doordash.com/" },
+    { "id": "cust-14", "panel": "CUSTOMER", "name": "Loyalty & credits", "description": "Wallet credits and loyalty points", "priority": "phase2", "source": "https://developer.doordash.com/" },
+
+    { "id": "merch-01", "panel": "MERCHANT", "name": "Restaurant profile", "description": "Name, cuisine, hours, delivery zone, coverage radius", "priority": "mvp", "source": "https://merchants.deliveroo.com/" },
+    { "id": "merch-02", "panel": "MERCHANT", "name": "Menu management", "description": "CRUD categories/items/modifiers, prices, descriptions, images, availability", "priority": "mvp", "source": "https://merchants.deliveroo.com/, https://developer.doordash.com/" },
+    { "id": "merch-03", "panel": "MERCHANT", "name": "Availability toggle", "description": "Online/offline, pause orders, mark item out of stock", "priority": "mvp", "source": "https://merchants.deliveroo.com/" },
+    { "id": "merch-04", "panel": "MERCHANT", "name": "Out-of-stock sync", "description": "Push item unavailability to customer carts/menus in real time", "priority": "mvp", "source": "https://developer.doordash.com/" },
+    { "id": "merch-05", "panel": "MERCHANT", "name": "Order inbox", "description": "New orders, accept/reject with reason, confirm prep time", "priority": "mvp", "source": "https://merchants.deliveroo.com/, https://developer.doordash.com/" },
+    { "id": "merch-06", "panel": "MERCHANT", "name": "Order status updates", "description": "Mark preparing → ready for pickup → handed to driver", "priority": "mvp", "source": "https://merchants.deliveroo.com/, https://developer.doordash.com/" },
+    { "id": "merch-07", "panel": "MERCHANT", "name": "Payouts", "description": "Earnings info, payment schedules, weekly payout", "priority": "mvp", "source": "https://merchants.deliveroo.com/" },
+    { "id": "merch-08", "panel": "MERCHANT", "name": "Promotions", "description": "Create and manage discount campaigns and promo codes", "priority": "mvp", "source": "https://merchant.doordash.com/, https://developer.doordash.com/" },
+    { "id": "merch-09", "panel": "MERCHANT", "name": "Order history & analytics", "description": "Daily/weekly sales, top items", "priority": "phase2", "source": "https://merchant.doordash.com/" },
+
+    { "id": "drv-01", "panel": "DRIVER", "name": "Online/offline toggle", "description": "Set availability for dispatch", "priority": "mvp", "source": "https://help.doordash.com/dashers/" },
+    { "id": "drv-02", "panel": "DRIVER", "name": "Offer acceptance", "description": "Accept/reject delivery offer with payout and ETA", "priority": "mvp", "source": "https://help.doordash.com/dashers/, https://developer.doordash.com/" },
+    { "id": "drv-03", "panel": "DRIVER", "name": "Navigation", "description": "Route to merchant pickup, then to customer dropoff", "priority": "mvp", "source": "https://help.doordash.com/dashers/" },
+    { "id": "drv-04", "panel": "DRIVER", "name": "Live GPS stream", "description": "Publish location to dispatch-location-service over Kafka while on a trip", "priority": "mvp", "source": "https://developer.doordash.com/" },
+    { "id": "drv-05", "panel": "DRIVER", "name": "Order handoff", "description": "Mark arrived at merchant, picked up, out for delivery", "priority": "mvp", "source": "https://help.doordash.com/dashers/" },
+    { "id": "drv-06", "panel": "DRIVER", "name": "Proof of delivery", "description": "Enter 4-digit customer PIN or upload photo to mark delivered", "priority": "mvp", "source": "https://help.doordash.com/dashers/" },
+    { "id": "drv-07", "panel": "DRIVER", "name": "Earnings", "description": "Per-trip payout, daily/weekly summary", "priority": "mvp", "source": "https://help.doordash.com/dashers/" },
+    { "id": "drv-08", "panel": "DRIVER", "name": "Heat map", "description": "View high-demand zones", "priority": "phase2", "source": "https://developer.doordash.com/" },
+    { "id": "drv-09", "panel": "DRIVER", "name": "Order batching", "description": "Accept multiple orders on one trip (multi-order run)", "priority": "phase2", "source": "https://developer.doordash.com/" },
+
+    { "id": "adm-01", "panel": "ADMIN", "name": "Live-ops dashboard", "description": "Active orders, drivers online, alerts", "priority": "mvp", "source": "https://developer.doordash.com/" },
+    { "id": "adm-02", "panel": "ADMIN", "name": "Zone management", "description": "Create/edit delivery zones, coverage polygons", "priority": "mvp", "source": "https://developer.doordash.com/" },
+    { "id": "adm-03", "panel": "ADMIN", "name": "Promotions", "description": "Create/edit promo codes, discounts, validity windows", "priority": "mvp", "source": "https://merchant.doordash.com/, https://developer.doordash.com/" },
+    { "id": "adm-04", "panel": "ADMIN", "name": "User/driver/merchant moderation", "description": "Suspend/activate accounts, role changes", "priority": "mvp", "source": "https://developer.doordash.com/" },
+    { "id": "adm-05", "panel": "ADMIN", "name": "Throttling & rate limiting", "description": "API gateway rate limits per role/client; circuit-breaker tuning", "priority": "mvp", "source": "https://developer.doordash.com/" },
+    { "id": "adm-06", "panel": "ADMIN", "name": "Aggregated heat maps", "description": "Demand heat map across zones for ops", "priority": "phase2", "source": "https://developer.doordash.com/" },
+    { "id": "adm-07", "panel": "ADMIN", "name": "Dispute & refund management", "description": "Review and approve refunds", "priority": "phase2", "source": "https://developer.doordash.com/" }
+  ],
+
+  "safeguards": [
+    { "name": "Dynamic ETAs", "description": "ETA per stage (confirm → prep → pickup → delivery), recomputed from store avg prep time + driver travel time, updated on dispatch/GPS events", "mvp": true },
+    { "name": "Out-of-stock sync", "description": "Merchant marks item unavailable → removed from customer carts/menus within seconds; checkout rejects out-of-stock items (409)", "mvp": true },
+    { "name": "Throttling & rate limiting", "description": "Gateway rate limits per role + client; Resilience4j circuit breakers on downstream calls", "mvp": true },
+    { "name": "PIN verification", "description": "4-digit PIN shown to customer; driver enters it to mark delivered", "mvp": true },
+    { "name": "Proof of delivery (POD)", "description": "PIN or photo uploaded by driver as delivery evidence, stored with the order", "mvp": true },
+    { "name": "GPS drift / lost connectivity", "description": "Last-known location retained in Redis with TTL; tracking shows stale indicator", "mvp": true },
+    { "name": "Cancellation & refunds", "description": "Cancel within valid FSM states; refund per payment state; partial/full by timing", "mvp": true },
+    { "name": "Idempotency", "description": "Kafka events deduplicated by event-id; transactional outbox exactly-once semantics", "mvp": true },
+    { "name": "Substitutions", "description": "When item unavailable, offer substitute; customer accepts/rejects", "mvp": false },
+    { "name": "Order batching", "description": "Multiple orders assigned to one driver on a single route", "mvp": false },
+    { "name": "Aggregated heat maps", "description": "Demand density shown to drivers/admin", "mvp": false },
+    { "name": "Fraud detection basics", "description": "Anomalous order velocity, high-risk payment flags, new-account velocity checks", "mvp": false }
+  ],
+
+  "events": [
+    "OrderCreated", "OrderConfirmed", "OrderPreparing", "OrderReadyForPickup",
+    "OrderPickedUp", "OrderOutForDelivery", "OrderDelivered", "OrderCompleted",
+    "OrderCancelled", "PaymentFailed", "PaymentPaid", "PaymentRefunded",
+    "DriverOnline", "DriverOffline", "DriverLocationUpdated",
+    "DispatchOffered", "DispatchAccepted", "DispatchRejected", "DispatchExpired",
+    "OutOfStock", "ItemSubstituted", "PromotionApplied",
+    "RefundRequested", "RefundApproved", "RefundProcessed", "RefundRejected",
+    "NotificationSent"
+  ],
+
+  "entities": [
+    { "name": "User", "attributes": ["id:UUID", "email:string", "password_hash:string", "first_name:string", "last_name:string", "phone:string", "role:Role", "is_active:boolean", "created_at:timestamp", "updated_at:timestamp"], "mvp": true },
+    { "name": "Role", "attributes": ["id:UUID", "name:Role", "permissions:string[]"], "mvp": true },
+    { "name": "Restaurant", "attributes": ["id:UUID", "owner_user_id:UUID", "name:string", "cuisine:string", "description:text", "delivery_fee:decimal", "min_order:decimal", "avg_prep_min:int", "coverage_zone_id:UUID", "is_online:boolean", "is_active:boolean", "created_at:timestamp"], "mvp": true },
+    { "name": "MenuCategory", "attributes": ["id:UUID", "restaurant_id:UUID", "name:string", "description:text", "sort_order:int", "is_available:boolean"], "mvp": true },
+    { "name": "MenuItem", "attributes": ["id:UUID", "category_id:UUID", "name:string", "description:text", "price:decimal", "is_available:boolean", "is_out_of_stock:boolean", "image_url:string", "sort_order:int"], "mvp": true },
+    { "name": "Modifier", "attributes": ["id:UUID", "menu_item_id:UUID", "name:string", "price_delta:decimal", "is_required:boolean"], "mvp": false },
+    { "name": "Cart", "attributes": ["id:UUID", "user_id:UUID", "restaurant_id:UUID", "version:int", "updated_at:timestamp"], "mvp": true },
+    { "name": "CartItem", "attributes": ["id:UUID", "cart_id:UUID", "menu_item_id:UUID", "quantity:int", "unit_price:decimal", "notes:text"], "mvp": true },
+    { "name": "Order", "attributes": ["id:UUID", "customer_user_id:UUID", "restaurant_id:UUID", "driver_user_id:UUID nullable", "status:OrderStatus", "subtotal:decimal", "delivery_fee:decimal", "tax:decimal", "tip:decimal", "total:decimal", "promo_code:string nullable", "discount:decimal", "delivery_address:text", "eta_min:int nullable", "confirmed_at:timestamp nullable", "ready_at:timestamp nullable", "picked_up_at:timestamp nullable", "delivered_at:timestamp nullable", "completed_at:timestamp nullable", "cancelled_at:timestamp nullable", "cancellation_reason:text nullable", "payment_status:PaymentStatus", "created_at:timestamp", "updated_at:timestamp"], "mvp": true },
+    { "name": "OrderItem", "attributes": ["id:UUID", "order_id:UUID", "menu_item_id:UUID", "quantity:int", "unit_price:decimal", "substitute_of:UUID nullable"], "mvp": true },
+    { "name": "Payment", "attributes": ["id:UUID", "order_id:UUID", "amount:decimal", "currency:string", "status:PaymentStatus", "provider:string", "provider_payment_id:string nullable", "refunded_amount:decimal", "created_at:timestamp", "updated_at:timestamp"], "mvp": true },
+    { "name": "Refund", "attributes": ["id:UUID", "payment_id:UUID", "amount:decimal", "status:RefundStatus", "reason:text", "created_at:timestamp"], "mvp": true },
+    { "name": "Dispatch", "attributes": ["id:UUID", "order_id:UUID", "driver_user_id:UUID", "offer_status:OfferStatus", "offered_at:timestamp", "responded_at:timestamp nullable", "picked_up_at:timestamp nullable", "delivered_at:timestamp nullable", "created_at:timestamp"], "mvp": true },
+    { "name": "DriverLocation", "attributes": ["driver_user_id:UUID", "latitude:decimal", "longitude:decimal", "accuracy_m:int", "heading:double nullable", "speed_mps:double nullable", "updated_at:timestamp", "ttl_seconds:int"], "mvp": true },
+    { "name": "Offer", "attributes": ["id:UUID", "dispatch_id:UUID", "driver_user_id:UUID", "status:OfferStatus", "payout:decimal", "eta_min:int", "expires_at:timestamp", "responded_at:timestamp nullable"], "mvp": true },
+    { "name": "Notification", "attributes": ["id:UUID", "user_id:UUID", "type:string", "title:string", "body:text", "data:json nullable", "is_read:boolean", "created_at:timestamp"], "mvp": true },
+    { "name": "Zone", "attributes": ["id:UUID", "name:string", "coverage_polygon:json", "is_active:boolean", "base_delivery_fee:decimal"], "mvp": true },
+    { "name": "Promotion", "attributes": ["id:UUID", "code:string", "discount_type:string", "discount_value:decimal", "min_order:decimal nullable", "max_discount:decimal nullable", "starts_at:timestamp", "expires_at:timestamp", "is_active:boolean", "usage_limit:int nullable"], "mvp": true },
+    { "name": "Event", "attributes": ["id:UUID", "type:string", "aggregate_id:UUID", "aggregate_type:string", "payload:json", "occurred_at:timestamp"], "mvp": true }
+  ],
 
   "order_fsm": {
     "states": ["created", "confirmed", "preparing", "ready_for_pickup", "picked_up", "out_for_delivery", "delivered", "completed", "cancelled", "payment_failed"],
