@@ -1,0 +1,145 @@
+{
+  "platform": "SwiftDash",
+  "description": "DoorDash-style food & local delivery platform",
+  "panels": ["CUSTOMER", "MERCHANT", "DRIVER", "ADMIN"],
+  "roles": ["CUSTOMER", "MERCHANT", "DRIVER", "ADMIN"],
+  "version": "1.0.0-mvp",
+
+  "entities": {
+    "User": {
+      "attributes": ["id:UUID", "email:string", "password_hash:string", "first_name:string", "last_name:string", "phone:string", "role:Role", "is_active:boolean", "created_at:timestamp", "updated_at:timestamp"],
+      "mvp": true
+    },
+    "Role": {
+      "attributes": ["id:UUID", "name:Role", "permissions:string[]"],
+      "mvp": true
+    },
+    "Restaurant": {
+      "attributes": ["id:UUID", "owner_user_id:UUID", "name:string", "cuisine:string", "description:text", "delivery_fee:decimal", "min_order:decimal", "avg_prep_min:int", "coverage_zone_id:UUID", "is_online:boolean", "is_active:boolean", "created_at:timestamp"],
+      "mvp": true
+    },
+    "MenuCategory": {
+      "attributes": ["id:UUID", "restaurant_id:UUID", "name:string", "description:text", "sort_order:int", "is_available:boolean"],
+      "mvp": true
+    },
+    "MenuItem": {
+      "attributes": ["id:UUID", "category_id:UUID", "name:string", "description:text", "price:decimal", "is_available:boolean", "is_out_of_stock:boolean", "image_url:string", "sort_order:int"],
+      "mvp": true
+    },
+    "Modifier": {
+      "attributes": ["id:UUID", "menu_item_id:UUID", "name:string", "price_delta:decimal", "is_required:boolean"],
+      "mvp": false
+    },
+    "Cart": {
+      "attributes": ["id:UUID", "user_id:UUID", "restaurant_id:UUID", "version:int", "updated_at:timestamp"],
+      "mvp": true
+    },
+    "CartItem": {
+      "attributes": ["id:UUID", "cart_id:UUID", "menu_item_id:UUID", "quantity:int", "unit_price:decimal", "notes:text"],
+      "mvp": true
+    },
+    "Order": {
+      "attributes": ["id:UUID", "customer_user_id:UUID", "restaurant_id:UUID", "driver_user_id:UUID nullable", "status:OrderStatus", "subtotal:decimal", "delivery_fee:decimal", "tax:decimal", "tip:decimal", "total:decimal", "promo_code:string nullable", "discount:decimal", "delivery_address:text", "eta_min:int nullable", "confirmed_at:timestamp nullable", "ready_at:timestamp nullable", "picked_up_at:timestamp nullable", "delivered_at:timestamp nullable", "completed_at:timestamp nullable", "cancelled_at:timestamp nullable", "cancellation_reason:text nullable", "payment_status:PaymentStatus", "created_at:timestamp", "updated_at:timestamp"],
+      "mvp": true
+    },
+    "OrderItem": {
+      "attributes": ["id:UUID", "order_id:UUID", "menu_item_id:UUID", "quantity:int", "unit_price:decimal", "substitute_of:UUID nullable"],
+      "mvp": true
+    },
+    "Payment": {
+      "attributes": ["id:UUID", "order_id:UUID", "amount:decimal", "currency:string", "status:PaymentStatus", "provider:string", "provider_payment_id:string nullable", "refunded_amount:decimal", "created_at:timestamp", "updated_at:timestamp"],
+      "mvp": true
+    },
+    "Refund": {
+      "attributes": ["id:UUID", "payment_id:UUID", "amount:decimal", "status:RefundStatus", "reason:text", "created_at:timestamp"],
+      "mvp": true
+    },
+    "Dispatch": {
+      "attributes": ["id:UUID", "order_id:UUID", "driver_user_id:UUID", "offer_status:OfferStatus", "offered_at:timestamp", "responded_at:timestamp nullable", "picked_up_at:timestamp nullable", "delivered_at:timestamp nullable", "created_at:timestamp"],
+      "mvp": true
+    },
+    "DriverLocation": {
+      "attributes": ["driver_user_id:UUID", "latitude:decimal", "longitude:decimal", "accuracy_m:int", "heading:double nullable", "speed_mps:double nullable", "updated_at:timestamp", "ttl_seconds:int"],
+      "mvp": true
+    },
+    "Offer": {
+      "attributes": ["id:UUID", "dispatch_id:UUID", "driver_user_id:UUID", "status:OfferStatus", "payout:decimal", "eta_min:int", "expires_at:timestamp", "responded_at:timestamp nullable"],
+      "mvp": true
+    },
+    "Notification": {
+      "attributes": ["id:UUID", "user_id:UUID", "type:string", "title:string", "body:text", "data:json nullable", "is_read:boolean", "created_at:timestamp"],
+      "mvp": true
+    },
+    "Zone": {
+      "attributes": ["id:UUID", "name:string", "coverage_polygon:json", "is_active:boolean", "base_delivery_fee:decimal"],
+      "mvp": true
+    },
+    "Promotion": {
+      "attributes": ["id:UUID", "code:string", "discount_type:string", "discount_value:decimal", "min_order:decimal nullable", "max_discount:decimal nullable", "starts_at:timestamp", "expires_at:timestamp", "is_active:boolean", "usage_limit:int nullable"],
+      "mvp": true
+    },
+    "Event": {
+      "attributes": ["id:UUID", "type:string", "aggregate_id:UUID", "aggregate_type:string", "payload:json", "occurred_at:timestamp"],
+      "mvp": true
+    }
+  },
+
+  "order_fsm": {
+    "states": ["created", "confirmed", "preparing", "ready_for_pickup", "picked_up", "out_for_delivery", "delivered", "completed", "cancelled", "payment_failed"],
+    "initial_state": "created",
+    "terminal_states": ["completed", "cancelled", "payment_failed"],
+    "valid_transitions": [
+      { "from": "created", "to": "confirmed" },
+      { "from": "created", "to": "cancelled" },
+      { "from": "created", "to": "payment_failed" },
+      { "from": "confirmed", "to": "preparing" },
+      { "from": "confirmed", "to": "cancelled" },
+      { "from": "preparing", "to": "ready_for_pickup" },
+      { "from": "preparing", "to": "cancelled" },
+      { "from": "ready_for_pickup", "to": "picked_up" },
+      { "from": "ready_for_pickup", "to": "cancelled" },
+      { "from": "picked_up", "to": "out_for_delivery" },
+      { "from": "out_for_delivery", "to": "delivered" },
+      { "from": "delivered", "to": "completed" }
+    ],
+    "cancellation_refund_rule": "Cancellation allowed in created/confirmed/preparing. Full refund if payment_status == paid; partial/none per merchant policy after preparing."
+  },
+
+  "payment_states": ["pending", "paid", "failed", "refunded", "partially_refunded"],
+  "refund_states": ["requested", "approved", "processed", "rejected"],
+
+  "dispatch_matching": {
+    "algorithm": "redis_geo_nearest",
+    "description": "Nearest available online driver within coverage zone radius; score = distance + wait_time + driver_rating",
+    "offer_ttl_seconds": 60,
+    "max_concurrent_offers": 1,
+    "driver_location_ttl_seconds": 30,
+    "geo_index": "driver:location:<driver_id>",
+    "hot_tracking_ttl_seconds": 300
+  },
+
+  "kafka_topics": [
+    { "name": "orders.events", "partition_key": "order_id", "consumer_group": "order-service", "dlq": "orders.events.dlq" },
+    { "name": "payments.events", "partition_key": "payment_id", "consumer_group": "payment-service", "dlq": "payments.events.dlq" },
+    { "name": "dispatch.events", "partition_key": "order_id", "consumer_group": "dispatch-location-service", "dlq": "dispatch.events.dlq" },
+    { "name": "driver.location", "partition_key": "driver_id", "consumer_group": "dispatch-location-service", "dlq": "driver.location.dlq" },
+    { "name": "notifications.dispatch", "partition_key": "user_id", "consumer_group": "notification-service", "dlq": "notifications.dispatch.dlq" },
+    { "name": "outbox.order-service", "partition_key": "aggregate_id", "consumer_group": "order-service-outbox", "dlq": "outbox.order-service.dlq" },
+    { "name": "saga.commands", "partition_key": "saga_id", "consumer_group": "order-service", "dlq": "saga.commands.dlq" },
+    { "name": "saga.replies", "partition_key": "saga_id", "consumer_group": "order-service", "dlq": "saga.replies.dlq" }
+  ],
+
+  "idempotency": {
+    "strategy": "event_id_deduplication",
+    "ttl_hours": 24,
+    "outbox_pattern": "transactional_outbox"
+  },
+
+  "saga_compensation": {
+    "order_placed": [
+      { "step": "reserve_payment", "compensation": "refund_payment" },
+      { "step": "assign_driver", "compensation": "release_driver" },
+      { "step": "confirm_order", "compensation": "cancel_order" }
+    ]
+  }
+}
