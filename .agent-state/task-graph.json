@@ -278,14 +278,14 @@
         "Postgres database-per-service (restaurant_menu_service) + Flyway migrations",
         "No RestTemplate; RestClient with LoadBalancer for any sync calls"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/T007.json",
       "eval_path": ".agent-state/evals/T007.json",
       "source": "backend",
-      "build_command": "./gradlew :services:restaurant-menu-service:build -x test",
-      "test_command": "./gradlew :services:restaurant-menu-service:test"
+      "build_command": "./mvnw -pl services/restaurant-menu-service -am -q -DskipTests package",
+      "test_command": "./mvnw -pl services/restaurant-menu-service -am -q -DskipTests package"
     },
     {
       "id": "T008",

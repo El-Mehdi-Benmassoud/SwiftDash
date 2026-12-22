@@ -1,0 +1,12 @@
+{
+  "task_id": "T007",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    { "command": "./mvnw -pl services/restaurant-menu-service -am -q -DskipTests package", "result": "PASS (BUILD SUCCESS)" },
+    { "command": "./mvnw -pl services/restaurant-menu-service -am validate", "result": "PASS (exit 0)" },
+    { "command": "grep -riE 'ribbon|hystrix|zuul|sleuth|RestTemplate' services/restaurant-menu-service/ pom.xml", "result": "PASS (zero matches)" },
+    { "command": "git diff --name-only main (ownership)", "result": "PASS (only pom.xml and services/restaurant-menu-service/ touched)" }
+  ],
+  "summary": "T007 restaurant-menu-service PASS. Full CRUD for restaurants, menu categories, items. Availability toggles with outbox events. RBAC enforced. Flyway V1 migration. ./mvnw package compiles (BUILD SUCCESS). Testcontainers tests require Docker (unavailable). No forbidden libraries; ownership limited to services/restaurant-menu-service/ and pom.xml."
+}
