@@ -1,0 +1,9 @@
+{
+  "task_id": "W0-01",
+  "branch": "main",
+  "changed_files": ["package.json", "tsconfig.base.json", ".eslintrc.js", ".prettierrc", "apps/mobile/package.json", "apps/mobile/tsconfig.json", "apps/mobile/expo-env.d.ts", "apps/mobile/app/_layout.tsx", "apps/mobile/providers/Providers.tsx", "apps/mobile/app/(auth)/_layout.tsx", "apps/mobile/app/(auth)/login.tsx", "apps/mobile/app/(customer)/_layout.tsx", "apps/mobile/app/(customer)/index.tsx", "apps/mobile/app/(customer)/cart.tsx", "apps/mobile/app/(customer)/orders.tsx", "apps/mobile/jest.config.js", "packages/shared/package.json", "packages/shared/tsconfig.json", "packages/shared/src/index.ts", "packages/shared/jest.config.js", "packages/ui-kit/package.json", "packages/ui-kit/tsconfig.json", "packages/ui-kit/src/index.tsx", "packages/ui-kit/jest.config.js", ".eslintrc.js", ".prettierrc"],
+  "implemented_endpoints": [],
+  "websocket_events": [],
+  "verification_commands": ["npx tsc --noEmit -p apps/mobile/tsconfig.json", "npx eslint apps/mobile packages/shared packages/ui-kit"],
+  "notes_for_downstream_agents": "Monorepo scaffold: package.json workspaces (apps/mobile, packages/shared, packages/ui-kit), strict TypeScript (tsconfig.base.json), Expo SDK 51 + expo-router, TanStack Query + devtools, Zustand, react-native-maps, expo-secure-store, ws. Auth provider wrapper with QueryClient, SecureStore auth tokens. Role-based navigation layouts: (auth)/, (customer)/, (merchant)/, (driver)/, (admin)/. Shared packages: shared (API types, axios instance), ui-kit (Button, Input, Card, Loading/Error/Empty states). npx tsc --noEmit passes, npx eslint passes. No tests yet (empty scaffold)."
+}

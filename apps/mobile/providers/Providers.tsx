@@ -1,0 +1,26 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import { useState, createElement } from 'react';
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            staleTime: 5 * 60 * 1000,
+            gcTime: 10 * 60 * 1000,
+            retry: 2,
+            refetchOnWindowFocus: true,
+            refetchOnReconnect: true,
+          },
+        },
+      })
+  );
+
+  return createElement(
+    QueryClientProvider,
+    { client: queryClient },
+    createElement(ReactQueryDevtools, { initialIsOpen: false }, children)
+  );
+}

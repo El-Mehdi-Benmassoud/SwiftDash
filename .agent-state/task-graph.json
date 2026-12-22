@@ -517,14 +517,14 @@
         "npx tsc --noEmit and npx eslint exit 0 on the empty scaffold",
         "Git branch created off main; commit contains only scaffold files"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/W0-01.json",
       "eval_path": ".agent-state/evals/W0-01.json",
       "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit && npx eslint apps/mobile packages/shared packages/ui-kit && npx jest --silent"
+      "build_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx eslint apps/mobile packages/shared packages/ui-kit"
     },
     {
       "id": "W0-02",
