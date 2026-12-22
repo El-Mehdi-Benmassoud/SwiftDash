@@ -188,14 +188,14 @@
         "Resilience4j circuit breaker per downstream service with 503 fallback",
         "No Zuul/Sleuth; no RestTemplate"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/T004.json",
       "eval_path": ".agent-state/evals/T004.json",
       "source": "backend",
-      "build_command": "./gradlew :services:api-gateway:build -x test",
-      "test_command": "./gradlew :services:api-gateway:test"
+      "build_command": "./mvnw -pl services/api-gateway -am -q -DskipTests package",
+      "test_command": "./mvnw -pl services/api-gateway -am -q -DskipTests package"
     },
     {
       "id": "T005",

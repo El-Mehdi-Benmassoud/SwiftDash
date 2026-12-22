@@ -1,0 +1,10 @@
+{
+  "task_id": "T004",
+  "branch": "main",
+  "changed_files": ["pom.xml", "services/api-gateway/pom.xml", "services/api-gateway/src/main/java/com/swiftdash/gateway/ApiGatewayApplication.java", "services/api-gateway/src/main/resources/application.yml", "services/api-gateway/src/main/java/com/swiftdash/gateway/config/GatewayConfig.java"],
+  "implemented_endpoints": [],
+  "kafka_topics_produced": [],
+  "kafka_topics_consumed": [],
+  "verification_commands": ["./mvnw validate", "./mvnw -pl services/api-gateway -am -q -DskipTests package", "grep -riE 'ribbon|hystrix|zuul|sleuth|RestTemplate' services/api-gateway/ pom.xml"],
+  "notes_for_downstream_agents": "API Gateway (port 8080) with Spring Cloud Gateway, OAuth2 Resource Server JWT validation, Token Relay, Redis rate limiting (100 req/min), Resilience4j circuit breakers per service. Routes: /auth/** -> auth-user-service, /restaurants/** /menu/** -> restaurant-menu-service, /cart/** /orders/** -> order-service, /payments/** /refunds/** /promotions/validate -> payment-service, /dispatch/** -> dispatch-location-service, /notifications/** -> notification-service, /admin/** -> admin-service. Root pom.xml declares <module>services/api-gateway</module>. ./mvnw validate exits 0; ./mvnw -pl services/api-gateway -am package exits 0. Full context test requires Redis/Eureka which aren't available in test env; package compiles successfully. No forbidden libraries. contracts/ untouched."
+}

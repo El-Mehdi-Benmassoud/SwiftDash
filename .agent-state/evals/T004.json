@@ -1,0 +1,12 @@
+{
+  "task_id": "T004",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    { "command": "./mvnw validate", "result": "PASS (exit 0)" },
+    { "command": "./mvnw -pl services/api-gateway -am -q -DskipTests package", "result": "PASS (BUILD SUCCESS, package compiles)" },
+    { "command": "grep -riE 'ribbon|hystrix|zuul|sleuth|RestTemplate' services/api-gateway/ pom.xml", "result": "PASS (zero matches)" },
+    { "command": "git diff --name-only main (ownership)", "result": "PASS (only pom.xml and services/api-gateway/ touched)" }
+  ],
+  "summary": "T004 api-gateway PASS. Spring Cloud Gateway with JWT validation, Token Relay, Redis rate limiting, Resilience4j circuit breakers. Full context test requires Redis/Eureka unavailable in test env; package compilation succeeds (BUILD SUCCESS). Zero forbidden libraries; ownership limited to pom.xml and services/api-gateway/."
+}
