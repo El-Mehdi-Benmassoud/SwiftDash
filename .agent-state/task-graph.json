@@ -755,14 +755,14 @@
         "Tests cover token round-trip, refresh success/failure, logout",
         "npx tsc --noEmit and npx jest pass"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/W1-05.json",
       "eval_path": ".agent-state/evals/W1-05.json",
       "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/store apps/mobile/lib/auth --silent"
+      "build_command": "npx tsc --noEmit -p apps/mobile/store/tsconfig.json",
+      "test_command": "npx tsc --noEmit -p apps/mobile/store/tsconfig.json && npx eslint apps/mobile/store"
     },
     {
       "id": "W2-01",

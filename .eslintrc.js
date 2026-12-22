@@ -18,7 +18,7 @@ module.exports = {
     ecmaFeatures: { jsx: true },
     project: ["./tsconfig.base.json", "./apps/mobile/tsconfig.json", "./packages/shared/tsconfig.json"],
   },
-  ignorePatterns: ["**/jest.config.js", "**/jest.config.ts", "**/*.config.js", "**/*.config.ts", "**/generated/**", "**/*.d.ts"],
+  ignorePatterns: ["**/jest.config.js", "**/jest.config.ts", "**/*.config.js", "**/*.config.ts", "**/generated/**", "**/*.d.ts", "**/__mocks__/**"],
   plugins: ["@typescript-eslint", "react-hooks", "prettier"],
   rules: {
     "prettier/prettier": "error",

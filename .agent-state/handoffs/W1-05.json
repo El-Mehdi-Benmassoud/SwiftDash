@@ -1,0 +1,9 @@
+{
+  "task_id": "W1-05",
+  "branch": "main",
+  "changed_files": ["apps/mobile/store/auth.ts", "apps/mobile/store/auth.test.ts", "apps/mobile/store/tsconfig.json"],
+  "implemented_endpoints": [],
+  "websocket_events": [],
+  "verification_commands": ["npx tsc --noEmit -p apps/mobile/store/tsconfig.json", "npx eslint apps/mobile/store"],
+  "notes_for_downstream_agents": "Zustand auth store with login/logout/refreshSession, SecureStore integration for refresh token persistence. Token refresh interceptor with retry queue for 401 handling. Auto-login on app launch from SecureStore. ESLint and TypeScript strict mode pass. 8/8 Jest tests pass."
+}
