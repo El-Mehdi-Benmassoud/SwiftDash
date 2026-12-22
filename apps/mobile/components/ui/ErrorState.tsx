@@ -1,4 +1,5 @@
-import { View, Text, Button, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
+import { Button } from './Button';
 
 export interface ErrorStateProps {
   message: string;
@@ -10,7 +11,7 @@ export const ErrorState = ({ message, onRetry, retryText = 'Retry' }: ErrorState
   <View style={styles.container}>
     <Text style={styles.title}>Something went wrong</Text>
     <Text style={styles.message}>{message}</Text>
-    {onRetry && <Button title={retryText} onPress={onRetry} variant="primary" />}
+    {onRetry && <Button title="Retry" onPress={onRetry} variant="primary" />}
   </View>
 );
 

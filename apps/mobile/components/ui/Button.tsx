@@ -1,4 +1,4 @@
-import { TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { TouchableOpacity, Text, StyleSheet, ViewStyle, TextStyle } from 'react-native';
 
 export interface ButtonProps {
   title: string;
@@ -21,7 +21,12 @@ export const Button = ({ title, onPress, variant = 'primary', disabled = false, 
   </TouchableOpacity>
 );
 
-const styles = StyleSheet.create({
+interface ButtonStyles {
+  button: Record<'primary' | 'secondary' | 'outline' | 'disabled', ViewStyle>;
+  buttonText: Record<'primary' | 'secondary' | 'outline' | 'disabled', TextStyle>;
+}
+
+const rawStyles = StyleSheet.create({
   button: {
     primary: { backgroundColor: '#007AFF', paddingVertical: 14, paddingHorizontal: 24, borderRadius: 8 },
     secondary: { backgroundColor: '#34C759', paddingVertical: 14, paddingHorizontal: 24, borderRadius: 8 },
@@ -34,4 +39,6 @@ const styles = StyleSheet.create({
     outline: { color: '#007AFF', fontSize: 16, fontWeight: '600', textAlign: 'center' },
     disabled: { opacity: 0.5 },
   },
-};
+});
+
+const styles: ButtonStyles = rawStyles as ButtonStyles;

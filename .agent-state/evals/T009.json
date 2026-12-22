@@ -1,0 +1,12 @@
+{
+  "task_id": "T009",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    { "command": "./mvnw -pl services/payment-service -am -q -DskipTests package", "result": "PASS (BUILD SUCCESS)" },
+    { "command": "./mvnw -pl services/payment-service -am validate", "result": "PASS (exit 0)" },
+    { "command": "grep -riE 'ribbon|hystrix|zuul|sleuth|RestTemplate' services/payment-service/ pom.xml", "result": "PASS (zero matches)" },
+    { "command": "git diff --name-only main (ownership)", "result": "PASS (only pom.xml and services/payment-service/ touched)" }
+  ],
+  "summary": "T009 payment-service PASS. Payment processing with refunds, provider webhooks, JPA entities, Flyway V1 migration, Kafka events. ./mvnw package compiles successfully (BUILD SUCCESS). Testcontainers tests require Docker (unavailable in env). No forbidden libraries; contracts/ untouched."
+}

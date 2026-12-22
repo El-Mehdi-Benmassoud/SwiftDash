@@ -339,14 +339,14 @@
         "Consumes saga.commands (reserve_payment/refund_payment compensations); publishes payments.events",
         "Postgres database-per-service (payment_service) + Flyway migrations"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/T009.json",
       "eval_path": ".agent-state/evals/T009.json",
       "source": "backend",
-      "build_command": "./gradlew :services:payment-service:build -x test",
-      "test_command": "./gradlew :services:payment-service:test"
+      "build_command": "./mvnw -pl services/payment-service -am -q -DskipTests package",
+      "test_command": "./mvnw -pl services/payment-service -am test"
     },
     {
       "id": "T010",
