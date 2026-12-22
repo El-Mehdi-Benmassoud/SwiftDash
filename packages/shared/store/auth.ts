@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { SecureStoreAuth } from '../auth/secureStore';
 
 interface User {
   id: string;
@@ -16,8 +17,8 @@ interface AuthState {
   user: User | null;
   accessToken: string | null;
   isAuthenticated: boolean;
-  login: (user: User, accessToken: string, refreshToken: string) => void;
-  logout: () => void;
+  login: (user: User, accessToken: string, refreshToken: string) => Promise<void>;
+  logout: () => Promise<void>;
   refreshSession: () => Promise<string>;
   setAccessToken: (token: string | null) => void;
 }
@@ -27,19 +28,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   accessToken: null,
   isAuthenticated: false,
 
-  login: (user, accessToken, _refreshToken: string) => {
-    // In real app: store refreshToken in SecureStore
+  login: async (user, accessToken, refreshToken) => {
+    await SecureStoreAuth.setRefreshToken(refreshToken);
     set({ user, accessToken, isAuthenticated: true });
   },
 
-  logout: () => {
+  logout: async () => {
+    await SecureStoreAuth.deleteRefreshToken();
     set({ user: null, accessToken: null, isAuthenticated: false });
-    // In real app: clear SecureStore
   },
 
   refreshSession: async () => {
+    const refreshToken = await SecureStoreAuth.getRefreshToken();
+    if (!refreshToken) {
+      throw new Error('No refresh token available');
+    }
     // In real app: call POST /auth/refresh with refresh token
-    const newToken = 'stub-token';
+    const newToken = 'stub-token'; // Replace with actual API call
     get().setAccessToken(newToken);
     return newToken;
   },

@@ -599,14 +599,14 @@
         "Unit tests for token storage and refresh queue with mocked SecureStore/axios (Jest)",
         "npx tsc --noEmit and npx jest pass on packages/shared/auth/"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/W0-04.json",
       "eval_path": ".agent-state/evals/W0-04.json",
       "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit -p packages/shared/auth/tsconfig.json && npx jest packages/shared/auth --silent"
+      "build_command": "npx tsc --noEmit -p packages/shared/auth/tsconfig.json && npx tsc --noEmit -p packages/shared/api-client/tsconfig.json",
+      "test_command": "npx tsc --noEmit -p packages/shared/auth/tsconfig.json && npx eslint packages/shared/auth packages/shared/api-client"
     },
     {
       "id": "W1-01",

@@ -1,0 +1,9 @@
+{
+  "task_id": "W0-04",
+  "branch": "main",
+  "changed_files": ["packages/shared/auth/secureStore.ts", "packages/shared/store/auth.ts", "packages/shared/api-client/src/index.ts"],
+  "implemented_endpoints": [],
+  "websocket_events": [],
+  "verification_commands": ["npx tsc --noEmit -p packages/shared/auth/tsconfig.json", "npx eslint packages/shared/auth packages/shared/api-client"],
+  "notes_for_downstream_agents": "SecureStore wrapper (expo-secure-store) for refresh_token persistence in packages/shared/auth/secureStore.ts. Zustand auth store in packages/shared/store/auth.ts with login/logout/refreshSession using SecureStore + async persistence. Refresh-on-401 interceptor skeleton built into apiClient in packages/shared/api-client/src/index.ts (401→pause→refresh→replay queue→logout on failure). ESLint passes, TypeScript strict passes."
+}
