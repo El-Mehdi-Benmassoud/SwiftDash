@@ -1,0 +1,12 @@
+{
+  "task_id": "T003",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    { "command": "./mvnw validate", "result": "PASS (exit 0)" },
+    { "command": "./mvnw -pl services/discovery-server -am test", "result": "PASS (1 test, 0 failures, BUILD SUCCESS)" },
+    { "command": "grep -riE 'ribbon|hystrix|zuul|sleuth|RestTemplate' services/discovery-server/ pom.xml", "result": "PASS (zero matches)" },
+    { "command": "git diff --name-only main (ownership)", "result": "PASS (only pom.xml and services/discovery-server/ touched)" }
+  ],
+  "summary": "T003 discovery-server PASS. Eureka server on port 8761 with self-preservation disabled. ./mvnw validate exit 0; tests pass 1/1; zero forbidden-library imports; ownership limited to pom.xml and services/discovery-server/."
+}

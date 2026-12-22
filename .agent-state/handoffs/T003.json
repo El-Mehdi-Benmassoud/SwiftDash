@@ -1,0 +1,10 @@
+{
+  "task_id": "T003",
+  "branch": "main",
+  "changed_files": ["pom.xml", "services/discovery-server/pom.xml", "services/discovery-server/src/main/java/com/swiftdash/discovery/DiscoveryServerApplication.java", "services/discovery-server/src/main/resources/application.yml", "services/discovery-server/src/test/java/com/swiftdash/discovery/DiscoveryServerApplicationTests.java"],
+  "implemented_endpoints": [],
+  "kafka_topics_produced": [],
+  "kafka_topics_consumed": [],
+  "verification_commands": ["./mvnw validate", "./mvnw -pl services/discovery-server -am test", "grep -riE 'ribbon|hystrix|zuul|sleuth|RestTemplate' services/discovery-server/ pom.xml"],
+  "notes_for_downstream_agents": "Eureka server (port 8761) with self-preservation disabled. Root pom.xml declares <module>services/discovery-server</module>. ./mvnw validate exits 0; discovery-server tests pass (1 test). No forbidden libraries. contracts/ untouched. Downstream services (T004+) register with this Eureka."
+}

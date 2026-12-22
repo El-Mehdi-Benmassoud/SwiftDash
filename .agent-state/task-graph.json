@@ -161,14 +161,14 @@
         "Registers no Ribbon/Hystrix/Zuul/Sleuth/RestTemplate (forbidden-libraries check passes)",
         "Uses RestClient only where HTTP is needed"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/T003.json",
       "eval_path": ".agent-state/evals/T003.json",
       "source": "backend",
-      "build_command": "./gradlew :services:discovery-server:build -x test",
-      "test_command": "./gradlew :services:discovery-server:test"
+      "build_command": "./mvnw -pl services/discovery-server -am -q -DskipTests package",
+      "test_command": "./mvnw -pl services/discovery-server -am test"
     },
     {
       "id": "T004",

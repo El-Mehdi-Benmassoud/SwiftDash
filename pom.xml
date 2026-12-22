@@ -71,6 +71,7 @@
 
     <modules>
         <module>services/shared</module>
+        <module>services/discovery-server</module>
     </modules>
 
     <!--
