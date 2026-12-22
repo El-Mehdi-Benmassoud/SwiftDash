@@ -19,14 +19,14 @@ export const Button = ({ title, onPress, variant = 'primary', disabled = false, 
       {title}
     </Text>
   </TouchableOpacity>
-);
+>;
 
 interface ButtonStyles {
   button: Record<'primary' | 'secondary' | 'outline' | 'disabled', ViewStyle>;
   buttonText: Record<'primary' | 'secondary' | 'outline' | 'disabled', TextStyle>;
-}
+};
 
-const rawStyles = StyleSheet.create({
+const rawStyles = {
   button: {
     primary: { backgroundColor: '#007AFF', paddingVertical: 14, paddingHorizontal: 24, borderRadius: 8 },
     secondary: { backgroundColor: '#34C759', paddingVertical: 14, paddingHorizontal: 24, borderRadius: 8 },
@@ -39,6 +39,6 @@ const rawStyles = StyleSheet.create({
     outline: { color: '#007AFF', fontSize: 16, fontWeight: '600', textAlign: 'center' },
     disabled: { opacity: 0.5 },
   },
-});
+} as const satisfies Record<string, ViewStyle | TextStyle>;
 
-const styles: ButtonStyles = rawStyles as ButtonStyles;
+const styles: { button: Record<'primary' | 'secondary' | 'outline' | 'disabled', ViewStyle>; buttonText: Record<'primary' | 'secondary' | 'outline' | 'disabled', TextStyle> } = StyleSheet.create(rawStyles);
