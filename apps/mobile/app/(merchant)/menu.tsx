@@ -4,7 +4,7 @@ export default function MerchantMenuScreen() {
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Menu Management</Text>
-      <Text>Manage your menu items and categories</Text>
+      <Text>Manage menu items and categories</Text>
     </View>
   );
 }

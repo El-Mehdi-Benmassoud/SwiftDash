@@ -309,14 +309,14 @@
         "Consumes payments.events and dispatch.events (consumer groups per asyncapi spec)",
         "Cart checkout is idempotent via idempotency key; optimistic cart versioning (409 on concurrent edit)"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/T008.json",
       "eval_path": ".agent-state/evals/T008.json",
       "source": "backend",
-      "build_command": "./gradlew :services:order-service:build -x test",
-      "test_command": "./gradlew :services:order-service:test"
+      "build_command": "./mvnw -pl services/order-service -am -q -DskipTests package",
+      "test_command": "./mvnw -pl services/order-service -am test"
     },
     {
       "id": "T009",
