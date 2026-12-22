@@ -216,8 +216,8 @@
         "Kafka topics created with partition counts matching contracts/asyncapi/kafka-events.yaml",
         "No secrets committed in compose files or Dockerfiles"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/T005.json",
       "eval_path": ".agent-state/evals/T005.json",

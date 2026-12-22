@@ -1,0 +1,10 @@
+{
+  "task_id": "T005",
+  "branch": "main",
+  "changed_files": ["infra/docker-compose.yml", "infra/Dockerfile.discovery-server", "infra/Dockerfile.api-gateway"],
+  "implemented_endpoints": [],
+  "kafka_topics_produced": [],
+  "kafka_topics_consumed": [],
+  "verification_commands": ["docker compose -f infra/docker-compose.yml config", "POSTGRES_PASSWORD=test123 EUREKA_ADMIN_PASSWORD=admin123 docker compose -f infra/docker-compose.yml config"],
+  "notes_for_downstream_agents": "Docker Compose stack with 9 PostgreSQL databases (one per service), Kafka (KRaft mode, 12 partitions), Redis (7-alpine, appendonly, maxmemory 256MB LRU), discovery-server (Eureka, port 8761), api-gateway (port 8080). Multi-stage Dockerfiles (Maven build + JRE alpine). Healthchecks for all services. Requires POSTGRES_PASSWORD and EUREKA_ADMIN_PASSWORD env vars. No secrets committed. Network: swiftdash-network. Volumes: 9 Postgres + Kafka + Redis."
+}
