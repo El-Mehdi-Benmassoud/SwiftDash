@@ -199,11 +199,19 @@ public class OrderService {
 
         // TODO: Start Saga for payment reservation
 
-        return new OrderDto(
-            UUID.randomUUID(), null, null, null, "CREATED",
-            BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
-            null, BigDecimal.ZERO, null, 0, "PENDING", null, null, null, null, null, null, null, null, null, List.of(), null, null
-        );
+        OrderDto dto = new OrderDto();
+        dto.setId(UUID.randomUUID());
+        dto.setStatus("CREATED");
+        dto.setSubtotal(BigDecimal.ZERO);
+        dto.setDeliveryFee(BigDecimal.ZERO);
+        dto.setTax(BigDecimal.ZERO);
+        dto.setTip(BigDecimal.ZERO);
+        dto.setTotal(BigDecimal.ZERO);
+        dto.setDiscount(BigDecimal.ZERO);
+        dto.setEtaMin(0);
+        dto.setPaymentStatus("PENDING");
+        dto.setItems(List.of());
+        return dto;
     }
 
     // ==================== ORDER OPERATIONS ====================
