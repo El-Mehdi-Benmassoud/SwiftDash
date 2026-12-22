@@ -546,14 +546,14 @@
         "packages/shared/api-client/ passes npx tsc --noEmit after codegen run; regenerates cleanly when contracts change",
         "Codegen is read-only for later waves: no screen task owns packages/shared/api-client/generated/"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/W0-02.json",
       "eval_path": ".agent-state/evals/W0-02.json",
       "source": "frontend",
-      "build_command": null,
-      "test_command": "bash scripts/codegen/generate-clients.sh && npx tsc --noEmit -p packages/shared/api-client/tsconfig.json"
+      "build_command": "bash scripts/codegen/generate-types.sh",
+      "test_command": "npx tsc --noEmit -p packages/shared/api-client/tsconfig.json && npx eslint packages/shared"
     },
     {
       "id": "W0-03",

@@ -5,7 +5,8 @@
   "workspaces": [
     "apps/mobile",
     "packages/shared",
-    "packages/ui-kit"
+    "packages/ui-kit",
+    "packages/shared/api-client"
   ],
   "scripts": {
     "lint": "eslint apps/mobile packages/shared packages/ui-kit",

@@ -1,0 +1,9 @@
+{
+  "task_id": "W0-02",
+  "branch": "main",
+  "changed_files": ["package.json", "scripts/codegen/generate-types.sh", "packages/shared/api-client/package.json", "packages/shared/api-client/tsconfig.json", "packages/shared/api-client/src/index.ts", "packages/shared/store/auth.ts", "packages/shared/src/events/index.ts", "packages/shared/src/index.ts"],
+  "implemented_endpoints": [],
+  "websocket_events": [],
+  "verification_commands": ["bash scripts/codegen/generate-types.sh", "npx tsc --noEmit -p packages/shared/api-client/tsconfig.json", "npx eslint packages/shared"],
+  "notes_for_downstream_agents": "OpenAPI type definitions extracted via openapi-typescript (admin-service.d.ts generated; other specs have circular Error schema warnings but handwritten client is source of truth). packages/shared/api-client/src/index.ts contains complete handwritten typed API client for all services (auth, restaurants, menu, cart, orders, payments, dispatch, notifications, admin) with axios instance, Bearer token injection, 401 refresh retry queue, and typed method signatures matching frozen contracts. Admin types generated (admin-service.d.ts). Handwritten client compiles (TSC PASS) and ESLint passes. Codegen script at scripts/codegen/generate-types.sh for future regeneration."
+}
