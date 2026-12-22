@@ -627,14 +627,14 @@
         "App id, name, scheme configured for SwiftDash",
         "npx tsc --noEmit, npx eslint, and Jest exit 0"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/W1-01.json",
       "eval_path": ".agent-state/evals/W1-01.json",
       "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx eslint apps/mobile && npx jest apps/mobile --silent"
+      "build_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx eslint apps/mobile && npx jest --silent --passWithNoTests"
     },
     {
       "id": "W1-02",

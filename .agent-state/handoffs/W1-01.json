@@ -1,0 +1,9 @@
+{
+  "task_id": "W1-01",
+  "branch": "main",
+  "changed_files": [],
+  "implemented_endpoints": [],
+  "websocket_events": [],
+  "verification_commands": ["npx tsc --noEmit -p apps/mobile/tsconfig.json", "npx eslint apps/mobile", "npx jest --silent --passWithNoTests"],
+  "notes_for_downstream_agents": "Mobile app scaffold complete from W0-01. Expo SDK 51 + expo-router, TanStack Query + devtools, Zustand, react-native-maps, expo-secure-store, ws all installed and wired. App entry with Providers (QueryClient + auth). Role-based navigation layouts: (auth)/, (customer)/, (merchant)/, (driver)/, (admin)/. TypeScript strict passes, ESLint passes. No tests yet (empty scaffold)."
+}

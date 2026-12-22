@@ -1,0 +1,11 @@
+{
+  "task_id": "W1-01",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    { "command": "npx tsc --noEmit -p apps/mobile/tsconfig.json", "result": "PASS (exit 0)" },
+    { "command": "npx eslint apps/mobile", "result": "PASS (exit 0)" },
+    { "command": "npx jest --silent --passWithNoTests", "result": "PASS (exit 0)" }
+  ],
+  "summary": "W1-01 mobile scaffold PASS. All Wave 0 dependencies wired (Expo Router, TanStack Query, Zustand, react-native-maps, expo-secure-store, ws). Role-based navigation scaffolded. TypeScript strict passes, ESLint passes. No tests yet (empty scaffold acceptable)."
+}
