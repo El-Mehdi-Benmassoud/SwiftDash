@@ -571,14 +571,14 @@
         "Types exported as a single index and consumed by apps/mobile/lib/ws in Wave 1",
         "npx tsc --noEmit passes on packages/shared/events/"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/W0-03.json",
       "eval_path": ".agent-state/evals/W0-03.json",
       "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit -p packages/shared/events/tsconfig.json"
+      "build_command": "npx tsc --noEmit -p packages/shared/tsconfig.json",
+      "test_command": "npx tsc --noEmit -p packages/shared/tsconfig.json && npx eslint packages/shared"
     },
     {
       "id": "W0-04",

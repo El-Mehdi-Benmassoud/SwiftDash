@@ -1,0 +1,10 @@
+{
+  "task_id": "W0-03",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    { "command": "npx tsc --noEmit -p packages/shared/tsconfig.json", "result": "PASS (exit 0)" },
+    { "command": "npx eslint packages/shared", "result": "PASS (exit 0)" }
+  ],
+  "summary": "W0-03 AsyncAPI/WebSocket types PASS. All event types defined in packages/shared/src/events/index.ts matching contracts/frontend-api-needs.json. Channel naming helpers exported. TypeScript strict passes, ESLint passes."
+}

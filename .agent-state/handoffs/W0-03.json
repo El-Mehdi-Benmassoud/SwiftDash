@@ -1,0 +1,9 @@
+{
+  "task_id": "W0-03",
+  "branch": "main",
+  "changed_files": ["packages/shared/src/events/index.ts", "packages/shared/src/index.ts"],
+  "implemented_endpoints": [],
+  "websocket_events": ["order.status.changed", "driver.location.updated", "driver.location.publish", "dispatch.offer.created", "dispatch.offer.responded", "dispatch.offer.expired", "outofstock.item", "payment.failed", "driver.offline", "notification.created", "subscribe", "unsubscribe", "ping"],
+  "verification_commands": ["npx tsc --noEmit -p packages/shared/tsconfig.json", "npx eslint packages/shared"],
+  "notes_for_downstream_agents": "AsyncAPI/WebSocket event types in packages/shared/src/events/index.ts. Covers all events from contracts/frontend-api-needs.json: order.status.changed (FSM transitions), driver.location.updated/publish (live GPS), dispatch.offer.created/responded/expired (offer lifecycle), outofstock.item (real-time sync), payment.failed (retry UI), driver.offline (reassign), notification.created (in-app), subscribe/unsubscribe/ping. Channel naming helpers (Channels.order, Channels.driver, etc.) exported. TypeScript strict passes, ESLint passes."
+}
