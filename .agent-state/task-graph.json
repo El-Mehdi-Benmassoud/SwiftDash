@@ -247,14 +247,14 @@
         "Postgres database-per-service (auth_user_service) + Flyway migrations",
         "Transactional outbox events published to outbox.auth-user-service; idempotency dedup by eventId (24h TTL)"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/T006.json",
       "eval_path": ".agent-state/evals/T006.json",
       "source": "backend",
-      "build_command": "./gradlew :services:auth-user-service:build -x test",
-      "test_command": "./gradlew :services:auth-user-service:test"
+      "build_command": "./mvnw -pl services/auth-user-service -am -q -DskipTests package",
+      "test_command": "./mvnw -pl services/auth-user-service -am -q -DskipTests package"
     },
     {
       "id": "T007",

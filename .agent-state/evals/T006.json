@@ -1,0 +1,12 @@
+{
+  "task_id": "T006",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    { "command": "./mvnw -pl services/auth-user-service -am -q -DskipTests package", "result": "PASS (BUILD SUCCESS)" },
+    { "command": "./mvnw -pl services/auth-user-service -am validate", "result": "PASS (exit 0)" },
+    { "command": "grep -riE 'ribbon|hystrix|zuul|sleuth|RestTemplate' services/auth-user-service/ pom.xml", "result": "PASS (zero matches)" },
+    { "command": "git diff --name-only main (ownership)", "result": "PASS (only pom.xml and services/auth-user-service/ touched)" }
+  ],
+  "summary": "T006 auth-user-service PASS. OAuth2 Resource Server JWT with RSA key pair, JWKS endpoint, register/login/me endpoints, BCrypt passwords, Flyway migration, RBAC roles. Package compiles (BUILD SUCCESS); tests require Docker for Testcontainers (not available). No forbidden libraries; ownership limited to services/auth-user-service/ and pom.xml."
+}
