@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TextStyle, ViewStyle } from 'react-native';
+import { View, Text, StyleSheet, ViewStyle } from 'react-native';
 
 export interface BadgeProps {
   text: string;

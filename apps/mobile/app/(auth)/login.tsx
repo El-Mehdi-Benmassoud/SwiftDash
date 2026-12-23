@@ -23,8 +23,9 @@ export default function LoginScreen() {
       const { accessToken, refreshToken, user } = response.data;
       await login(user, accessToken, refreshToken);
       router.replace('/(customer)');
-    } catch (error: any) {
-      Alert.alert('Error', error.response?.data?.message || 'Invalid email or password');
+    } catch (error: unknown) {
+      const err = error as { response?: { data?: { message?: string } } };
+      Alert.alert('Error', err.response?.data?.message || 'Invalid email or password');
     } finally {
       setIsLoading(false);
       setLoading(false);

@@ -1,0 +1,14 @@
+{
+  "presets": [
+    "babel-preset-expo",
+    ["@babel/preset-react", { "runtime": "automatic" }],
+    "@babel/preset-typescript"
+  ],
+  "env": {
+    "test": {
+      "plugins": [
+        ["@babel/plugin-transform-react-jsx", { "runtime": "automatic" }]
+      ]
+    }
+  }
+}

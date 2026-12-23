@@ -1,11 +1,9 @@
 module.exports = {
-  testEnvironment: 'node',
-  transform: {
-    '^.+\\.(ts|tsx|js|jsx)$': 'babel-jest',
+  testEnvironment: 'jsdom',
+  globals: {
+    __DEV__: true,
   },
-  transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg)',
-  ],
+  preset: 'jest-expo',
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
     '^@swiftdash/shared/(.*)$': '<rootDir>/../packages/shared/src/$1',
@@ -14,5 +12,4 @@ module.exports = {
   },
   testMatch: ['**/__tests__/**/*.test.{ts,tsx}', '**/*.test.{ts,tsx}'],
   collectCoverageFrom: ['**/*.{ts,tsx}', '!**/*.d.ts', '!**/node_modules/**'],
-  testEnvironment: 'node',
 };
