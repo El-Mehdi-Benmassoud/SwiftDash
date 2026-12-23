@@ -20,7 +20,7 @@ export function RequireAuth({
   useEffect(() => {
     if (!isLoading) {
       if (!isAuthenticated) {
-        router.replace(redirectTo as any);
+        router.replace(redirectTo);
       } else if (allowedRoles && user && !allowedRoles.includes(user.role)) {
         // Redirect to appropriate panel based on role
         const roleRedirects: Record<string, string> = {
@@ -29,7 +29,7 @@ export function RequireAuth({
           DRIVER: '/(driver)',
           ADMIN: '/(admin)',
         };
-        router.replace(roleRedirects[user.role] || (redirectTo as any));
+        router.replace(roleRedirects[user.role] || redirectTo);
       }
     }
   }, [isAuthenticated, isLoading, user, router, allowedRoles, redirectTo]);

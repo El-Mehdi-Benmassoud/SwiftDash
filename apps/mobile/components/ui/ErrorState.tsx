@@ -11,7 +11,7 @@ export const ErrorState = ({ message, onRetry, _retryText }: ErrorStateProps) =>
   <View style={styles.container}>
     <Text style={styles.title}>Something went wrong</Text>
     <Text style={styles.message}>{message}</Text>
-    {onRetry && <Button title="Retry" onPress={onRetry} variant="primary" />}
+    {onRetry && <Button title={retryText} onPress={onRetry} variant="primary" />}
   </View>
 );
 

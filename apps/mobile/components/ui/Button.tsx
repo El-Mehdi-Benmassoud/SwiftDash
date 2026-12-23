@@ -1,6 +1,15 @@
 import { TouchableOpacity, Text } from 'react-native';
+import type { ViewStyle, TextStyle } from 'react-native';
 
-const buttonStyles = {
+export interface ButtonProps {
+  title: string;
+  onPress: () => void;
+  variant?: 'primary' | 'secondary' | 'outline';
+  disabled?: boolean;
+  style?: ViewStyle;
+}
+
+const buttonStyles: Record<'primary' | 'secondary' | 'outline' | 'disabled', ViewStyle> = {
   primary: {
     backgroundColor: '#007AFF',
     paddingVertical: 14,
@@ -24,35 +33,12 @@ const buttonStyles = {
   disabled: { opacity: 0.5 },
 };
 
-const buttonTextStyles = {
-  primary: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600' as const,
-    textAlign: 'center' as const,
-  },
-  secondary: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600' as const,
-    textAlign: 'center' as const,
-  },
-  outline: {
-    color: '#007AFF',
-    fontSize: 16,
-    fontWeight: '600' as const,
-    textAlign: 'center' as const,
-  },
+const buttonTextStyles: Record<'primary' | 'secondary' | 'outline' | 'disabled', TextStyle> = {
+  primary: { color: '#fff', fontSize: 16, fontWeight: '600', textAlign: 'center' },
+  secondary: { color: '#fff', fontSize: 16, fontWeight: '600', textAlign: 'center' },
+  outline: { color: '#007AFF', fontSize: 16, fontWeight: '600', textAlign: 'center' },
   disabled: { opacity: 0.5 },
 };
-
-export interface ButtonProps {
-  title: string;
-  onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'outline';
-  disabled?: boolean;
-  style?: object;
-}
 
 export function Button({
   title,
@@ -63,20 +49,14 @@ export function Button({
 }: ButtonProps) {
   return (
     <TouchableOpacity
-      style={[buttonStyles[variant], disabled && { opacity: 0.5 }, style]}
+      style={[buttonStyles[variant], style, disabled && buttonStyles.disabled]}
       onPress={onPress}
       disabled={disabled}
       activeOpacity={0.7}
     >
-      <Text style={[buttonTextStyles[variant], disabled && { opacity: 0.5 }]}>{title}</Text>
+      <Text style={[buttonTextStyles[variant], disabled && buttonTextStyles.disabled]}>
+        {title}
+      </Text>
     </TouchableOpacity>
   );
-}
-
-export interface ButtonProps {
-  title: string;
-  onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'outline';
-  disabled?: boolean;
-  style?: object;
 }
