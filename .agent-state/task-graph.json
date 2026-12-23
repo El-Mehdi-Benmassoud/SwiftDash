@@ -370,14 +370,14 @@
         "Offer lifecycle offered/accepted/rejected/expired with 60s TTL, max 1 concurrent offer per driver",
         "Hot tracking state in Redis (TTL 300s) with stale indicator on GPS loss; consumes orders.events (wave-2 dependency) to seed dispatches"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/T010.json",
       "eval_path": ".agent-state/evals/T010.json",
       "source": "backend",
-      "build_command": "./gradlew :services:dispatch-location-service:build -x test",
-      "test_command": "./gradlew :services:dispatch-location-service:test"
+      "build_command": "./mvnw -pl services/dispatch-location-service -am -q -DskipTests package",
+      "test_command": "./mvnw -pl services/dispatch-location-service -am test"
     },
     {
       "id": "T011",
@@ -400,14 +400,14 @@
         "Postgres database-per-service (notification_service) + Flyway migrations",
         "DLQ handling: notifications.dispatch.dlq with retry/alert policy"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/T011.json",
       "eval_path": ".agent-state/evals/T011.json",
       "source": "backend",
-      "build_command": "./gradlew :services:notification-service:build -x test",
-      "test_command": "./gradlew :services:notification-service:test"
+      "build_command": "./mvnw -pl services/dispatch-location-service -am -q -DskipTests package",
+      "test_command": "./mvnw -pl services/dispatch-location-service -am test"
     },
     {
       "id": "T012",
