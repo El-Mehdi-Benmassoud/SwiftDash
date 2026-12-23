@@ -20,37 +20,95 @@
     {
       "wave": 0,
       "name": "Foundation (Repo scaffolding, shared contracts/type generation, Eureka, API Gateway, Docker Compose)",
-      "backend_tasks": ["T001", "T002", "T003", "T004", "T005"],
-      "frontend_tasks": ["W0-01", "W0-02", "W0-03", "W0-04"],
+      "backend_tasks": [
+        "T001",
+        "T002",
+        "T003",
+        "T004",
+        "T005"
+      ],
+      "frontend_tasks": [
+        "W0-01",
+        "W0-02",
+        "W0-03",
+        "W0-04"
+      ],
       "infra_tasks": []
     },
     {
       "wave": 1,
       "name": "auth-user-service, restaurant-menu-service",
-      "backend_tasks": ["T006", "T007"],
-      "frontend_tasks": ["W1-01", "W1-02", "W1-02", "W1-03", "W1-04"],
+      "backend_tasks": [
+        "T006",
+        "T007"
+      ],
+      "frontend_tasks": [
+        "W1-01",
+        "W1-02",
+        "W1-02",
+        "W1-03",
+        "W1-04"
+      ],
       "infra_tasks": []
     },
     {
       "wave": 2,
       "name": "Order & Payment (order-service FSM + Kafka Outbox, payment-service; Customer menu/cart/checkout, Merchant order/menu screens)",
-      "backend_tasks": ["T008", "T009"],
-      "frontend_tasks": ["W2-01", "W2-02", "W2-03", "W2-04", "W2-05", "W2-06", "W2-07", "W2-08"],
+      "backend_tasks": [
+        "T008",
+        "T009"
+      ],
+      "frontend_tasks": [
+        "W2-01",
+        "W2-02",
+        "W2-03",
+        "W2-04",
+        "W2-05",
+        "W2-06",
+        "W2-07",
+        "W2-08"
+      ],
       "infra_tasks": []
     },
     {
       "wave": 3,
       "name": "Real-Time Logistics (dispatch-location-service Redis Geo + Kafka tracking, notification-service; Driver offer/navigation/POD, Customer live-tracking map)",
-      "backend_tasks": ["T010", "T011"],
-      "frontend_tasks": ["W3-01", "W3-02", "W3-02", "W3-03", "W3-04", "W3-05", "W3-06", "W3-07"],
+      "backend_tasks": [
+        "T010",
+        "T011"
+      ],
+      "frontend_tasks": [
+        "W3-01",
+        "W3-02",
+        "W3-02",
+        "W3-03",
+        "W3-04",
+        "W3-05",
+        "W3-06",
+        "W3-07"
+      ],
       "infra_tasks": []
     },
     {
       "wave": 4,
       "name": "Ops, Hardening & AWS (Admin module, AWS Terraform modules, CI/CD pipelines)",
-      "backend_tasks": ["T012", "T013", "T014"],
-      "frontend_tasks": ["W4-01", "W4-02", "W4-03", "W4-04", "W4-05"],
-      "infra_tasks": ["I001", "I002", "I003"]
+      "backend_tasks": [
+        "T012",
+        "T013",
+        "T014"
+      ],
+      "frontend_tasks": [
+        "W4-01",
+        "W4-02",
+        "W4-03",
+        "W4-04",
+        "W4-05"
+      ],
+      "infra_tasks": [
+        "I001",
+        "I002",
+        "I003"
+      ]
     }
   ],
   "tasks": [
@@ -59,7 +117,12 @@
       "name": "Repository scaffolding (root Maven build, Java 21, Spring Boot 3.4 BOM, Maven wrapper)",
       "wave": 0,
       "depends_on": [],
-      "owned_paths": ["pom.xml", ".mvn/", "mvnw", "mvnw.cmd"],
+      "owned_paths": [
+        "pom.xml",
+        ".mvn/",
+        "mvnw",
+        "mvnw.cmd"
+      ],
       "acceptance_criteria": [
         "Root pom.xml applies Spring Boot 3.4+ parent/BOM and Java 21 toolchain; modules for each service + shared",
         "Maven wrapper (mvnw, .mvn/maven-wrapper.properties) present; ./mvnw -v exits 0",
@@ -80,8 +143,12 @@
       "id": "T002",
       "name": "Shared contracts module + generated types from frozen OpenAPI/AsyncAPI contracts",
       "wave": 0,
-      "depends_on": ["T001"],
-      "owned_paths": ["services/shared/"],
+      "depends_on": [
+        "T001"
+      ],
+      "owned_paths": [
+        "services/shared/"
+      ],
       "acceptance_criteria": [
         "services/shared/ is a Maven module consumed by all backend services",
         "OpenAPI 3.1 client DTOs generated from contracts/openapi/*.yaml (read-only; contracts are never modified)",
@@ -103,8 +170,13 @@
       "id": "T003",
       "name": "discovery-server (Eureka server)",
       "wave": 0,
-      "depends_on": ["T001", "T002"],
-      "owned_paths": ["services/discovery-server/"],
+      "depends_on": [
+        "T001",
+        "T002"
+      ],
+      "owned_paths": [
+        "services/discovery-server/"
+      ],
       "acceptance_criteria": [
         "Spring Boot 3.4+ app with spring-cloud-starter-netflix-eureka-server",
         "Eureka dashboard reachable; /actuator/health returns UP",
@@ -126,8 +198,14 @@
       "id": "T004",
       "name": "api-gateway (Spring Cloud Gateway: edge routing, Token Relay, JWT, rate limiting, Resilience4j)",
       "wave": 0,
-      "depends_on": ["T001", "T002", "T003"],
-      "owned_paths": ["services/api-gateway/"],
+      "depends_on": [
+        "T001",
+        "T002",
+        "T003"
+      ],
+      "owned_paths": [
+        "services/api-gateway/"
+      ],
       "acceptance_criteria": [
         "Spring Cloud Gateway routes per specs/backend-architecture.md path prefixes (lb:// load-balanced Eureka targets)",
         "OAuth2 Resource Server JWT validation on all routes except public paths (/auth/register, /auth/login, /auth/refresh, actuator health, provider webhooks)",
@@ -149,8 +227,14 @@
       "id": "T005",
       "name": "Local Docker Compose stack (Postgres per service, Kafka, Redis) + Dockerfiles",
       "wave": 0,
-      "depends_on": ["T001"],
-      "owned_paths": ["infra/docker-compose.yml", "infra/Dockerfiles.*", "infra/docker/"],
+      "depends_on": [
+        "T001"
+      ],
+      "owned_paths": [
+        "infra/docker-compose.yml",
+        "infra/Dockerfiles.*",
+        "infra/docker/"
+      ],
       "acceptance_criteria": [
         "infra/docker-compose.yml defines Postgres (one database per service), Kafka (KRaft), Redis, Eureka, api-gateway, and all 8 service images",
         "docker compose -f infra/docker-compose.yml config exits 0",
@@ -172,8 +256,15 @@
       "id": "T006",
       "name": "auth-user-service (register/login/refresh/me/roles, OAuth2 Resource Server, JWT issuance)",
       "wave": 1,
-      "depends_on": ["T001", "T002", "T003", "T004"],
-      "owned_paths": ["services/auth-user-service/"],
+      "depends_on": [
+        "T001",
+        "T002",
+        "T003",
+        "T004"
+      ],
+      "owned_paths": [
+        "services/auth-user-service/"
+      ],
       "acceptance_criteria": [
         "Implements contracts/openapi/auth-user-service.yaml exactly (operationIds, status codes 2xx/400/401/403/404/409/422/500)",
         "JWT access + refresh tokens signed by auth-user-service; JWKS endpoint /.well-known/jwks.json; claims sub/email/role/permissions/iat/exp/jti",
@@ -195,8 +286,15 @@
       "id": "T007",
       "name": "restaurant-menu-service (restaurants, menu items, categories, availability)",
       "wave": 1,
-      "depends_on": ["T001", "T002", "T003", "T004"],
-      "owned_paths": ["services/restaurant-menu-service/"],
+      "depends_on": [
+        "T001",
+        "T002",
+        "T003",
+        "T004"
+      ],
+      "owned_paths": [
+        "services/restaurant-menu-service/"
+      ],
       "acceptance_criteria": [
         "Implements contracts/openapi/restaurant-menu-service.yaml exactly",
         "RBAC: MERCHANT owns own restaurant; ADMIN all; CUSTOMER/DRIVER read-only discovery",
@@ -218,8 +316,15 @@
       "id": "T008",
       "name": "order-service (Order FSM, cart/checkout, Saga orchestration, Kafka transactional outbox)",
       "wave": 2,
-      "depends_on": ["T001", "T002", "T006", "T007"],
-      "owned_paths": ["services/order-service/"],
+      "depends_on": [
+        "T001",
+        "T002",
+        "T006",
+        "T007"
+      ],
+      "owned_paths": [
+        "services/order-service/"
+      ],
       "acceptance_criteria": [
         "Implements contracts/openapi/order-service.yaml exactly; FSM states/transitions per specs/01-domain-requirements.json; invalid transitions return 409",
         "Cancellation allowed in created/confirmed/preparing; refund per payment status; Saga compensation published to saga.commands/saga.replies",
@@ -241,8 +346,14 @@
       "id": "T009",
       "name": "payment-service (payments, refunds, provider webhooks)",
       "wave": 2,
-      "depends_on": ["T001", "T002", "T006"],
-      "owned_paths": ["services/payment-service/"],
+      "depends_on": [
+        "T001",
+        "T002",
+        "T006"
+      ],
+      "owned_paths": [
+        "services/payment-service/"
+      ],
       "acceptance_criteria": [
         "Implements contracts/openapi/payment-service.yaml exactly; payment states pending/paid/failed/refunded/partially_refunded",
         "Refund states requested/approved/processed/rejected; ADMIN approval flow",
@@ -264,8 +375,15 @@
       "id": "T010",
       "name": "dispatch-location-service (driver location, Redis Geo matching, offers, tracking stream)",
       "wave": 3,
-      "depends_on": ["T001", "T002", "T006", "T008"],
-      "owned_paths": ["services/dispatch-location-service/"],
+      "depends_on": [
+        "T001",
+        "T002",
+        "T006",
+        "T008"
+      ],
+      "owned_paths": [
+        "services/dispatch-location-service/"
+      ],
       "acceptance_criteria": [
         "Implements contracts/openapi/dispatch-location-service.yaml exactly",
         "Driver GPS published to Kafka driver.location (partition key driver_id, max 1 Hz) and Redis Geo index driver:location:<driver_id> (TTL 30s)",
@@ -287,8 +405,14 @@
       "id": "T011",
       "name": "notification-service (notifications, preferences, notifications.dispatch consumer)",
       "wave": 3,
-      "depends_on": ["T001", "T002", "T006"],
-      "owned_paths": ["services/notification-service/"],
+      "depends_on": [
+        "T001",
+        "T002",
+        "T006"
+      ],
+      "owned_paths": [
+        "services/notification-service/"
+      ],
       "acceptance_criteria": [
         "Implements contracts/openapi/notification-service.yaml exactly",
         "Consumes notifications.dispatch (consumer group notification-service) and delivers in-app + email-stub notifications",
@@ -310,8 +434,15 @@
       "id": "T012",
       "name": "Admin module (live-ops dashboard API: zones, promotions, moderation, throttling)",
       "wave": 4,
-      "depends_on": ["T001", "T003", "T004", "T006"],
-      "owned_paths": ["services/admin-service/"],
+      "depends_on": [
+        "T001",
+        "T003",
+        "T004",
+        "T006"
+      ],
+      "owned_paths": [
+        "services/admin-service/"
+      ],
       "acceptance_criteria": [
         "ADMIN-only RBAC: zone CRUD, promotion CRUD, user/driver/merchant suspend/activate, rate-limit and circuit-breaker tuning",
         "Exposes ADMIN endpoints through api-gateway with ADMIN role enforcement",
@@ -334,7 +465,11 @@
       "name": "Repo scaffolding: monorepo layout, toolchain, lint/test config",
       "wave": 0,
       "depends_on": [],
-      "owned_paths": ["apps/mobile/", "packages/shared/", "packages/ui-kit/"],
+      "owned_paths": [
+        "apps/mobile/",
+        "packages/shared/",
+        "packages/ui-kit/"
+      ],
       "acceptance_criteria": [
         "Repo root has workspace config (package.json workspaces: apps/mobile, packages/shared, packages/ui-kit), tsconfig.base.json with strict TypeScript, eslint + prettier config",
         "apps/mobile/ is an Expo SDK project (TypeScript) with expo-router, @tanstack/react-query, zustand, react-native-maps, expo-secure-store, websocket ponyfill installed",
@@ -356,8 +491,13 @@
       "id": "W0-02",
       "name": "OpenAPI typed API client codegen setup",
       "wave": 0,
-      "depends_on": ["W0-01"],
-      "owned_paths": ["packages/shared/api-client/", "scripts/codegen/"],
+      "depends_on": [
+        "W0-01"
+      ],
+      "owned_paths": [
+        "packages/shared/api-client/",
+        "scripts/codegen/"
+      ],
       "acceptance_criteria": [
         "scripts/codegen/generate-clients.sh invokes @openapitools/openapi-generator-cli against contracts/openapi/*.yaml",
         "Generated TypeScript client (typescript-axios or typescript-fetch + TanStack Query hooks) written to packages/shared/api-client/generated/",
@@ -379,7 +519,9 @@
       "name": "AsyncAPI / WebSocket event type definitions",
       "wave": 0,
       "depends_on": [],
-      "owned_paths": ["packages/shared/events/"],
+      "owned_paths": [
+        "packages/shared/events/"
+      ],
       "acceptance_criteria": [
         "packages/shared/events/ contains TS types for every event in contracts/frontend-api-needs.json websocket.event_definitions (order.status.changed, driver.location.updated, dispatch.offer.created, dispatch.offer.responded, outofstock.item, payment.failed, driver.offline, notification.created, subscribe)",
         "Channel subscription message schema and DriverLocationPublishRequest (client->server) typed",
@@ -399,8 +541,12 @@
       "id": "W0-04",
       "name": "SecureStore auth token layer + refresh interceptor skeleton",
       "wave": 0,
-      "depends_on": ["W0-01"],
-      "owned_paths": ["packages/shared/auth/"],
+      "depends_on": [
+        "W0-01"
+      ],
+      "owned_paths": [
+        "packages/shared/auth/"
+      ],
       "acceptance_criteria": [
         "SecureStore wrapper: set/get/delete for refresh_token (Keychain / EncryptedSharedPreferences)",
         "Token helpers: getAccessToken (memory), setAccessToken, clearTokens",
@@ -421,8 +567,12 @@
       "id": "W1-01",
       "name": "Expo/React Native app scaffold & dependencies",
       "wave": 1,
-      "depends_on": ["W0-01"],
-      "owned_paths": ["apps/mobile/"],
+      "depends_on": [
+        "W0-01"
+      ],
+      "owned_paths": [
+        "apps/mobile/"
+      ],
       "acceptance_criteria": [
         "Expo app builds in dev mode and tsc passes",
         "All Wave 0 dependencies wired: expo-router, @tanstack/react-query, zustand, react-native-maps, expo-secure-store, websocket",
@@ -443,7 +593,9 @@
       "id": "W1-02",
       "name": "Navigation layouts + role-based screen gating",
       "wave": 1,
-      "depends_on": ["W0-01"],
+      "depends_on": [
+        "W0-01"
+      ],
       "owned_paths": [
         "apps/mobile/app/",
         "apps/mobile/components/ui/",
@@ -471,8 +623,13 @@
       "id": "W1-02",
       "name": "OpenAPI typed API client codegen setup",
       "wave": 1,
-      "depends_on": ["W0-01"],
-      "owned_paths": ["packages/shared/api-client/", "scripts/codegen/"],
+      "depends_on": [
+        "W0-01"
+      ],
+      "owned_paths": [
+        "packages/shared/api-client/",
+        "scripts/codegen/"
+      ],
       "acceptance_criteria": [
         "scripts/codegen/generate-clients.sh invokes @openapitools/openapi-generator-cli against contracts/openapi/*.yaml",
         "Generated TypeScript client (typescript-axios or typescript-fetch + TanStack Query hooks) written to packages/shared/api-client/generated/",
@@ -493,8 +650,14 @@
       "id": "W1-03",
       "name": "Auth screens: login/register + SecureStore persistence",
       "wave": 1,
-      "depends_on": ["W0-01", "W0-04"],
-      "owned_paths": ["apps/mobile/app/(auth)/", "apps/mobile/components/auth/"],
+      "depends_on": [
+        "W0-01",
+        "W0-04"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(auth)/",
+        "apps/mobile/components/auth/"
+      ],
       "acceptance_criteria": [
         "Login screen: POST /auth/login, stores access token (memory) + refresh token (SecureStore), role-based redirect",
         "Register screen: POST /auth/register with validation, auto-login on success",
@@ -516,8 +679,13 @@
       "id": "W1-04",
       "name": "Auth Zustand store: session, refresh flow, logout",
       "wave": 1,
-      "depends_on": ["W0-04"],
-      "owned_paths": ["apps/mobile/store/", "apps/mobile/lib/auth/"],
+      "depends_on": [
+        "W0-04"
+      ],
+      "owned_paths": [
+        "apps/mobile/store/",
+        "apps/mobile/lib/auth/"
+      ],
       "acceptance_criteria": [
         "Zustand auth slice: user, accessToken (memory), isAuthenticated, login(), logout(), refreshSession()",
         "Refresh flow integrated with W1-03 retry queue; concurrent 401s collapse to a single refresh call",
@@ -539,8 +707,14 @@
       "id": "I001",
       "name": "Local Docker Compose stack (Postgres per service, Kafka, Redis) + Dockerfiles",
       "wave": 0,
-      "depends_on": ["T001"],
-      "owned_paths": ["infra/docker-compose.yml", "infra/Dockerfiles.*", "infra/docker/"],
+      "depends_on": [
+        "T001"
+      ],
+      "owned_paths": [
+        "infra/docker-compose.yml",
+        "infra/Dockerfiles.*",
+        "infra/docker/"
+      ],
       "acceptance_criteria": [
         "infra/docker-compose.yml defines Postgres (one database per service), Kafka (KRaft), Redis, Eureka, api-gateway, and all 8 service images",
         "docker compose -f infra/docker-compose.yml config exits 0",
@@ -562,8 +736,13 @@
       "id": "I002",
       "name": "AWS Terraform modules (VPC, ECS Fargate/EKS, ALB, MSK, RDS, ElastiCache, S3+CloudFront, Secrets Manager, IAM)",
       "wave": 4,
-      "depends_on": ["T001", "I001"],
-      "owned_paths": ["infra/terraform/"],
+      "depends_on": [
+        "T001",
+        "I001"
+      ],
+      "owned_paths": [
+        "infra/terraform/"
+      ],
       "acceptance_criteria": [
         "Modules under infra/terraform/modules/: vpc, ecs (Fargate), eks (optional), alb, msk, rds, elasticache, s3-cloudfront, secrets-manager, iam",
         "Env examples under infra/terraform/envs/<stage>",
@@ -583,8 +762,13 @@
       "id": "I003",
       "name": "CI/CD pipelines (build, test, contract validation, wave-gated integration)",
       "wave": 4,
-      "depends_on": ["T001", "I001"],
-      "owned_paths": [".github/workflows/"],
+      "depends_on": [
+        "T001",
+        "I001"
+      ],
+      "owned_paths": [
+        ".github/workflows/"
+      ],
       "acceptance_criteria": [
         "Workflow per wave: compile + unit tests for wave's tasks on PR",
         "Contract validation step: OpenAPI/AsyncAPI frozen contracts present and unchanged (fail if contracts/ modified)",
@@ -602,7 +786,6 @@
       "test_command": "echo 'CI workflows validated by workflow linter'; true"
     }
   ],
-  "dagConstraint": "Wave N tasks depend only on Wave < N task ids; within a wave all tasks are independent. Cross-domain (backend/frontend/infra) tasks in the same wave run in parallel.",
   "notes_for_downstream_agents": [
     "contracts/openapi/*.yaml and contracts/asyncapi/kafka-events.yaml are FROZEN: generators implement to them, never modify.",
     "Each generator owns only its task's owned_paths; cross-service calls use RestClient + Eureka service IDs.",
