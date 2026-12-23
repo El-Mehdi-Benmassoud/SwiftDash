@@ -1,10 +1,13 @@
 import { View, Text, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
 
 export default function AdminPromotionsScreen() {
+  const router = useRouter();
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Promotions</Text>
-      <Text>Manage promo codes and discounts</Text>
+      <Text>Promo CRUD coming soon</Text>
     </View>
   );
 }

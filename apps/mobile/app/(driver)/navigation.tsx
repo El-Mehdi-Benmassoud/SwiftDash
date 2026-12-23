@@ -1,10 +1,13 @@
 import { View, Text, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
 
 export default function DriverNavigationScreen() {
+  const router = useRouter();
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Navigation</Text>
-      <Text>Route to restaurant and customer</Text>
+      <Text>Navigation to merchant/customer coming soon</Text>
     </View>
   );
 }

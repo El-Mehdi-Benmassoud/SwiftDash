@@ -1,10 +1,13 @@
 import { View, Text, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
 
 export default function AdminModerationScreen() {
+  const router = useRouter();
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Moderation</Text>
-      <Text>Manage users, drivers, and merchants</Text>
+      <Text>User/driver/merchant moderation coming soon</Text>
     </View>
   );
 }

@@ -1,10 +1,13 @@
 import { View, Text, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
 
 export default function DriverEarningsScreen() {
+  const router = useRouter();
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Earnings</Text>
-      <Text>Your earnings summary</Text>
+      <Text>Per-trip payout and summaries coming soon</Text>
     </View>
   );
 }

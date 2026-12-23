@@ -1,10 +1,13 @@
 import { View, Text, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
 
 export default function DriverDashboardScreen() {
+  const router = useRouter();
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Driver Dashboard</Text>
-      <Text>Ready to deliver</Text>
+      <Text>Online/offline toggle coming soon</Text>
     </View>
   );
 }

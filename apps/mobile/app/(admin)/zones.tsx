@@ -1,10 +1,13 @@
 import { View, Text, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
 
 export default function AdminZonesScreen() {
+  const router = useRouter();
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Zone Management</Text>
-      <Text>Manage delivery zones and coverage polygons</Text>
+      <Text>Zone CRUD coming soon</Text>
     </View>
   );
 }

@@ -1,10 +1,13 @@
 import { View, Text, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
 
 export default function DriverOffersScreen() {
+  const router = useRouter();
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Delivery Offers</Text>
-      <Text>Available deliveries will appear here</Text>
+      <Text style={styles.title}>Offers</Text>
+      <Text>Delivery offers coming soon</Text>
     </View>
   );
 }

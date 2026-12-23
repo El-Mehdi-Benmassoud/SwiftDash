@@ -1,10 +1,13 @@
 import { View, Text, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
 
 export default function AdminThrottlingScreen() {
+  const router = useRouter();
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Throttling Configuration</Text>
-      <Text>Manage API rate limits and circuit breakers</Text>
+      <Text style={styles.title}>Throttling Config</Text>
+      <Text>Rate limit config coming soon</Text>
     </View>
   );
 }

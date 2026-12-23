@@ -1,10 +1,13 @@
 import { View, Text, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
 
 export default function AdminDashboardScreen() {
+  const router = useRouter();
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Live Ops Dashboard</Text>
-      <Text>Active orders, drivers online, alerts</Text>
+      <Text style={styles.title}>Admin Dashboard</Text>
+      <Text>Live ops dashboard coming soon</Text>
     </View>
   );
 }

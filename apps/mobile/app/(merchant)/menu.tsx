@@ -1,10 +1,13 @@
 import { View, Text, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
 
 export default function MerchantMenuScreen() {
+  const router = useRouter();
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Menu Management</Text>
-      <Text>Manage menu items and categories</Text>
+      <Text>Menu CRUD coming soon</Text>
     </View>
   );
 }

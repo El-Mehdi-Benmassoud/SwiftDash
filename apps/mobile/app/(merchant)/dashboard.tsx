@@ -1,10 +1,13 @@
 import { View, Text, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
 
 export default function MerchantDashboardScreen() {
+  const router = useRouter();
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Merchant Dashboard</Text>
-      <Text>Welcome to your restaurant dashboard</Text>
+      <Text>Restaurant profile and online/offline toggle coming soon</Text>
     </View>
   );
 }
