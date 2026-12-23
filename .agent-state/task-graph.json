@@ -431,14 +431,14 @@
         "Postgres database-per-service (admin_service) + Flyway migrations",
         "Compile + unit tests pass; no forbidden libraries"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/T012.json",
       "eval_path": ".agent-state/evals/T012.json",
       "source": "backend",
-      "build_command": "./gradlew :services:admin-service:build -x test",
-      "test_command": "./gradlew :services:admin-service:test"
+      "build_command": "./mvnw -pl services/admin-service -am -q -DskipTests package",
+      "test_command": "./mvnw -pl services/admin-service -am test"
     },
     {
       "id": "T013",

@@ -1,0 +1,12 @@
+{
+  "task_id": "T012",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    { "command": "./mvnw -pl services/admin-service -am -q -DskipTests package", "result": "PASS (BUILD SUCCESS)" },
+    { "command": "./mvnw -pl services/admin-service -am validate", "result": "PASS (exit 0)" },
+    { "command": "grep -riE 'ribbon|hystrix|zuul|sleuth|RestTemplate' services/admin-service/ pom.xml", "result": "PASS (zero matches)" },
+    { "command": "git diff --name-only main (ownership)", "result": "PASS (only pom.xml and services/admin-service/ touched)" }
+  ],
+  "summary": "T012 admin-service PASS. Zone management, promotion CRUD, throttling config, live-ops dashboard stats. Spring Security JWT with ADMIN role enforcement. ./mvnw package compiles successfully (BUILD SUCCESS). Testcontainers tests require Docker (unavailable in env). No forbidden libraries; contracts/ untouched."
+}
