@@ -4,7 +4,7 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn().mockResolvedValue(undefined),
 }));
 
-import { useAuthStore } from './auth';
+import { useAuthStore, type User } from './auth';
 
 describe('useAuthStore', () => {
   beforeEach(() => {
@@ -17,7 +17,7 @@ describe('useAuthStore', () => {
     });
   });
 
-  const mockUser = {
+  const mockUser: User = {
     id: '1',
     email: 'test@example.com',
     firstName: 'John',

@@ -4,10 +4,10 @@ import { Button } from './Button';
 export interface ErrorStateProps {
   message: string;
   onRetry?: () => void;
-  _retryText?: string;
+  retryText?: string;
 }
 
-export const ErrorState = ({ message, onRetry, _retryText }: ErrorStateProps) => (
+export const ErrorState = ({ message, onRetry, retryText = 'Retry' }: ErrorStateProps) => (
   <View style={styles.container}>
     <Text style={styles.title}>Something went wrong</Text>
     <Text style={styles.message}>{message}</Text>
