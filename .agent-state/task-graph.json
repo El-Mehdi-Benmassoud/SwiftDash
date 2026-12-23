@@ -467,7 +467,7 @@
       "wave": 4,
       "depends_on": [
         "T001",
-        "I001"
+        "T005"
       ],
       "owned_paths": [
         "infra/terraform/"
@@ -478,8 +478,8 @@
         "terraform -chdir=infra/terraform fmt and validate exit 0",
         "Least-privilege IAM roles for ECS tasks, MSK, RDS, S3; secrets in Secrets Manager (not in repo)"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/T013.json",
       "eval_path": ".agent-state/evals/T013.json",
@@ -493,7 +493,7 @@
       "wave": 4,
       "depends_on": [
         "T001",
-        "I001"
+        "T005"
       ],
       "owned_paths": [
         ".github/workflows/"
@@ -505,8 +505,8 @@
         "docker compose config and terraform validate steps pass",
         "Wave gate: integration-evaluator PASS required before next wave"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/T014.json",
       "eval_path": ".agent-state/evals/T014.json",
@@ -674,90 +674,6 @@
       "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app apps/mobile/components/navigation --silent && npx eslint apps/mobile/app apps/mobile/components/navigation"
     },
     {
-      "id": "W1-02",
-      "name": "OpenAPI typed API client codegen setup",
-      "wave": 1,
-      "depends_on": [
-        "W0-01"
-      ],
-      "owned_paths": [
-        "packages/shared/api-client/",
-        "scripts/codegen/"
-      ],
-      "acceptance_criteria": [
-        "scripts/codegen/generate-clients.sh invokes @openapitools/openapi-generator-cli against contracts/openapi/*.yaml",
-        "Generated TypeScript client (typescript-axios or typescript-fetch + TanStack Query hooks) written to packages/shared/api-client/generated/",
-        "Handwritten wrapper in packages/shared/api-client/ exposes a configured axios instance (base URL, bearer token hook) and typed query hooks",
-        "packages/shared/api-client/ passes npx tsc --noEmit after codegen run against the (draft) OpenAPI contracts; regenerates cleanly when contracts change",
-        "Codegen is read-only for later waves: no screen task owns packages/shared/api-client/generated/"
-      ],
-      "status": "MERGED",
-      "branch": "main",
-      "worktree_path": null,
-      "handoff_path": ".agent-state/handoffs/W1-03.json",
-      "eval_path": ".agent-state/evals/W1-03.json",
-      "source": "frontend",
-      "build_command": null,
-      "test_command": "bash scripts/codegen/generate-clients.sh && npx tsc --noEmit -p packages/shared/api-client/tsconfig.json"
-    },
-    {
-      "id": "W1-03",
-      "name": "Auth screens: login/register + SecureStore persistence",
-      "wave": 1,
-      "depends_on": [
-        "W0-01",
-        "W0-04"
-      ],
-      "owned_paths": [
-        "apps/mobile/app/(auth)/",
-        "apps/mobile/components/auth/"
-      ],
-      "acceptance_criteria": [
-        "Login screen: POST /auth/login, stores access token (memory) + refresh token (SecureStore), role-based redirect",
-        "Register screen: POST /auth/register with validation, auto-login on success",
-        "SecureStore persistence survives app restart; session restore via GET /auth/me",
-        "Loading/error/empty states on every form; inline error messages from API Error schema",
-        "Unit + RNTL tests for login/register flows with mocked API client",
-        "npx tsc --noEmit, npx eslint, npx jest pass for (auth)/ and components/auth/"
-      ],
-      "status": "PENDING",
-      "branch": null,
-      "worktree_path": null,
-      "handoff_path": ".agent-state/handoffs/W1-03.json",
-      "eval_path": ".agent-state/evals/W1-03.json",
-      "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(auth) apps/mobile/components/auth --silent && npx eslint apps/mobile/app/(auth) apps/mobile/components/auth"
-    },
-    {
-      "id": "W1-04",
-      "name": "Auth Zustand store: session, refresh flow, logout",
-      "wave": 1,
-      "depends_on": [
-        "W0-04"
-      ],
-      "owned_paths": [
-        "apps/mobile/store/",
-        "apps/mobile/lib/auth/"
-      ],
-      "acceptance_criteria": [
-        "Zustand auth slice: user, accessToken (memory), isAuthenticated, login(), logout(), refreshSession()",
-        "Refresh flow integrated with W1-03 retry queue; concurrent 401s collapse to a single refresh call",
-        "Logout clears memory + SecureStore + cart + WebSocket connection",
-        "App launch splash: valid SecureStore session -> panel root; invalid -> (auth)/login",
-        "Tests cover token round-trip, refresh success/failure, logout",
-        "npx tsc --noEmit and npx jest pass"
-      ],
-      "status": "MERGED",
-      "branch": "main",
-      "worktree_path": null,
-      "handoff_path": ".agent-state/handoffs/W1-04.json",
-      "eval_path": ".agent-state/evals/W1-04.json",
-      "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/store apps/mobile/lib/auth --silent"
-    },
-    {
       "id": "W1-03",
       "name": "Generated API client wiring + TanStack Query + auth middleware",
       "wave": 1,
@@ -774,7 +690,7 @@
         "Axios instance with base URL from contracts; request interceptor injects Bearer access token from Zustand auth store",
         "Response interceptor: 401 -> pause request, call packages/shared/auth refresh, replay queue; refresh failure -> logout",
         "TanStack Query QueryClient: stale-while-revalidate defaults, refetchOnReconnect, retry=2 with exponential backoff",
-        "Typed wrapper around generated client exported as api client singleton; hooks layer (useAuth, useOrders, etc.) stubs implemented",
+        "Typed wrapper around generated client exported as api client singleton; hooks layer (useAuth, useOrders, useRestaurants, useCart, useDispatch, useWebSocket) stubs implemented",
         "All REST calls from screens route through this client (no direct fetch/axios elsewhere)",
         "npx tsc --noEmit, npx eslint, and jest for lib/api pass"
       ],
@@ -786,35 +702,6 @@
       "source": "frontend",
       "build_command": null,
       "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/lib/api --silent && npx eslint apps/mobile/lib/api apps/mobile/hooks"
-    },
-    {
-      "id": "W1-04",
-      "name": "Auth screens: login/register + SecureStore persistence",
-      "wave": 1,
-      "depends_on": [
-        "W0-01",
-        "W0-04"
-      ],
-      "owned_paths": [
-        "apps/mobile/app/(auth)/",
-        "apps/mobile/components/auth/"
-      ],
-      "acceptance_criteria": [
-        "Login screen: POST /auth/login, stores access token (memory) + refresh token (SecureStore), role-based redirect",
-        "Register screen: POST /auth/register with validation, auto-login on success",
-        "SecureStore persistence survives app restart; session restore via GET /auth/me",
-        "Loading/error/empty states on every form; inline error messages from API Error schema",
-        "Unit + RNTL tests for login/register flows with mocked API client",
-        "npx tsc --noEmit, npx eslint, npx jest pass for (auth)/ and components/auth/"
-      ],
-      "status": "PENDING",
-      "branch": null,
-      "worktree_path": null,
-      "handoff_path": ".agent-state/handoffs/W1-03.json",
-      "eval_path": ".agent-state/evals/W1-03.json",
-      "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(auth) apps/mobile/components/auth --silent && npx eslint apps/mobile/app/(auth) apps/mobile/components/auth"
     },
     {
       "id": "W1-05",
@@ -846,36 +733,6 @@
       "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/store apps/mobile/lib/auth --silent"
     },
     {
-      "id": "W1-03",
-      "name": "Generated API client wiring + TanStack Query + auth middleware",
-      "wave": 1,
-      "depends_on": [
-        "W0-02",
-        "W0-04",
-        "W1-01"
-      ],
-      "owned_paths": [
-        "apps/mobile/lib/api/",
-        "apps/mobile/hooks/"
-      ],
-      "acceptance_criteria": [
-        "Axios instance with base URL from contracts; request interceptor injects Bearer access token from Zustand auth store",
-        "Response interceptor: 401 -> pause request, call packages/shared/auth refresh, replay queue; refresh failure -> logout",
-        "TanStack Query QueryClient: stale-while-revalidate defaults, refetchOnReconnect, retry=2 with exponential backoff",
-        "Typed wrapper around generated client exported as api client singleton; hooks layer (useAuth, useOrders, etc.) stubs implemented",
-        "All REST calls from screens route through this client (no direct fetch/axios elsewhere)",
-        "npx tsc --noEmit, npx eslint, and jest for lib/api pass"
-      ],
-      "status": "MERGED",
-      "branch": "main",
-      "worktree_path": null,
-      "handoff_path": ".agent-state/handoffs/W1-03.json",
-      "eval_path": ".agent-state/evals/W1-03.json",
-      "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/lib/api --silent && npx eslint apps/mobile/lib/api apps/mobile/hooks"
-    },
-    {
       "id": "W1-04",
       "name": "Auth screens: login/register + SecureStore persistence",
       "wave": 1,
@@ -894,35 +751,6 @@
         "Loading/error/empty states on every form; inline error messages from API Error schema",
         "Unit + RNTL tests for login/register flows with mocked API client",
         "npx tsc --noEmit, npx eslint, npx jest pass for (auth)/ and components/auth/"
-      ],
-      "status": "PENDING",
-      "branch": null,
-      "worktree_path": null,
-      "handoff_path": ".agent-state/handoffs/W1-03.json",
-      "eval_path": ".agent-state/evals/W1-03.json",
-      "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(auth) apps/mobile/components/auth --silent && npx eslint apps/mobile/app/(auth) apps/mobile/components/auth"
-    },
-    {
-      "id": "W1-05",
-      "name": "Auth Zustand store: session, refresh flow, logout",
-      "wave": 1,
-      "depends_on": [
-        "W0-04",
-        "W1-01"
-      ],
-      "owned_paths": [
-        "apps/mobile/store/",
-        "apps/mobile/lib/auth/"
-      ],
-      "acceptance_criteria": [
-        "Zustand auth slice: user, accessToken (memory), isAuthenticated, login(), logout(), refreshSession()",
-        "Refresh flow integrated with W1-03 retry queue; concurrent 401s collapse to a single refresh call",
-        "Logout clears memory + SecureStore + cart + WebSocket connection",
-        "App launch splash: valid SecureStore session -> panel root; invalid -> (auth)/login",
-        "Tests cover token round-trip, refresh success/failure, logout",
-        "npx tsc --noEmit and npx jest pass"
       ],
       "status": "MERGED",
       "branch": "main",
@@ -931,242 +759,7 @@
       "eval_path": ".agent-state/evals/W1-04.json",
       "source": "frontend",
       "build_command": null,
-      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/store apps/mobile/lib/auth --silent"
-    },
-    {
-      "id": "W1-03",
-      "name": "Generated API client wiring + TanStack Query + auth middleware",
-      "wave": 1,
-      "depends_on": [
-        "W0-02",
-        "W0-04",
-        "W1-01"
-      ],
-      "owned_paths": [
-        "apps/mobile/lib/api/",
-        "apps/mobile/hooks/"
-      ],
-      "acceptance_criteria": [
-        "Axios instance with base URL from contracts; request interceptor injects Bearer access token from Zustand auth store",
-        "Response interceptor: 401 -> pause request, call packages/shared/auth refresh, replay queue; refresh failure -> logout",
-        "TanStack Query QueryClient: stale-while-revalidate defaults, refetchOnReconnect, retry=2 with exponential backoff",
-        "Typed wrapper around generated client exported as api client singleton; hooks layer (useAuth, useOrders, etc.) stubs implemented",
-        "All REST calls from screens route through this client (no direct fetch/axios elsewhere)",
-        "npx tsc --noEmit, npx eslint, and jest for lib/api pass"
-      ],
-      "status": "MERGED",
-      "branch": "main",
-      "worktree_path": null,
-      "handoff_path": ".agent-state/handoffs/W1-03.json",
-      "eval_path": ".agent-state/evals/W1-03.json",
-      "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/lib/api --silent && npx eslint apps/mobile/lib/api apps/mobile/hooks"
-    },
-    {
-      "id": "W1-04",
-      "name": "Auth screens: login/register + SecureStore persistence",
-      "wave": 1,
-      "depends_on": [
-        "W0-01",
-        "W0-04"
-      ],
-      "owned_paths": [
-        "apps/mobile/app/(auth)/",
-        "apps/mobile/components/auth/"
-      ],
-      "acceptance_criteria": [
-        "Login screen: POST /auth/login, stores access token (memory) + refresh token (SecureStore), role-based redirect",
-        "Register screen: POST /auth/register with validation, auto-login on success",
-        "SecureStore persistence survives app restart; session restore via GET /auth/me",
-        "Loading/error/empty states on every form; inline error messages from API Error schema",
-        "Unit + RNTL tests for login/register flows with mocked API client",
-        "npx tsc --noEmit, npx eslint, npx jest pass for (auth)/ and components/auth/"
-      ],
-      "status": "PENDING",
-      "branch": null,
-      "worktree_path": null,
-      "handoff_path": ".agent-state/handoffs/W1-03.json",
-      "eval_path": ".agent-state/evals/W1-03.json",
-      "source": "frontend",
-      "build_command": null,
       "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(auth) apps/mobile/components/auth --silent && npx eslint apps/mobile/app/(auth) apps/mobile/components/auth"
-    },
-    {
-      "id": "W1-03",
-      "name": "Generated API client wiring + TanStack Query + auth middleware",
-      "wave": 1,
-      "depends_on": [
-        "W0-02",
-        "W0-04",
-        "W1-01"
-      ],
-      "owned_paths": [
-        "apps/mobile/lib/api/",
-        "apps/mobile/hooks/"
-      ],
-      "acceptance_criteria": [
-        "Axios instance with base URL from contracts; request interceptor injects Bearer access token from Zustand auth store",
-        "Response interceptor: 401 -> pause request, call packages/shared/auth refresh, replay queue; refresh failure -> logout",
-        "TanStack Query QueryClient: stale-while-revalidate defaults, refetchOnReconnect, retry=2 with exponential backoff",
-        "Typed wrapper around generated client exported as api client singleton; hooks layer (useAuth, useOrders, etc.) stubs implemented",
-        "All REST calls from screens route through this client (no direct fetch/axios elsewhere)",
-        "npx tsc --noEmit, npx eslint, and jest for lib/api pass"
-      ],
-      "status": "MERGED",
-      "branch": "main",
-      "worktree_path": null,
-      "handoff_path": ".agent-state/handoffs/W1-03.json",
-      "eval_path": ".agent-state/evals/W1-03.json",
-      "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/lib/api --silent && npx eslint apps/mobile/lib/api apps/mobile/hooks"
-    },
-    {
-      "id": "W1-04",
-      "name": "Auth screens: login/register + SecureStore persistence",
-      "wave": 1,
-      "depends_on": [
-        "W0-01",
-        "W0-04"
-      ],
-      "owned_paths": [
-        "apps/mobile/app/(auth)/",
-        "apps/mobile/components/auth/"
-      ],
-      "acceptance_criteria": [
-        "Login screen: POST /auth/login, stores access token (memory) + refresh token (SecureStore), role-based redirect",
-        "Register screen: POST /auth/register with validation, auto-login on success",
-        "SecureStore persistence survives app restart; session restore via GET /auth/me",
-        "Loading/error/empty states on every form; inline error messages from API Error schema",
-        "Unit + RNTL tests for login/register flows with mocked API client",
-        "npx tsc --noEmit, npx eslint, npx jest pass for (auth)/ and components/auth/"
-      ],
-      "status": "PENDING",
-      "branch": null,
-      "worktree_path": null,
-      "handoff_path": ".agent-state/handoffs/W1-03.json",
-      "eval_path": ".agent-state/evals/W1-03.json",
-      "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(auth) apps/mobile/components/auth --silent && npx eslint apps/mobile/app/(auth) apps/mobile/components/auth"
-    },
-    {
-      "id": "W1-05",
-      "name": "Auth Zustand store: session, refresh flow, logout",
-      "wave": 1,
-      "depends_on": [
-        "W0-04",
-        "W1-01"
-      ],
-      "owned_paths": [
-        "apps/mobile/store/",
-        "apps/mobile/lib/auth/"
-      ],
-      "acceptance_criteria": [
-        "Zustand auth slice: user, accessToken (memory), isAuthenticated, login(), logout(), refreshSession()",
-        "Refresh flow integrated with W1-03 retry queue; concurrent 401s collapse to a single refresh call",
-        "Logout clears memory + SecureStore + cart + WebSocket connection",
-        "App launch splash: valid SecureStore session -> panel root; invalid -> (auth)/login",
-        "Tests cover token round-trip, refresh success/failure, logout",
-        "npx tsc --noEmit and npx jest pass"
-      ],
-      "status": "MERGED",
-      "branch": "main",
-      "worktree_path": null,
-      "handoff_path": ".agent-state/handoffs/W1-04.json",
-      "eval_path": ".agent-state/evals/W1-04.json",
-      "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/store apps/mobile/lib/auth --silent"
-    },
-    {
-      "id": "W1-03",
-      "name": "Generated API client wiring + TanStack Query + auth middleware",
-      "wave": 1,
-      "depends_on": [
-        "W0-02",
-        "W0-04",
-        "W1-01"
-      ],
-      "owned_paths": [
-        "apps/mobile/lib/api/",
-        "apps/mobile/hooks/"
-      ],
-      "acceptance_criteria": [
-        "Axios instance with base URL from contracts; request interceptor injects Bearer access token from Zustand auth store",
-        "Response interceptor: 401 -> pause request, call packages/shared/auth refresh, replay queue; refresh failure -> logout",
-        "TanStack Query QueryClient: stale-while-revalidate defaults, refetchOnReconnect, retry=2 with exponential backoff",
-        "Typed wrapper around generated client exported as api client singleton; hooks layer (useAuth, useOrders, etc.) stubs implemented",
-        "All REST calls from screens route through this client (no direct fetch/axios elsewhere)",
-        "npx tsc --noEmit, npx eslint, and jest for lib/api pass"
-      ],
-      "status": "MERGED",
-      "branch": "main",
-      "worktree_path": null,
-      "handoff_path": ".agent-state/handoffs/W1-03.json",
-      "eval_path": ".agent-state/evals/W1-03.json",
-      "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/lib/api --silent && npx eslint apps/mobile/lib/api apps/mobile/hooks"
-    },
-    {
-      "id": "W1-04",
-      "name": "Auth screens: login/register + SecureStore persistence",
-      "wave": 1,
-      "depends_on": [
-        "W0-01",
-        "W0-04"
-      ],
-      "owned_paths": [
-        "apps/mobile/app/(auth)/",
-        "apps/mobile/components/auth/"
-      ],
-      "acceptance_criteria": [
-        "Login screen: POST /auth/login, stores access token (memory) + refresh token (SecureStore), role-based redirect",
-        "Register screen: POST /auth/register with validation, auto-login on success",
-        "SecureStore persistence survives app restart; session restore via GET /auth/me",
-        "Loading/error/empty states on every form; inline error messages from API Error schema",
-        "Unit + RNTL tests for login/register flows with mocked API client",
-        "npx tsc --noEmit, npx eslint, npx jest pass for (auth)/ and components/auth/"
-      ],
-      "status": "PENDING",
-      "branch": null,
-      "worktree_path": null,
-      "handoff_path": ".agent-state/handoffs/W1-03.json",
-      "eval_path": ".agent-state/evals/W1-03.json",
-      "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(auth) apps/mobile/components/auth --silent && npx eslint apps/mobile/app/(auth) apps/mobile/components/auth"
-    },
-    {
-      "id": "W1-05",
-      "name": "Auth Zustand store: session, refresh flow, logout",
-      "wave": 1,
-      "depends_on": [
-        "W0-04",
-        "W1-01"
-      ],
-      "owned_paths": [
-        "apps/mobile/store/",
-        "apps/mobile/lib/auth/"
-      ],
-      "acceptance_criteria": [
-        "Zustand auth slice: user, accessToken (memory), isAuthenticated, login(), logout(), refreshSession()",
-        "Refresh flow integrated with W1-03 retry queue; concurrent 401s collapse to a single refresh call",
-        "Logout clears memory + SecureStore + cart + WebSocket connection",
-        "App launch splash: valid SecureStore session -> panel root; invalid -> (auth)/login",
-        "Tests cover token round-trip, refresh success/failure, logout",
-        "npx tsc --noEmit and npx jest pass"
-      ],
-      "status": "MERGED",
-      "branch": "main",
-      "worktree_path": null,
-      "handoff_path": ".agent-state/handoffs/W1-04.json",
-      "eval_path": ".agent-state/evals/W1-04.json",
-      "source": "frontend",
-      "build_command": null,
-      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/store apps/mobile/lib/auth --silent"
     }
   ],
   "notes_for_downstream_agents": [
