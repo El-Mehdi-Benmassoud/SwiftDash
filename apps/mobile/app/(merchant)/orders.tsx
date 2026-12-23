@@ -1,9 +1,6 @@
 import { View, Text, StyleSheet } from 'react-native';
-import { useRouter } from 'expo-router';
 
 export default function MerchantOrdersScreen() {
-  const router = useRouter();
-
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Order Inbox</Text>

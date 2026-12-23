@@ -4,10 +4,10 @@ import { Button } from './Button';
 export interface ErrorStateProps {
   message: string;
   onRetry?: () => void;
-  retryText?: string;
+  _retryText?: string;
 }
 
-export const ErrorState = ({ message, onRetry, retryText = 'Retry' }: ErrorStateProps) => (
+export const ErrorState = ({ message, onRetry, _retryText }: ErrorStateProps) => (
   <View style={styles.container}>
     <Text style={styles.title}>Something went wrong</Text>
     <Text style={styles.message}>{message}</Text>
@@ -17,6 +17,12 @@ export const ErrorState = ({ message, onRetry, retryText = 'Retry' }: ErrorState
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
-  title: { fontSize: 20, fontWeight: 'bold', marginBottom: 8, color: '#FF3B30', textAlign: 'center' },
+  title: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 8,
+    color: '#FF3B30',
+    textAlign: 'center',
+  },
   message: { fontSize: 16, color: '#8E8E93', textAlign: 'center', marginBottom: 16 },
 });

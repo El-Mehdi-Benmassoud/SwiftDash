@@ -1,9 +1,9 @@
-import { View, Text, StyleSheet, TextStyle, ViewStyle } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 
 export interface BadgeProps {
   text: string;
   variant?: 'success' | 'warning' | 'danger' | 'info';
-  style?: ViewStyle;
+  style?: object;
 }
 
 export const Badge = ({ text, variant = 'info', style }: BadgeProps) => (
