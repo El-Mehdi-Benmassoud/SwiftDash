@@ -2,7 +2,7 @@ jest.mock('@/lib/api')
 
 import { api } from '@/lib/api'
 import { createCartStore, useCartStore } from './cart'
-import type { Cart } from '@swiftdash/shared'
+import type { Cart, CartItem } from '@swiftdash/shared'
 
 const SecureStore = jest.requireMock('expo-secure-store')
 
@@ -14,7 +14,6 @@ const baseCart: Cart = {
   items: [
     {
       id: 'item-1',
-      cartId: 'cart-1',
       menuItemId: 'menu-1',
       quantity: 2,
       unitPrice: 10,
@@ -46,7 +45,7 @@ beforeEach(() => {
 
 describe('useCartStore optimistic updates', () => {
   it('optimistically adds an item and reconciles with the server on success', async () => {
-    api.cart.addItem.mockResolvedValue({ data: baseCart })
+    ;(api.cart.addItem as jest.Mock).mockResolvedValue({ data: baseCart })
 
     const promise = useCartStore.getState().addItem({
       menuItemId: 'menu-1',
@@ -57,7 +56,7 @@ describe('useCartStore optimistic updates', () => {
 
     // Optimistic update applied immediately, before the API resolves.
     expect(useCartStore.getState().items).toHaveLength(1)
-    expect(useCartStore.getState().items[0].notes).toBe('extra cheese')
+    expect(useCartStore.getState().items[0]!.notes).toBe('extra cheese')
     expect(useCartStore.getState().subtotal).toBe(20)
     expect(useCartStore.getState().status).toBe('syncing')
 
@@ -76,7 +75,7 @@ describe('useCartStore optimistic updates', () => {
   })
 
   it('rolls back the cart when adding an item fails', async () => {
-    api.cart.addItem.mockRejectedValue(new Error('out of stock'))
+    ;(api.cart.addItem as jest.Mock).mockRejectedValue(new Error('out of stock'))
 
     await expect(
       useCartStore.getState().addItem({ menuItemId: 'menu-1', quantity: 2 })
@@ -91,24 +90,24 @@ describe('useCartStore optimistic updates', () => {
 
   it('optimistically updates quantity and rolls back on error', async () => {
     useCartStore.getState().setCartFromServer(baseCart)
-    api.cart.updateItem.mockRejectedValue(new Error('conflict'))
+    ;(api.cart.updateItem as jest.Mock).mockRejectedValue(new Error('conflict'))
 
     const promise = useCartStore.getState().updateItem('item-1', 5)
 
-    expect(useCartStore.getState().items[0].quantity).toBe(5)
+    expect(useCartStore.getState().items[0]!.quantity).toBe(5)
     expect(useCartStore.getState().subtotal).toBe(50)
 
     await expect(promise).rejects.toThrow('conflict')
 
     const state = useCartStore.getState()
-    expect(state.items[0].quantity).toBe(2) // rolled back
+    expect(state.items[0]!.quantity).toBe(2) // rolled back
     expect(state.subtotal).toBe(20)
     expect(state.status).toBe('error')
   })
 
   it('optimistically removes an item and rolls back on error', async () => {
     useCartStore.getState().setCartFromServer(baseCart)
-    api.cart.removeItem.mockRejectedValue(new Error('not found'))
+    ;(api.cart.removeItem as jest.Mock).mockRejectedValue(new Error('not found'))
 
     const promise = useCartStore.getState().removeItem('item-1')
 
@@ -127,8 +126,8 @@ describe('price roll-up', () => {
     useCartStore.getState().setCartFromServer({
       ...baseCart,
       items: [
-        { ...baseCart.items[0], quantity: 2, unitPrice: 10 },
-        { id: 'item-2', cartId: 'cart-1', menuItemId: 'menu-2', quantity: 1, unitPrice: 5, notes: '' },
+        { ...baseCart.items[0]!, quantity: 2, unitPrice: 10 },
+        { id: 'item-2', menuItemId: 'menu-2', quantity: 1, unitPrice: 5, notes: '' },
       ],
     })
     useCartStore.getState().setTip(3)
@@ -148,7 +147,7 @@ describe('notes', () => {
   it('updates item notes optimistically', () => {
     useCartStore.getState().setCartFromServer(baseCart)
     useCartStore.getState().setNotes('item-1', 'no onions')
-    expect(useCartStore.getState().items[0].notes).toBe('no onions')
+    expect(useCartStore.getState().items[0]!.notes).toBe('no onions')
   })
 })
 
@@ -172,7 +171,7 @@ describe('out-of-stock events', () => {
 
 describe('SecureStore persistence', () => {
   it('writes the cart to SecureStore on mutation', async () => {
-    api.cart.addItem.mockResolvedValue({ data: baseCart })
+    ;(api.cart.addItem as jest.Mock).mockResolvedValue({ data: baseCart })
 
     await useCartStore.getState().addItem({
       menuItemId: 'menu-1',
@@ -189,7 +188,7 @@ describe('SecureStore persistence', () => {
   it('restores the cart across sessions from SecureStore', async () => {
     const persisted = {
       items: [
-        { id: 'item-1', cartId: 'cart-1', menuItemId: 'menu-1', quantity: 2, unitPrice: 10, notes: '' },
+        { id: 'item-1', menuItemId: 'menu-1', quantity: 2, unitPrice: 10, notes: '' },
       ],
       tip: 5,
       deliveryFee: 5,
@@ -206,7 +205,7 @@ describe('SecureStore persistence', () => {
     const state = store.getState()
     expect(state.hydrated).toBe(true)
     expect(state.items).toHaveLength(1)
-    expect(state.items[0].menuItemId).toBe('menu-1')
+    expect(state.items[0]!.menuItemId).toBe('menu-1')
     expect(state.tip).toBe(5)
     expect(state.deliveryFee).toBe(5)
     expect(state.taxRate).toBe(0.1)
