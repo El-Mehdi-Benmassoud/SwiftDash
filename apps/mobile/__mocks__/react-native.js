@@ -1,18 +1,50 @@
 const React = require('react');
 
 module.exports = {
-  ...React,
-  View: ({ children }) => React.createElement('View', null, children),
-  Text: ({ children }) => React.createElement('Text', null, children),
-  FlatList: ({ data, renderItem, keyExtractor }) => React.createElement('FlatList', null),
-  Image: ({ source }) => React.createElement('Image', null),
-  TouchableOpacity: ({ children }) => React.createElement('TouchableOpacity', null, children),
+  View: ({ children, ...props }) => React.createElement('div', props, children),
+  Text: ({ children, ...props }) => React.createElement('span', props, children),
+  Image: ({ children, ...props }) => React.createElement('img', props, children),
+  ScrollView: ({ children, ...props }) => React.createElement('div', props, children),
+  TouchableOpacity: ({ children, onPress, ...props }) =>
+    React.createElement('div', { onClick: onPress, ...props }, children),
+  ActivityIndicator: ({ ...props }) => React.createElement('div', props),
+  Button: ({ children, onPress, ...props }) =>
+    React.createElement('button', { onClick: onPress, ...props }, children),
   StyleSheet: {
     create: styles => styles,
   },
-  ActivityIndicator: ({ size, color }) => React.createElement('ActivityIndicator', null),
-  Alert: {
-    alert: jest.fn(),
+  Platform: {
+    OS: 'ios',
+    select: obj => obj.ios,
   },
-  ScrollView: ({ children }) => React.createElement('ScrollView', null, children),
+  StatusBar: ({ children, ...props }) => React.createElement('div', props, children),
+  KeyboardAvoidingView: ({ children, ...props }) =>
+    React.createElement('div', props, children),
+  SafeAreaView: ({ children, ...props }) => React.createElement('div', props, children),
+  TextInput: ({ children, ...props }) => React.createElement('input', props, children),
+  Pressable: ({ children, onPress, ...props }) =>
+    React.createElement('div', { onClick: onPress, ...props }, children),
+  FlatList: ({ children, data, renderItem, keyExtractor, ...props }) =>
+    React.createElement('div', props, null),
+  SectionList: ({ children, data, renderItem, keyExtractor, ...props }) =>
+    React.createElement('div', props, null),
+  Modal: ({ children, ...props }) => React.createElement('div', props, children),
+  Dimensions: {
+    get: () => ({ width: 375, height: 812 }),
+  },
+  PixelRatio: {
+    get: () => 1,
+    getFontScale: () => 1,
+    roundToNearestPixel: v => v,
+  },
+  UIManager: {},
+  LayoutAnimation: {},
+  InteractionManager: {
+    runAfterInteractions: cb => cb(),
+  },
+  NativeModules: {},
+  findNodeHandle: node => node,
+  measure: () => {},
+  measureInWindow: () => {},
+  measureLayout: () => {},
 };
