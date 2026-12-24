@@ -1,6 +1,6 @@
 {
   "presets": [
-    ["@react-native/babel-preset", { "expo": true }],
+    ["@babel/preset-react", { "runtime": "automatic" }],
     "@babel/preset-typescript"
   ],
   "env": {
