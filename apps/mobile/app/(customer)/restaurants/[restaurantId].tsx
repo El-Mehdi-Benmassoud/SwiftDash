@@ -1,21 +1,23 @@
-import { useEffect, useState } from 'react';
-import { useRouter, useLocalSearchParams } from 'expo-router';
-import { View, Text, FlatList, Image, TouchableOpacity, StyleSheet, ActivityIndicator, Alert, ScrollView } from 'react-native';
-import { useAuth } from '@/store/auth';
-import { apiClient } from '@/lib/api';
+import { useEffect, useState, useCallback } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import {
+  View,
+  Text,
+  FlatList,
+  Image,
+  TouchableOpacity,
+  StyleSheet,
+  ActivityIndicator,
+  Alert,
+  ScrollView,
+} from 'react-native';
+import { api } from '@/lib/api';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
-import { Restaurant, MenuItem, MenuCategory, CartItem } from '@/types';
-import { apiClient } from '@/lib/api';
-
-interface RestaurantDetailScreenProps {
-  restaurantId: string;
-}
+import { Restaurant, MenuItem, MenuCategory, CartItem } from '@swiftdash/shared';
 
 export default function RestaurantDetailScreen() {
-  const router = useRouter();
-  const { user } = useAuth();
   const { restaurantId } = useLocalSearchParams<{ restaurantId: string }>();
 
   const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
@@ -23,20 +25,16 @@ export default function RestaurantDetailScreen() {
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [cartItems, setCartItems] = useState<CartItem[]>([]);
-  const [showCart, setShowCart] = useState(false);
+  const [cartItems_] = useState<CartItem[]>([]);
+  const [, setShowCart] = useState(false);
 
-  useEffect(() => {
-    loadRestaurantDetail();
-  }, [restaurantId]);
-
-  const loadRestaurantDetail = async () => {
+  const loadRestaurantDetail = useCallback(async () => {
     setIsLoading(true);
     try {
       const [restaurantRes, categoriesRes, itemsRes] = await Promise.all([
-        apiClient.restaurants.get(restaurantId),
-        apiClient.menu.listCategories({ restaurantId }),
-        apiClient.menu.listItems({ restaurantId, availableOnly: false }),
+        api.restaurants.get(restaurantId),
+        api.menu.listCategories(restaurantId),
+        api.menu.listItems({ restaurantId, availableOnly: false }),
       ]);
       setRestaurant(restaurantRes.data);
       setCategories(categoriesRes.data.content || []);
@@ -45,26 +43,35 @@ export default function RestaurantDetailScreen() {
       if (categoriesRes.data.content?.length > 0) {
         setSelectedCategory(categoriesRes.data.content[0].id);
       }
-    } catch (error: any) {
+    } catch {
       Alert.alert('Error', 'Failed to load restaurant details');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [restaurantId]);
 
-  const filteredItems = menuItems.filter(item =>
-    !selectedCategory || item.categoryId === selectedCategory
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      loadRestaurantDetail();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [loadRestaurantDetail]);
+
+  const filteredCategories = categories.filter(c => c.isAvailable);
+  const filteredItems = menuItems.filter(
+    item => !selectedCategory || item.categoryId === selectedCategory
   );
+
+  const hasItemsInCategory = (categoryId: string) =>
+    menuItems.some(
+      item => item.categoryId === categoryId && item.isAvailable && !item.isOutOfStock
+    );
 
   const handleAddToCart = (item: MenuItem) => {
     if (item.isOutOfStock || !item.isAvailable) return;
     // TODO: Add to cart via API
     Alert.alert('Added to cart', `${item.name} added to cart`);
   };
-
-  const filteredCategories = categories.filter(c => c.isAvailable);
-  const hasItemsInCategory = (categoryId: string) =>
-    menuItems.some(item => item.categoryId === categoryId && item.isAvailable && !item.isOutOfStock);
 
   if (isLoading) {
     return (
@@ -92,11 +99,15 @@ export default function RestaurantDetailScreen() {
         )}
         <View style={styles.headerInfo}>
           <Text style={styles.restaurantName}>{restaurant.name}</Text>
-          <Text style={styles.restaurantCuisine}>{restaurant.cuisine} • ${restaurant.deliveryFee.toFixed(2)} delivery • {restaurant.avgPrepMin} min</Text>
+          <Text style={styles.restaurantCuisine}>
+            {restaurant.cuisine} • ${restaurant.deliveryFee.toFixed(2)} delivery •{' '}
+            {restaurant.avgPrepMin} min
+          </Text>
           <View style={styles.restaurantMeta}>
-            <Badge variant={restaurant.isOnline ? 'success' : 'danger'}>
-              {restaurant.isOnline ? 'Open' : 'Closed'}
-            </Badge>
+            <Badge
+              text={restaurant.isOnline ? 'Open' : 'Closed'}
+              variant={restaurant.isOnline ? 'success' : 'danger'}
+            />
             <Text style={styles.minOrder}>Min order: ${restaurant.minOrder.toFixed(2)}</Text>
           </View>
         </View>
@@ -111,16 +122,18 @@ export default function RestaurantDetailScreen() {
               style={[
                 styles.categoryTab,
                 selectedCategory === category.id && styles.categoryTabActive,
-                !hasItemsInCategory(category.id) && styles.categoryTabDisabled
+                !hasItemsInCategory(category.id) && styles.categoryTabDisabled,
               ]}
               onPress={() => setSelectedCategory(category.id)}
               disabled={!hasItemsInCategory(category.id)}
             >
-              <Text style={[
-                styles.categoryTabText,
-                selectedCategory === category.id && styles.categoryTabTextActive,
-                !hasItemsInCategory(category.id) && styles.categoryTabTextDisabled
-              ]}>
+              <Text
+                style={[
+                  styles.categoryTabText,
+                  selectedCategory === category.id && styles.categoryTabTextActive,
+                  !hasItemsInCategory(category.id) && styles.categoryTabTextDisabled,
+                ]}
+              >
                 {category.name}
               </Text>
             </TouchableOpacity>
@@ -150,10 +163,12 @@ export default function RestaurantDetailScreen() {
                 <View style={styles.itemDetails}>
                   <View style={styles.itemHeader}>
                     <Text style={styles.itemName}>{item.name}</Text>
-                    {!item.isAvailable && <Badge variant="danger">Unavailable</Badge>}
-                    {item.isOutOfStock && <Badge variant="warning">Out of Stock</Badge>}
+                    {!item.isAvailable && <Badge text="Unavailable" variant="danger" />}
+                    {item.isOutOfStock && <Badge text="Out of Stock" variant="warning" />}
                   </View>
-                  <Text style={styles.itemDescription} numberOfLines={2}>{item.description}</Text>
+                  <Text style={styles.itemDescription} numberOfLines={2}>
+                    {item.description}
+                  </Text>
                   <View style={styles.itemFooter}>
                     <Text style={styles.itemPrice}>${item.price.toFixed(2)}</Text>
                     {item.isAvailable && !item.isOutOfStock && (
@@ -166,17 +181,23 @@ export default function RestaurantDetailScreen() {
                     )}
                   </View>
                 </View>
-              </Card>
-            )}
+              </View>
+            </Card>
           )}
-        )}
+        />
+      )}
 
       {/* Cart Footer */}
-      {cartItems.length > 0 && (
+      {cartItems_.length > 0 && (
         <View style={styles.cartFooter}>
           <View style={styles.cartSummary}>
-            <Text style={styles.cartItemCount}>{cartItems.length} items</Text>
-            <Text style={styles.cartTotal}>Total: ${cartItems.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0).toFixed(2)}</Text>
+            <Text style={styles.cartItemCount}>{cartItems_.length} items</Text>
+            <Text style={styles.cartTotal}>
+              Total: $
+              {cartItems_
+                .reduce((sum: number, item: CartItem) => sum + item.unitPrice * item.quantity, 0)
+                .toFixed(2)}
+            </Text>
           </View>
           <Button
             title="View Cart & Checkout"
@@ -195,8 +216,7 @@ const styles = StyleSheet.create({
   loadingText: { marginTop: 12, color: '#8E8E93', fontSize: 16 },
   errorContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
   errorText: { fontSize: 18, color: '#FF3B30', textAlign: 'center' },
-  container: { flex: 1 },
-  contentContainer: { paddingBottom: showCart ? 160 : 24 },
+  contentContainer: { paddingBottom: 160 },
   header: { height: 280, backgroundColor: '#fff' },
   headerImage: { width: '100%', height: 200 },
   headerInfo: { padding: 16, backgroundColor: '#fff' },
@@ -217,9 +237,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#007AFF',
     borderColor: '#007AFF',
   },
-  categoryTabDisabled: {
-    opacity: 0.5,
-  },
   categoryTabText: {
     fontSize: 14,
     fontWeight: '500',
@@ -237,7 +254,12 @@ const styles = StyleSheet.create({
   itemHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   itemName: { fontSize: 16, fontWeight: '600', flex: 1 },
   itemDescription: { fontSize: 14, color: '#8E8E93' },
-  itemFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
+  itemFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 8,
+  },
   itemPrice: { fontSize: 18, fontWeight: 'bold', color: '#007AFF' },
   addButton: { paddingHorizontal: 16, paddingVertical: 6 },
   cartFooter: {
@@ -259,6 +281,4 @@ const styles = StyleSheet.create({
   cartSummary: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
   cartItemCount: { fontSize: 16, color: '#8E8E93' },
   cartTotal: { fontSize: 20, fontWeight: 'bold', color: '#007AFF' },
-};
-
-export default RestaurantDetailScreen;
+});

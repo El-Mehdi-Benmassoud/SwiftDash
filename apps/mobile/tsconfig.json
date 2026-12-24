@@ -4,6 +4,7 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./*"],
+      "@swiftdash/shared": ["../../packages/shared"],
       "@swiftdash/shared/*": ["../../packages/shared/*"],
       "@swiftdash/ui-kit/*": ["../../packages/ui-kit/*"]
     }
