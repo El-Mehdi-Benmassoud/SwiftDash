@@ -1,6 +1,56 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, waitFor, fireEvent } from '@testing-library/react-native';
-import React, { ReactNode } from 'react';
+// react-native ships TypeScript `as` casts in its .js sources, which this
+// project's babel preset does not strip for plain .js files. Mock react-native
+// so the real source is never transformed/loaded in tests.
+jest.mock('react-native', () => {
+  const React = require('react');
+
+  const forward = (name) =>
+    React.forwardRef((props, ref) => {
+      const { children, ...rest } = props;
+      return React.createElement(
+        'div',
+        { ...rest, ref, 'data-component': name },
+        children
+      );
+    });
+
+  const View = forward('View');
+  const Text = forward('Text');
+  const FlatList = forward('FlatList');
+  const RefreshControl = forward('RefreshControl');
+  const ScrollView = forward('ScrollView');
+  const TextInput = forward('TextInput');
+  const TouchableOpacity = forward('TouchableOpacity');
+  const ActivityIndicator = forward('ActivityIndicator');
+
+  View.displayName = 'View';
+  Text.displayName = 'Text';
+  FlatList.displayName = 'FlatList';
+  RefreshControl.displayName = 'RefreshControl';
+  ScrollView.displayName = 'ScrollView';
+  TextInput.displayName = 'TextInput';
+  TouchableOpacity.displayName = 'TouchableOpacity';
+  ActivityIndicator.displayName = 'ActivityIndicator';
+
+  const StyleSheet = {
+    create: (obj) => obj,
+    flatten: (obj) => obj,
+    hairlineWidth: 1,
+    absoluteFillObject: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  };
+
+  return {
+    View,
+    Text,
+    FlatList,
+    RefreshControl,
+    ScrollView,
+    TextInput,
+    TouchableOpacity,
+    ActivityIndicator,
+    StyleSheet,
+  };
+});
 
 // Mock expo-router (useRouter) so the screen can render outside a router context.
 jest.mock('expo-router', () => ({
@@ -16,6 +66,8 @@ jest.mock('@/lib/api', () => ({
   },
 }));
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, waitFor, fireEvent } from '@testing-library/react-native';
 import { api } from '@/lib/api';
 import DiscoveryHomeScreen from '..';
 
