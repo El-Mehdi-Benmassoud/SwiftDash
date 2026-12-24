@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
@@ -24,8 +24,7 @@ export default function MerchantDashboardScreen() {
 
   const restaurantQuery = useQuery({
     queryKey: ['restaurant', 'detail', RESTAURANT_ID],
-    queryFn: () =>
-      api.restaurants.get(RESTAURANT_ID).then(res => res.data as Restaurant),
+    queryFn: () => api.restaurants.get(RESTAURANT_ID).then(res => res.data as Restaurant),
     enabled: !!RESTAURANT_ID,
   });
 
@@ -40,15 +39,12 @@ export default function MerchantDashboardScreen() {
         RESTAURANT_ID,
       ]);
       queryClient.setQueryData<Restaurant>(['restaurant', 'detail', RESTAURANT_ID], old =>
-        old ? { ...old, isOnline } : undefined,
+        old ? { ...old, isOnline } : undefined
       );
       return { previous };
     },
     onError: (_err, _isOnline, context) => {
-      queryClient.setQueryData(
-        ['restaurant', 'detail', RESTAURANT_ID],
-        context?.previous,
-      );
+      queryClient.setQueryData(['restaurant', 'detail', RESTAURANT_ID], context?.previous);
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['restaurant', 'detail', RESTAURANT_ID] });
@@ -62,7 +58,7 @@ export default function MerchantDashboardScreen() {
 
   const refreshInbox = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['orders', 'inbox', RESTAURANT_ID] });
-  }, [queryClient, RESTAURANT_ID]);
+  }, [queryClient]);
 
   useWebSocket({ onOrderStatusUpdate: refreshInbox });
 
@@ -73,7 +69,7 @@ export default function MerchantDashboardScreen() {
   const orders: Order[] = ordersQuery.data?.content || [];
   const counts = INBOX_STATUSES.reduce<Record<string, number>>(
     (acc, status) => ({ ...acc, [status]: orders.filter(o => o.status === status).length }),
-    {},
+    {}
   );
   const totalOrders = orders.length;
 

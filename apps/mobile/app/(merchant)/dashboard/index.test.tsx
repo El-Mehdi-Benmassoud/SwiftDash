@@ -68,7 +68,7 @@ beforeEach(() => {
     ({ onOrderStatusUpdate }: { onOrderStatusUpdate?: (update: unknown) => void }) => {
       wsHandlers.onOrderStatusUpdate = onOrderStatusUpdate;
       return { isConnected: false, lastError: null };
-    },
+    }
   );
 });
 
@@ -119,9 +119,9 @@ describe('MerchantDashboardScreen', () => {
   describe('inbox counts', () => {
     it('displays counts grouped by order status', () => {
       mockApi.restaurants.get.mockResolvedValue({ data: mockRestaurant } as unknown);
-      mockApi.orders.list.mockResolvedValue(
-        { data: { content: mockOrders(['created', 'created', 'confirmed']) } } as unknown,
-      );
+      mockApi.orders.list.mockResolvedValue({
+        data: { content: mockOrders(['created', 'created', 'confirmed']) },
+      } as unknown);
 
       const { getByTestId } = renderScreen();
 
@@ -146,7 +146,7 @@ describe('MerchantDashboardScreen', () => {
       wsHandlers.onOrderStatusUpdate?.({ orderId: 'order-0', status: 'confirmed' });
 
       await waitFor(() =>
-        expect(within(getByTestId('inbox-count-created')).getByText('0')).toBeTruthy(),
+        expect(within(getByTestId('inbox-count-created')).getByText('0')).toBeTruthy()
       );
       expect(mockApi.orders.list).toHaveBeenCalledTimes(2);
     });

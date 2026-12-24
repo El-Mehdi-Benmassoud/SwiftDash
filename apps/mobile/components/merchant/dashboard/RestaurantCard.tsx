@@ -19,10 +19,7 @@ export function RestaurantCard({
     <Card style={styles.card}>
       <View style={styles.headerRow}>
         <Text style={styles.title}>{restaurant?.name ?? 'Restaurant'}</Text>
-        <Badge
-          text={isOnline ? 'Online' : 'Offline'}
-          variant={isOnline ? 'success' : 'danger'}
-        />
+        <Badge text={isOnline ? 'Online' : 'Offline'} variant={isOnline ? 'success' : 'danger'} />
       </View>
       {restaurant && (
         <View style={styles.metaRow}>

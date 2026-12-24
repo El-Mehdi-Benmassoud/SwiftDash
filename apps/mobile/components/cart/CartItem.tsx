@@ -1,11 +1,11 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native'
-import type { CartItem } from '@swiftdash/shared'
+import type { CartItem as CartItemModel } from '@swiftdash/shared'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Badge } from '@/components/ui/Badge'
 
 export interface CartItemProps {
-  item: CartItem
+  item: CartItemModel
   isOutOfStock: boolean
   quantity?: number
   notes?: string
@@ -24,6 +24,7 @@ export const CartItem = ({
   onRemove,
 }: CartItemProps) => {
   const lineTotal = item.unitPrice * quantity
+
 
   return (
     <View style={[styles.container, isOutOfStock && styles.outOfStockContainer]}>
