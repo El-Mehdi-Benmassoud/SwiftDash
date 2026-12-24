@@ -2,12 +2,14 @@
   "presets": [
     "babel-preset-expo",
     ["@babel/preset-react", { "runtime": "automatic" }],
-    "@babel/preset-typescript"
+    "@babel/preset-typescript",
+    "@babel/preset-flow"
   ],
   "env": {
     "test": {
       "plugins": [
-        ["@babel/plugin-transform-react-jsx", { "runtime": "automatic" }]
+        ["@babel/plugin-transform-react-jsx", { "runtime": "automatic" }],
+        ["@babel/plugin-transform-flow-strip-types"]
       ]
     }
   }
