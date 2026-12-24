@@ -1,0 +1,13 @@
+{
+  "task_id": "W2-06",
+  "branch": "main",
+  "changed_files": [
+    "apps/mobile/app/(merchant)/dashboard/index.tsx",
+    "apps/mobile/components/merchant/dashboard/RestaurantCard.tsx",
+    "apps/mobile/components/merchant/dashboard/InboxSummary.tsx",
+    "apps/mobile/components/merchant/dashboard/index.ts"
+  ],
+  "screens": ["Merchant dashboard (online/offline toggle, inbox summary)"],
+  "verification_commands": ["npx tsc --noEmit", "npx eslint . --ext .ts,.tsx", "npx jest --silent"],
+  "notes_for_downstream_agents": "Merchant dashboard with restaurant profile via GET /restaurants/{id}, online/offline toggle via PATCH /restaurants/{id}/availability with optimistic update + rollback. Inbox counts via GET /orders grouped by status. WS order.status.changed refreshes inbox counts. Uses @swiftdash/shared types, @/lib/api typed client, TanStack Query, ui-kit components. All verifications pass."
+}

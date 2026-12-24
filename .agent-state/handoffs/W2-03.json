@@ -1,0 +1,16 @@
+{
+  "task_id": "W2-03",
+  "branch": "main",
+  "changed_files": [
+    "apps/mobile/app/(customer)/cart/index.tsx",
+    "apps/mobile/components/cart/CartItem.tsx",
+    "apps/mobile/components/cart/CartList.tsx",
+    "apps/mobile/components/cart/CartSummary.tsx",
+    "apps/mobile/components/cart/index.ts",
+    "apps/mobile/store/cart/cart.ts",
+    "apps/mobile/store/cart/cart.test.ts"
+  ],
+  "screens": ["Customer cart (optimistic, persisted)"],
+  "verification_commands": ["npx tsc --noEmit", "npx eslint . --ext .ts,.tsx", "npx jest --silent"],
+  "notes_for_downstream_agents": "Customer cart with Zustand store + SecureStore persistence. Optimistic add/update/remove with server reconciliation and rollback. Price roll-up (subtotal/tax/tip/delivery fee/total). Out-of-stock WS event handling blocks checkout. WebSocket listener for outofstock.item events. 15 Jest tests pass."
+}

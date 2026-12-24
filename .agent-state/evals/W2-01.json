@@ -1,0 +1,11 @@
+{
+  "task_id": "W2-01",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    { "command": "npx tsc --noEmit", "result": "PASS (exit 0)" },
+    { "command": "npx eslint . --ext .ts,.tsx", "result": "PASS (exit 0)" },
+    { "command": "npx jest --silent", "result": "PASS (15/15 tests passed)" }
+  ],
+  "summary": "W2-01 Customer restaurant discovery PASS. Home screen lists restaurants via typed API client with TanStack Query (5 min stale-time). Search, cuisine/isOnline filter chips, pull-to-refresh, empty/error states. All verifications pass."
+}

@@ -804,8 +804,8 @@
         "RNTL tests cover list render, filter query params, error state",
         "npx tsc --noEmit, npx eslint, npx jest pass"
       ],
-      "status": "IN_PROGRESS",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/W2-01.json",
       "eval_path": ".agent-state/evals/W2-01.json",
@@ -827,8 +827,8 @@
         "RNTL tests cover optimistic update, rollback, SecureStore persistence",
         "npx tsc --noEmit, npx eslint, npx jest pass"
       ],
-      "status": "IN_PROGRESS",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/W2-03.json",
       "eval_path": ".agent-state/evals/W2-03.json",
@@ -896,8 +896,8 @@
         "RNTL tests for toggle and counts",
         "npx tsc --noEmit, npx eslint, npx jest pass"
       ],
-      "status": "IN_PROGRESS",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/W2-06.json",
       "eval_path": ".agent-state/evals/W2-06.json",

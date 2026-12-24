@@ -1,0 +1,11 @@
+{
+  "task_id": "W2-06",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    { "command": "npx tsc --noEmit", "result": "PASS (exit 0)" },
+    { "command": "npx eslint . --ext .ts,.tsx", "result": "PASS (exit 0)" },
+    { "command": "npx jest --silent", "result": "PASS (15/15 tests passed)" }
+  ],
+  "summary": "W2-06 Merchant dashboard PASS. Restaurant profile via typed API client, online/offline toggle with optimistic update and rollback, inbox counts grouped by order status, WS order.status.changed real-time refresh. All verifications pass."
+}

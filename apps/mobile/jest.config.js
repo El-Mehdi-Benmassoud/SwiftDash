@@ -1,11 +1,8 @@
 module.exports = {
+  preset: 'jest-expo',
   testEnvironment: 'node',
   globals: {
     __DEV__: true,
-  },
-  preset: 'jest-expo',
-  transform: {
-    '^.+\\.(ts|tsx|js|jsx)$': 'babel-jest',
   },
   transformIgnorePatterns: [
     'node_modules/(?!(jest-)?react-native|@react-native|react-native|expo)',

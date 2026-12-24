@@ -1,0 +1,12 @@
+{
+  "task_id": "W2-01",
+  "branch": "main",
+  "changed_files": [
+    "apps/mobile/app/(customer)/discovery/index.tsx",
+    "apps/mobile/components/discovery/RestaurantCard.tsx",
+    "apps/mobile/components/discovery/index.ts"
+  ],
+  "screens": ["Customer restaurant discovery (home + search + filters)"],
+  "verification_commands": ["npx tsc --noEmit", "npx eslint . --ext .ts,.tsx", "npx jest --silent"],
+  "notes_for_downstream_agents": "Customer discovery screen lists restaurants via GET /restaurants with search/cuisine/isOnline filters using TanStack Query (5 min stale-time). Category filter chips and online-only filter. Pull-to-refresh and empty/error states. Uses @swiftdash/shared types, @/lib/api typed client, ui-kit components. tsc/eslint/jest all pass."
+}
