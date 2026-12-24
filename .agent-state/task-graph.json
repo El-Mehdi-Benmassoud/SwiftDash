@@ -760,6 +760,35 @@
       "source": "frontend",
       "build_command": null,
       "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(auth) apps/mobile/components/auth --silent && npx eslint apps/mobile/app/(auth) apps/mobile/components/auth"
+    },
+    {
+      "id": "W2-02",
+      "name": "Customer restaurant detail + menu browsing",
+      "wave": 2,
+      "depends_on": [
+        "W1-02",
+        "W1-03",
+        "W1-04"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(customer)/restaurants/"
+      ],
+      "acceptance_criteria": [
+        "RestaurantDetailScreen loads restaurant, categories, and menu items via Typed API client",
+        "Category tabs filter menu items; empty states for no categories/items",
+        "Cart footer shows item count and total; View Cart & Checkout button",
+        "Badge uses text prop; StyleSheet.create properly closed",
+        "Imports from @swiftdash/shared; api calls via /lib/api wrapper",
+        "npx tsc --noEmit passes, ESLint passes, Jest passes"
+      ],
+      "status": "MERGED",
+      "branch": "main",
+      "worktree_path": null,
+      "handoff_path": ".agent-state/handoffs/W2-02.json",
+      "eval_path": ".agent-state/evals/W2-02.json",
+      "source": "frontend",
+      "build_command": null,
+      "test_command": "npx tsc --noEmit && npx eslint . --ext .ts,.tsx && npx jest store --silent"
     }
   ],
   "notes_for_downstream_agents": [

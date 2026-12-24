@@ -1,0 +1,11 @@
+{
+  "task_id": "W1-02",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    { "command": "npx tsc --noEmit -p apps/mobile/tsconfig.json", "result": "PASS (exit 0)" },
+    { "command": "npx jest apps/mobile/app apps/mobile/components/navigation --silent", "result": "PASS (exit 0)" },
+    { "command": "npx eslint apps/mobile/app apps/mobile/components/navigation", "result": "PASS (exit 0)" }
+  ],
+  "summary": "W1-02 Navigation layouts + role-based screen gating PASS. Expo Router layouts created: root _layout.tsx, (auth)/, (customer)/, (merchant)/, (driver)/, (admin)/ tab/stack layouts. RequireAuth guard gates panel routes by role (CUSTOMER/MERCHANT/DRIVER/ADMIN). Unauthenticated access redirects to (auth)/login. ui-kit components (Button, Input, Card, ListItem, Badge, LoadingState, ErrorState, EmptyState) re-exported via apps/mobile/components/ui/."
+}

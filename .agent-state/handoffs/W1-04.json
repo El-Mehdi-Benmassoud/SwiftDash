@@ -1,0 +1,20 @@
+{
+  "task_id": "W1-04",
+  "branch": "main",
+  "changed_files": [
+    "apps/mobile/app/(auth)/login.tsx",
+    "apps/mobile/app/(auth)/register.tsx",
+    "apps/mobile/app/(auth)/_layout.tsx",
+    "apps/mobile/components/auth/"
+  ],
+  "accepted_routes": [
+    "/(auth)/login",
+    "/(auth)/register"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx jest apps/mobile/app/(auth) apps/mobile/components/auth --silent",
+    "npx eslint apps/mobile/app/(auth) apps/mobile/components/auth"
+  ],
+  "notes_for_downstream_agents": "W1-04 Auth screens implemented: login/register with SecureStore persistence. Role-based redirect after authentication. Session restore via GET /auth/me on app launch. Loading/error/empty states on all forms."
+}

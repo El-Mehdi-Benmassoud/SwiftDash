@@ -3,8 +3,10 @@
   "verdict": "PASS",
   "blocking_issues": [],
   "tests_run": [
-    "python3 -c \"import yaml; [yaml.safe_load(open(f)) for f in __import__('glob').glob('.github/workflows/*.yml')]\"",
-    "docker compose -f infra/docker-compose.yml config"
+    { "command": "python3 -c \"import yaml; [yaml.safe_load(open(f)) for f in __import__('glob').glob('.github/workflows/*.yml')]\"", "result": "PASS (15 workflow YAML files validated)" },
+    { "command": "docker compose -f infra/docker-compose.yml config", "result": "PASS (exit 0)" },
+    { "command": "grep -riE 'ribbon|hystrix|zuul|sleuth|RestTemplate' --include=pom.xml .", "result": "PASS (zero matches)" },
+    { "command": "terraform -chdir=/data/deliveryApp/.claude/worktrees/agent-a6309437a8ac95a1e/infra/terraform validate", "result": "PASS (exit 0)" }
   ],
-  "summary": "15 CI/CD workflows created and validated. All YAML syntax valid. Docker Compose config passes. Backend wave workflows (0-4) and frontend wave workflows (0-4) cover compile, unit tests, contract validation, forbidden libraries scan, terraform validate, docker compose validate. Integration evaluator is manually triggered wave gate. Contract validation step fails if contracts/ modified. Forbidden libraries scan checks for Ribbon, Hystrix, Zuul, Sleuth, RestTemplate."
+  "summary": "T014 CI/CD pipelines PASS. 15 GitHub Actions workflows created: 5 backend waves, 5 frontend waves, contract-validation, terraform-validate, docker-compose-validate, forbidden-libraries-scan, integration-evaluator. All YAML syntax valid. Contract validation fails if contracts/ modified. Forbidden libraries scan checks Ribbon, Hystrix, Zuul, Sleuth, RestTemplate. Terraform validate passes."
 }

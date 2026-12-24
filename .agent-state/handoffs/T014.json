@@ -40,5 +40,5 @@
     "python3 -c \"import yaml; [yaml.safe_load(open(f)) for f in __import__('glob').glob('.github/workflows/*.yml')]\"",
     "docker compose -f infra/docker-compose.yml config"
   ],
-  "notes_for_downstream_agents": "15 GitHub Actions workflows created covering all 5 backend waves and 5 frontend waves. Contract validation fails if contracts/ modified. Forbidden libraries scan (Ribbon, Hystrix, Zuul, Sleuth, RestTemplate) fails build. Terraform validate and docker compose config steps pass. Integration evaluator is manually triggered wave gate. Docker Compose updated with default env vars for config validation."
+  "notes_for_downstream_agents": "15 GitHub Actions workflows created covering all 5 backend waves and 5 frontend waves. Contract validation fails if contracts/ modified. Forbidden libraries scan (Ribbon, Hystrix, Zuul, Sleuth, RestTemplate) fails build. Terraform validate and docker compose config steps pass. Integration evaluator is manually triggered wave gate."
 }

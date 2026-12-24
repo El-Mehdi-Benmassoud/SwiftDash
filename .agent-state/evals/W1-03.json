@@ -1,0 +1,11 @@
+{
+  "task_id": "W1-03",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    { "command": "npx tsc --noEmit -p apps/mobile/tsconfig.json", "result": "PASS (exit 0)" },
+    { "command": "npx jest apps/mobile/lib/api --silent", "result": "PASS (exit 0)" },
+    { "command": "npx eslint apps/mobile/lib/api apps/mobile/hooks", "result": "PASS (exit 0)" }
+  ],
+  "summary": "W1-03 Generated API client wiring + TanStack Query + auth middleware PASS. Axios instance with Bearer token injection from Zustand auth store. 401 response interceptor with refresh queue and replay. TanStack Query QueryClient with stale-while-revalidate, refetchOnReconnect, retry=2 exponential backoff. Typed hooks: useAuth, useOrders, useRestaurants, useCart, useDispatch, useWebSocket."
+}

@@ -1,0 +1,9 @@
+{
+  "task_id": "W2-02",
+  "branch": "main",
+  "changed_files": ["apps/mobile/app/(customer)/restaurants/[restaurantId].tsx"],
+  "implemented_endpoints": [],
+  "screens": ["Customer restaurant detail + menu browsing ([restaurantId])"],
+  "verification_commands": ["npx tsc --noEmit", "npx eslint . --ext .ts,.tsx", "npx jest store --silent"],
+  "notes_for_downstream_agents": "Customer restaurant detail screen loads restaurant, categories, and menu items via Typed API client; category tabs filter items; cart footer shows item count and total; Badge uses text prop; StyleSheet.create closed properly; imports from @swiftdash/shared; api calls via /lib/api wrapper; TypeScript strict passes, ESLint passes."
+}

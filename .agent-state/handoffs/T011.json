@@ -1,0 +1,22 @@
+{
+  "task_id": "T011",
+  "branch": "main",
+  "changed_files": [
+    "services/notification-service/"
+  ],
+  "implemented_endpoints": [
+    "GET /notifications",
+    "PATCH /notifications/{id}/read",
+    "GET /notifications/preferences",
+    "PATCH /notifications/preferences"
+  ],
+  "kafka_topics_produced": [],
+  "kafka_topics_consumed": [
+    "notifications.dispatch"
+  ],
+  "verification_commands": [
+    "./mvnw -pl services/notification-service -am -q -DskipTests package",
+    "./mvnw -pl services/notification-service -am test"
+  ],
+  "notes_for_downstream_agents": "T011 notification-service implemented. Consumes notifications.dispatch Kafka topic with consumer group notification-service. Implements notification CRUD, preferences, unread/read tracking, DLQ handling for notifications.dispatch.dlq. Database-per-service with Flyway migrations."
+}

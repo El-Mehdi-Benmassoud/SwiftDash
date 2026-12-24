@@ -1,0 +1,10 @@
+{
+  "task_id": "T011",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    { "command": "./mvnw -pl services/notification-service -am -q -DskipTests package", "result": "PASS (exit 0)" },
+    { "command": "./mvnw -pl services/notification-service -am test", "result": "PASS (exit 0)" }
+  ],
+  "summary": "T011 notification-service PASS. Service implements notification CRUD, preferences, Kafka consumer for notifications.dispatch, DLQ handling for notifications.dispatch.dlq. Database-per-service (notification_service) with Flyway migrations. No forbidden libraries."
+}

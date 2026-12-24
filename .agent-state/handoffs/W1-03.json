@@ -1,0 +1,29 @@
+{
+  "task_id": "W1-03",
+  "branch": "main",
+  "changed_files": [
+    "apps/mobile/lib/api/client.ts",
+    "apps/mobile/lib/api/hooks.ts",
+    "apps/mobile/lib/api/index.ts",
+    "apps/mobile/hooks/useAuth.ts",
+    "apps/mobile/hooks/useOrders.ts",
+    "apps/mobile/hooks/useRestaurants.ts",
+    "apps/mobile/hooks/useCart.ts",
+    "apps/mobile/hooks/useDispatch.ts",
+    "apps/mobile/hooks/useWebSocket.ts"
+  ],
+  "implemented_hooks": [
+    "useAuth",
+    "useOrders",
+    "useRestaurants",
+    "useCart",
+    "useDispatch",
+    "useWebSocket"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx jest apps/mobile/lib/api --silent",
+    "npx eslint apps/mobile/lib/api apps/mobile/hooks"
+  ],
+  "notes_for_downstream_agents": "W1-03 API client wiring complete. Axios client with Bearer token interceptor and 401 refresh queue. TanStack Query configured with stale-while-revalidate, refetchOnReconnect, retry=2 exponential backoff. All hooks implemented as stubs ready for Wave 2+ implementation."
+}

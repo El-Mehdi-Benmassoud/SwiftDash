@@ -1,0 +1,11 @@
+{
+  "task_id": "W2-02",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    { "command": "npx tsc --noEmit", "result": "PASS (exit 0)" },
+    { "command": "npx eslint . --ext .ts,.tsx", "result": "PASS (exit 0)" },
+    { "command": "npx jest store --silent", "result": "PASS (8/8 tests passed)" }
+  ],
+  "summary": "W2-02 Customer restaurant detail + menu browsing PASS. RestaurantDetailScreen compiles with TypeScript strict mode, ESLint clean, Jest auth tests pass. Uses Typed API client, Badge with text prop, proper StyleSheet.create closing, imports from @swiftdash/shared."
+}

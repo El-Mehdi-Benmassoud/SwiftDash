@@ -1,0 +1,37 @@
+{
+  "task_id": "W1-02",
+  "branch": "main",
+  "changed_files": [
+    "apps/mobile/app/_layout.tsx",
+    "apps/mobile/app/(auth)/_layout.tsx",
+    "apps/mobile/app/(customer)/_layout.tsx",
+    "apps/mobile/app/(merchant)/_layout.tsx",
+    "apps/mobile/app/(driver)/_layout.tsx",
+    "apps/mobile/app/(admin)/_layout.tsx",
+    "apps/mobile/components/navigation/RequireAuth.tsx",
+    "apps/mobile/components/navigation/Unauthorized.tsx",
+    "apps/mobile/components/navigation/index.ts",
+    "apps/mobile/components/ui/Button.tsx",
+    "apps/mobile/components/ui/Input.tsx",
+    "apps/mobile/components/ui/Card.tsx",
+    "apps/mobile/components/ui/ListItem.tsx",
+    "apps/mobile/components/ui/Badge.tsx",
+    "apps/mobile/components/ui/LoadingState.tsx",
+    "apps/mobile/components/ui/ErrorState.tsx",
+    "apps/mobile/components/ui/EmptyState.tsx"
+  ],
+  "accepted_routes": [
+    "/(auth)/login",
+    "/(auth)/register",
+    "/(customer)",
+    "/(merchant)",
+    "/(driver)",
+    "/(admin)"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx jest apps/mobile/app apps/mobile/components/navigation --silent",
+    "npx eslint apps/mobile/app apps/mobile/components/navigation"
+  ],
+  "notes_for_downstream_agents": "W1-02 navigation layouts implemented with role-based screen gating. All panel layouts created: (auth)/, (customer)/, (merchant)/, (driver)/, (admin)/. RequireAuth guard enforces RBAC. ui-kit components created and re-exported."
+}
