@@ -121,13 +121,11 @@ export default function OrdersScreen() {
     ws.onmessage = event => {
       try {
         const message = JSON.parse(event.data);
-        if (message?.type === 'order.cancelled') {
-          const payload = message.payload as {
-            orderId: string;
-            status?: string;
-            paymentStatus?: string;
-            total?: number;
-          };
+        if (message?.eventType === 'order.cancelled') {
+          const orderId: string = message.orderId;
+          const status: string = message.status;
+          const refundAmount: number | null = message.refundAmount ?? null;
+
           queryClient.setQueryData<PaginatedOrders | undefined>(
             ['orders', 'list', statusFilter, page],
             old =>
@@ -135,16 +133,14 @@ export default function OrdersScreen() {
                 ? {
                     ...old,
                     content: old.content.map(o =>
-                      o.id === payload.orderId
-                        ? { ...o, status: (payload.status ?? 'cancelled') as Order['status'] }
-                        : o
+                      o.id === orderId ? { ...o, status: status as Order['status'] } : o
                     ),
                   }
                 : undefined
           );
           queryClient.invalidateQueries({ queryKey: ['orders', 'list'] });
-          if (payload.paymentStatus === 'paid') {
-            setRefundBanner({ orderId: payload.orderId, amount: payload.total ?? 0 });
+          if (refundAmount != null && refundAmount > 0) {
+            setRefundBanner({ orderId, amount: refundAmount });
           }
         }
       } catch {
