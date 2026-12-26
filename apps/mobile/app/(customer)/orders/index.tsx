@@ -78,9 +78,19 @@ export default function OrdersScreen() {
         setRefundBanner({ orderId: id, amount: cancelledOrder.total });
       }
     },
-    onError: () => {
+    onError: (error: unknown) => {
       setCancellingId(null);
-      Alert.alert('Cancel failed', 'Unable to cancel this order. Please try again.');
+      const isConflict =
+        error &&
+        typeof error === 'object' &&
+        'response' in error &&
+        (error as any).response?.status === 409;
+      Alert.alert(
+        'Cancel failed',
+        isConflict
+          ? ((error as any).response?.data?.message ?? 'Unable to cancel this order.')
+          : 'Unable to cancel this order. Please try again.'
+      );
     },
   });
 
