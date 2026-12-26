@@ -794,8 +794,16 @@
       "id": "W2-01",
       "name": "Customer: restaurant discovery (home + search + filters)",
       "wave": 2,
-      "depends_on": ["W1-01", "W1-02", "W1-03", "W1-05"],
-      "owned_paths": ["apps/mobile/app/(customer)/discovery/", "apps/mobile/components/discovery/"],
+      "depends_on": [
+        "W1-01",
+        "W1-02",
+        "W1-03",
+        "W1-05"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(customer)/discovery/",
+        "apps/mobile/components/discovery/"
+      ],
       "acceptance_criteria": [
         "Home screen lists restaurants via GET /restaurants with search/cuisine/isOnline filters",
         "Restaurant card shows name, cuisine, delivery fee, avg prep time (ETA proxy), online badge",
@@ -817,8 +825,17 @@
       "id": "W2-03",
       "name": "Customer: cart (optimistic, persisted)",
       "wave": 2,
-      "depends_on": ["W1-01", "W1-02", "W1-03", "W1-05"],
-      "owned_paths": ["apps/mobile/app/(customer)/cart/", "apps/mobile/components/cart/", "apps/mobile/store/cart/"],
+      "depends_on": [
+        "W1-01",
+        "W1-02",
+        "W1-03",
+        "W1-05"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(customer)/cart/",
+        "apps/mobile/components/cart/",
+        "apps/mobile/store/cart/"
+      ],
       "acceptance_criteria": [
         "Cart: GET /cart load; POST/PUT/DELETE /cart/items optimistic with rollback on error",
         "Zustand cart slice persisted to SecureStore; versioned; cross-session restore",
@@ -840,12 +857,22 @@
       "id": "W2-04",
       "name": "Customer: checkout (address, payment, promo, total)",
       "wave": 2,
-      "depends_on": ["W1-01", "W1-02", "W1-03", "W1-05", "W2-03"],
-      "owned_paths": ["apps/mobile/app/(customer)/checkout/", "apps/mobile/components/checkout/", "apps/mobile/components/payment/"],
+      "depends_on": [
+        "W1-01",
+        "W1-02",
+        "W1-03",
+        "W1-05",
+        "W2-03"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(customer)/checkout/",
+        "apps/mobile/components/checkout/",
+        "apps/mobile/components/payment/"
+      ],
       "acceptance_criteria": [
         "Checkout: delivery address, payment method, tip, promo code (degraded if POST /promotions/validate contract absent), order total",
         "Place order: POST /cart/checkout then Saga reserves server-side; promo applied via CheckoutRequest.promoCode; 409 out-of-stock/concurrent cart edit handled with replace/remove options",
-        "Payment failure WS (payment.failed / order.payment_failed) shows retry-payment UI; order → payment_failed",
+        "Payment failure WS (payment.failed / order.payment_failed) shows retry-payment UI; order \u2192 payment_failed",
         "Loading/error/empty states; disabled states while submitting",
         "RNTL tests cover promo validation, order placement, 409 handling",
         "npx tsc --noEmit, npx eslint, npx jest pass"
@@ -863,8 +890,16 @@
       "id": "W2-05",
       "name": "Customer: order history + cancellation",
       "wave": 2,
-      "depends_on": ["W1-01", "W1-02", "W1-03", "W1-05"],
-      "owned_paths": ["apps/mobile/app/(customer)/orders/", "apps/mobile/components/orders/"],
+      "depends_on": [
+        "W1-01",
+        "W1-02",
+        "W1-03",
+        "W1-05"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(customer)/orders/",
+        "apps/mobile/components/orders/"
+      ],
       "acceptance_criteria": [
         "Order history: GET /orders (customer_user_id=me) with status filter, pagination",
         "Cancel: POST /orders/{id}/cancel (allowed in created/confirmed/preparing); 409 handled inline",
@@ -886,8 +921,16 @@
       "id": "W2-06",
       "name": "Merchant: dashboard (online/offline toggle, inbox summary)",
       "wave": 2,
-      "depends_on": ["W1-01", "W1-02", "W1-03", "W1-05"],
-      "owned_paths": ["apps/mobile/app/(merchant)/dashboard/", "apps/mobile/components/merchant/dashboard/"],
+      "depends_on": [
+        "W1-01",
+        "W1-02",
+        "W1-03",
+        "W1-05"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(merchant)/dashboard/",
+        "apps/mobile/components/merchant/dashboard/"
+      ],
       "acceptance_criteria": [
         "Restaurant profile via GET /restaurants/{id}; online/offline toggle via PATCH /restaurants/{id}/availability",
         "Inbox counts by status via GET /orders (restaurant_id, status)",
@@ -909,8 +952,16 @@
       "id": "W2-07",
       "name": "Merchant: menu management CRUD",
       "wave": 2,
-      "depends_on": ["W1-01", "W1-02", "W1-03", "W1-05"],
-      "owned_paths": ["apps/mobile/app/(merchant)/menu/", "apps/mobile/components/merchant/menu/"],
+      "depends_on": [
+        "W1-01",
+        "W1-02",
+        "W1-03",
+        "W1-05"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(merchant)/menu/",
+        "apps/mobile/components/merchant/menu/"
+      ],
       "acceptance_criteria": [
         "Menu CRUD: GET /menu/categories; POST/PUT/DELETE /menu/categories; POST/PUT/DELETE /menu/items",
         "Availability toggle: PATCH /menu/items/{id}/availability pushes outofstock.item event",
@@ -932,12 +983,21 @@
       "id": "W2-08",
       "name": "Merchant: order inbox + detail + FSM status transitions",
       "wave": 2,
-      "depends_on": ["W0-03", "W1-01", "W1-02", "W1-03", "W1-05"],
-      "owned_paths": ["apps/mobile/app/(merchant)/orders/", "apps/mobile/components/merchant/orders/"],
+      "depends_on": [
+        "W0-03",
+        "W1-01",
+        "W1-02",
+        "W1-03",
+        "W1-05"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(merchant)/orders/",
+        "apps/mobile/components/merchant/orders/"
+      ],
       "acceptance_criteria": [
         "Inbox: GET /orders (restaurant_id, status=created|confirmed); new orders pushed via WS order.status.changed",
         "Order detail: GET /orders/{id} with items, payment, dispatch; status stepper",
-        "Actions: POST /orders/{id}/fsm-transition (created→confirmed→preparing→ready_for_pickup, MERCHANT-scoped); merchant cancel via POST /orders/{id}/cancel",
+        "Actions: POST /orders/{id}/fsm-transition (created\u2192confirmed\u2192preparing\u2192ready_for_pickup, MERCHANT-scoped); merchant cancel via POST /orders/{id}/cancel",
         "409 invalid FSM transition shown inline; WS outofstock.item confirmation rendered",
         "RNTL tests for accept/confirm transitions and WS handling",
         "npx tsc --noEmit, npx eslint, npx jest pass"
@@ -955,8 +1015,16 @@
       "id": "W3-01",
       "name": "Customer: live-tracking map screen (order status + driver location)",
       "wave": 3,
-      "depends_on": ["W0-03", "W1-01", "W1-02", "W1-03"],
-      "owned_paths": ["apps/mobile/app/(customer)/tracking/", "apps/mobile/components/map/"],
+      "depends_on": [
+        "W0-03",
+        "W1-01",
+        "W1-02",
+        "W1-03"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(customer)/tracking/",
+        "apps/mobile/components/map/"
+      ],
       "acceptance_criteria": [
         "Tracking: GET /orders/{id} + GET /orders/{id}/status + GET /dispatch/tracking/{orderId} fallback; FSM timeline + dynamic ETA",
         "react-native-maps: restaurant marker, customer dropoff marker, animated driver marker, route polyline (out_for_delivery)",
@@ -978,11 +1046,18 @@
       "id": "W3-02",
       "name": "Driver: dashboard + availability toggle",
       "wave": 3,
-      "depends_on": ["W1-01", "W1-02", "W1-03"],
-      "owned_paths": ["apps/mobile/app/(driver)/dashboard/", "apps/mobile/components/driver/dashboard/"],
+      "depends_on": [
+        "W1-01",
+        "W1-02",
+        "W1-03"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(driver)/dashboard/",
+        "apps/mobile/components/driver/dashboard/"
+      ],
       "acceptance_criteria": [
         "Driver profile via GET /auth/me; role gate DRIVER",
-        "Online/offline toggle via PATCH /dispatch/drivers/me/availability (optimistic, rollback on error) — frozen contract (dispatch-location-service.yaml)",
+        "Online/offline toggle via PATCH /dispatch/drivers/me/availability (optimistic, rollback on error) \u2014 frozen contract (dispatch-location-service.yaml)",
         "Loading/error states; toggle disabled while in flight",
         "RNTL tests for toggle behavior",
         "npx tsc --noEmit, npx eslint, npx jest pass"
@@ -1000,8 +1075,16 @@
       "id": "W3-03",
       "name": "Driver: offer screen (accept/reject, payout + ETA)",
       "wave": 3,
-      "depends_on": ["W0-03", "W1-01", "W1-02", "W1-03"],
-      "owned_paths": ["apps/mobile/app/(driver)/offers/", "apps/mobile/components/driver/offers/"],
+      "depends_on": [
+        "W0-03",
+        "W1-01",
+        "W1-02",
+        "W1-03"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(driver)/offers/",
+        "apps/mobile/components/driver/offers/"
+      ],
       "acceptance_criteria": [
         "Pending offers via GET /dispatch/offers (driverId, status=offered); offer card shows payout, ETA, restaurant",
         "WS dispatch.offer.created (offers:driver:{driverId}) pushes offer with 60s countdown TTL",
@@ -1023,10 +1106,17 @@
       "id": "W3-04",
       "name": "Driver: navigation to merchant pickup then customer dropoff + GPS publish",
       "wave": 3,
-      "depends_on": ["W1-01", "W1-02", "W1-03"],
-      "owned_paths": ["apps/mobile/app/(driver)/dispatch/navigation/", "apps/mobile/components/driver/navigation/"],
+      "depends_on": [
+        "W1-01",
+        "W1-02",
+        "W1-03"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(driver)/dispatch/navigation/",
+        "apps/mobile/components/driver/navigation/"
+      ],
       "acceptance_criteria": [
-        "Dispatch detail via GET /dispatch/tracking/{orderId} with pickup/dropoff addresses; route polyline merchant → customer",
+        "Dispatch detail via GET /dispatch/tracking/{orderId} with pickup/dropoff addresses; route polyline merchant \u2192 customer",
         "GPS publish: POST /dispatch/location + WS driver.location.publish every ~4s; Redis TTL 30s ack",
         "Server ack WS driver.location.updated as heartbeat; retry queue when offline",
         "GPS denied and publish-failure handling with user-visible fallback",
@@ -1046,10 +1136,17 @@
       "id": "W3-05",
       "name": "Driver: handoff events (arrived / picked up / out for delivery)",
       "wave": 3,
-      "depends_on": ["W1-01", "W1-02", "W1-03"],
-      "owned_paths": ["apps/mobile/app/(driver)/dispatch/handoff/", "apps/mobile/components/driver/handoff/"],
+      "depends_on": [
+        "W1-01",
+        "W1-02",
+        "W1-03"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(driver)/dispatch/handoff/",
+        "apps/mobile/components/driver/handoff/"
+      ],
       "acceptance_criteria": [
-        "Handoff actions via POST /orders/{id}/fsm-transition: picked_up → out_for_delivery → delivered (DRIVER-scoped); arrived_at_merchant via POST /dispatches/{dispatchId}/events (recordDispatchEvent, frozen contract)",
+        "Handoff actions via POST /orders/{id}/fsm-transition: picked_up \u2192 out_for_delivery \u2192 delivered (DRIVER-scoped); arrived_at_merchant via POST /dispatches/{dispatchId}/events (recordDispatchEvent, frozen contract)",
         "WS order.status.changed enables next action when merchant marks ready_for_pickup",
         "409 invalid FSM transition shown inline; optimistic with rollback",
         "RNTL tests for event sequencing and 409 handling",
@@ -1068,18 +1165,25 @@
       "id": "W3-06",
       "name": "Driver: proof of delivery (4-digit PIN or photo)",
       "wave": 3,
-      "depends_on": ["W1-01", "W1-02", "W1-03"],
-      "owned_paths": ["apps/mobile/app/(driver)/pod/", "apps/mobile/components/driver/pod/"],
+      "depends_on": [
+        "W1-01",
+        "W1-02",
+        "W1-03"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(driver)/pod/",
+        "apps/mobile/components/driver/pod/"
+      ],
       "acceptance_criteria": [
         "POD screen: enter 4-digit customer PIN or capture/upload photo via POST /orders/{id}/pod (submitProofOfDelivery, frozen contract)",
-        "Fallback: POST /orders/{id}/fsm-transition (out_for_delivery→delivered)",
-        "WS order.status.changed confirms delivered → completed; shows earnings credit",
-        "PIN mismatch and photo upload failure error states; customer-unreachable timeout → return to merchant flow",
+        "Fallback: POST /orders/{id}/fsm-transition (out_for_delivery\u2192delivered)",
+        "WS order.status.changed confirms delivered \u2192 completed; shows earnings credit",
+        "PIN mismatch and photo upload failure error states; customer-unreachable timeout \u2192 return to merchant flow",
         "RNTL tests for PIN submit, photo path, error states",
         "npx tsc --noEmit, npx eslint, npx jest pass"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "frontend/W3-06-driver-pod",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/W3-06.json",
       "eval_path": ".agent-state/evals/W3-06.json",
@@ -1091,8 +1195,15 @@
       "id": "W3-07",
       "name": "Driver: earnings (per-trip payout, daily/weekly summary)",
       "wave": 3,
-      "depends_on": ["W1-01", "W1-02", "W1-03"],
-      "owned_paths": ["apps/mobile/app/(driver)/earnings/", "apps/mobile/components/driver/earnings/"],
+      "depends_on": [
+        "W1-01",
+        "W1-02",
+        "W1-03"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(driver)/earnings/",
+        "apps/mobile/components/driver/earnings/"
+      ],
       "acceptance_criteria": [
         "Earnings via GET /drivers/{id}/earnings (getDriverEarnings, frozen contract): total_paid, daily, weekly breakdown",
         "WS order.status.changed (delivered) refreshes earnings",
@@ -1113,8 +1224,17 @@
       "id": "W3-08",
       "name": "Customer: ratings & reviews + notifications",
       "wave": 3,
-      "depends_on": ["W1-01", "W1-02", "W1-03", "W2-05"],
-      "owned_paths": ["apps/mobile/app/(customer)/rate/", "apps/mobile/components/ratings/", "apps/mobile/components/notifications/"],
+      "depends_on": [
+        "W1-01",
+        "W1-02",
+        "W1-03",
+        "W2-05"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(customer)/rate/",
+        "apps/mobile/components/ratings/",
+        "apps/mobile/components/notifications/"
+      ],
       "acceptance_criteria": [
         "Rate order screen: POST /orders/{id}/rating (rateOrder, frozen contract; order + driver rating 1-5 + comment) after delivery",
         "Notifications: GET /notifications list; PATCH /notifications/{id}/read; preferences GET/PATCH",
