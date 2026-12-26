@@ -1,0 +1,25 @@
+{
+  "task_id": "W3-05",
+  "branch": "frontend/W3-05-driver-handoff",
+  "changed_files": [
+    "apps/mobile/app/(driver)/dispatch/handoff/index.tsx",
+    "apps/mobile/app/(driver)/dispatch/handoff/__tests__/handoff.test.tsx",
+    "apps/mobile/components/driver/handoff/useDriverHandoff.ts",
+    "apps/mobile/components/driver/handoff/HandoffStepper.tsx",
+    "apps/mobile/components/driver/handoff/index.ts"
+  ],
+  "screens": ["Driver Handoff ((driver)/dispatch/[dispatchId]/handoff)"],
+  "screens_api": [
+    "POST /orders/{orderId}/fsm-transition (DRIVER-scoped: picked_up→out_for_delivery→delivered)",
+    "POST /dispatches/{dispatchId}/events (recordDispatchEvent, arrived_at_merchant/picked_up/out_for_delivery)"
+  ],
+  "websocket_events": [
+    "order.status.changed (subscribe order:{orderId}; enables picked_up when merchant marks ready_for_pickup)"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint apps/mobile/app/(driver)/dispatch/handoff apps/mobile/components/driver/handoff",
+    "npx jest --config apps/mobile/jest.config.js app/(driver)/dispatch/handoff --silent"
+  ],
+  "notes_for_downstream_agents": "Driver handoff screen: arrived_at_merchant via recordDispatchEvent, picked_up/out_for_delivery/delivered via DRIVER-scoped FSM transitions. Optimistic updates with rollback on HTTP 409 (invalid transition shown inline). WebSocket order.status.changed re-enables the next action when the merchant marks ready_for_pickup. TanStack Query for order detail, Zustand auth store for driver id, @swiftdash/shared types, @/lib/api typed client, @/components/ui components. RNTL tests cover event sequencing and 409 handling. tsc/eslint/jest pass for owned files (exit 0). Pre-existing tsc/eslint/jest failures in unrelated driver stubs (offers/pod/earnings) are untouched."
+}
