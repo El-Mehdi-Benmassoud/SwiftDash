@@ -1,0 +1,32 @@
+{
+  "task_id": "W2-04",
+  "branch": "frontend/W2-04-checkout",
+  "changed_files": [
+    "apps/mobile/app/(customer)/checkout/index.tsx",
+    "apps/mobile/app/(customer)/checkout/index.test.tsx",
+    "apps/mobile/components/checkout/index.ts",
+    "apps/mobile/components/checkout/DeliveryAddressSection.tsx",
+    "apps/mobile/components/checkout/PaymentMethodSection.tsx",
+    "apps/mobile/components/checkout/PromoCodeSection.tsx",
+    "apps/mobile/components/checkout/OrderTotalSection.tsx",
+    "apps/mobile/components/checkout/PlaceOrderButton.tsx",
+    "apps/mobile/components/payment/index.ts",
+    "apps/mobile/components/payment/RetryPaymentUI.tsx",
+    ".agent-state/handoffs/W2-04.json"
+  ],
+  "screens_implemented": ["Customer checkout screen"],
+  "api_endpoints_used": [
+    "POST /cart/checkout (order-service) - places order via CheckoutRequest {idempotencyKey, deliveryAddress, tip, promoCode, paymentMethodId}",
+    "POST /promotions/validate (admin-service) - promo validation, degrades gracefully when absent/unavailable"
+  ],
+  "websocket_events": [
+    "payment.failed (user:{userId}) - sets payment_failed state and shows retry-payment UI",
+    "order.status with status=payment_failed (order:*) - sets payment_failed state"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint apps/mobile/app/(customer)/checkout apps/mobile/components/checkout apps/mobile/components/payment",
+    "npx jest apps/mobile/app/(customer)/checkout apps/mobile/components/checkout apps/mobile/components/payment --silent"
+  ],
+  "notes_for_downstream_agents": "Customer checkout screen at (customer)/checkout. Delivery address, payment method, tip, promo code, order total, and place order via POST /cart/checkout with CheckoutRequest (promoCode applied, idempotency key). 409 out-of-stock/concurrent-edit conflict handled with 'Remove out-of-stock items' / 'Go to cart' options. 402 payment failure shows RetryPaymentUI (retry/dismiss); WebSocket payment.failed / order.payment_failed also trigger retry-payment UI and order -> payment_failed. Loading (cart hydrate), empty (empty cart), and error states included; disabled states while submitting. RNTL tests cover promo validation, degraded promo, order placement, 409 handling, and 402 retry UI. tsc/eslint/jest all pass (exit 0)."
+}
