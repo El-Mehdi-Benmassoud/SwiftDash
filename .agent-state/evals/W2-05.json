@@ -1,0 +1,11 @@
+{
+  "task_id": "W2-05",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json (exit 0)",
+    "npx eslint apps/mobile/app/(customer)/orders apps/mobile/components/orders (exit 0)",
+    "npx jest --config apps/mobile/jest.config.js app/(customer)/orders components/orders --silent (1 suite, 7 tests passed)"
+  ],
+  "summary": "W2-05 PASS at retry round 2: the WebSocket order.cancelled handler now reads the AsyncAPI contract's top-level eventType/orderId/refundAmount fields (message.eventType === 'order.cancelled'), refund banner shows when refundAmount != null && > 0. Ownership clean, tsc/eslint/jest all pass (exit 0, 7 tests) with no regressions."
+}

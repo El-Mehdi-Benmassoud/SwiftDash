@@ -850,8 +850,8 @@
         "RNTL tests cover promo validation, order placement, 409 handling",
         "npx tsc --noEmit, npx eslint, npx jest pass"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "frontend/W2-04-checkout",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/W2-04.json",
       "eval_path": ".agent-state/evals/W2-04.json",
@@ -873,8 +873,8 @@
         "RNTL tests for history list, cancel, validation",
         "npx tsc --noEmit, npx eslint, npx jest pass"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "frontend/W2-05-orders",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/W2-05.json",
       "eval_path": ".agent-state/evals/W2-05.json",
@@ -919,8 +919,8 @@
         "RNTL tests for create/update/delete/availability",
         "npx tsc --noEmit, npx eslint, npx jest pass"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "frontend/W2-07-menu",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/W2-07.json",
       "eval_path": ".agent-state/evals/W2-07.json",
@@ -942,8 +942,8 @@
         "RNTL tests for accept/confirm transitions and WS handling",
         "npx tsc --noEmit, npx eslint, npx jest pass"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "frontend/W2-08-merchant-orders",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/W2-08.json",
       "eval_path": ".agent-state/evals/W2-08.json",

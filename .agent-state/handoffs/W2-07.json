@@ -1,0 +1,36 @@
+{
+  "task_id": "W2-07",
+  "branch": "frontend/W2-07-menu",
+  "changed_files": [
+    "apps/mobile/app/(merchant)/menu.tsx",
+    "apps/mobile/app/(merchant)/menu/index.tsx",
+    "apps/mobile/app/(merchant)/menu/index.test.tsx",
+    "apps/mobile/components/merchant/menu/CategoryForm.tsx",
+    "apps/mobile/components/merchant/menu/CategoryList.tsx",
+    "apps/mobile/components/merchant/menu/ItemForm.tsx",
+    "apps/mobile/components/merchant/menu/ItemList.tsx",
+    "apps/mobile/components/merchant/menu/index.ts"
+  ],
+  "screens_implemented": [
+    "MerchantMenuScreen (app/(merchant)/menu/index.tsx)"
+  ],
+  "api_endpoints_used": [
+    "GET /menu/categories",
+    "POST /menu/categories",
+    "PATCH /menu/categories/{id}",
+    "DELETE /menu/categories/{id}",
+    "POST /menu/items",
+    "PATCH /menu/items/{id}",
+    "DELETE /menu/items/{id}",
+    "PATCH /menu/items/{id}/availability"
+  ],
+  "websocket_events": [
+    "outofstock.item (published by backend on item availability toggle)"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint apps/mobile/app/(merchant)/menu apps/mobile/components/merchant/menu",
+    "npx jest apps/mobile/app/(merchant)/menu apps/mobile/components/merchant/menu --silent"
+  ],
+  "notes_for_downstream_agents": "Implemented merchant menu management CRUD with optimistic updates and rollback. Replaced stub menu.tsx route with directory-based route (index.tsx). CategoryForm and ItemForm use key prop on initialData changes to force remount and sync form state. 409 conflicts handled for deletes blocked by referenced orders. Availability toggle calls PATCH /menu/items/{id}/availability which triggers outofstock.item event on backend. 14 RNTL tests cover create/update/delete/availability flows including error states. TSC, ESLint, and Jest all pass exit 0."
+}

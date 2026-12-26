@@ -1,0 +1,11 @@
+{
+  "task_id": "W2-07",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json (exit 0)",
+    "npx eslint apps/mobile/app/(merchant)/menu apps/mobile/components/merchant/menu (exit 0)",
+    "npx jest --config apps/mobile/jest.config.js app/(merchant)/menu/index.test.tsx (1 suite, 14 tests passed)"
+  ],
+  "summary": "W2-07 merchant menu CRUD passes all verification: ownership contained to owned_paths, tsc/eslint exit 0, Jest 14/14 RNTL tests pass covering category/item create/update/delete with optimistic rollback and 409 handling plus availability toggle. All API calls use the typed OpenAPI-generated client against frozen contract paths."
+}

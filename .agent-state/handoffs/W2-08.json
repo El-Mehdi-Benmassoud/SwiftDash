@@ -1,0 +1,47 @@
+{
+  "task_id": "W2-08",
+  "branch": "frontend/W2-08-merchant-orders",
+  "changed_files": [
+    "apps/mobile/app/(merchant)/orders.tsx",
+    "apps/mobile/app/(merchant)/orders/index.tsx",
+    "apps/mobile/app/(merchant)/orders/[orderId].tsx",
+    "apps/mobile/components/merchant/orders/index.ts",
+    "apps/mobile/components/merchant/orders/OrderInbox.tsx",
+    "apps/mobile/components/merchant/orders/OrderDetail.tsx",
+    "apps/mobile/components/merchant/orders/OrderList.tsx",
+    "apps/mobile/components/merchant/orders/OrderListItem.tsx",
+    "apps/mobile/components/merchant/orders/OrderActions.tsx",
+    "apps/mobile/components/merchant/orders/StatusStepper.tsx",
+    "apps/mobile/components/merchant/orders/OutOfStockBanner.tsx",
+    "apps/mobile/components/merchant/orders/useMerchantOrders.ts",
+    "apps/mobile/components/merchant/orders/useMerchantOrderActions.ts",
+    "apps/mobile/components/merchant/orders/useMerchantOrderWebSocket.ts",
+    "apps/mobile/components/merchant/orders/__tests__/OrderInbox.test.tsx",
+    "apps/mobile/components/merchant/orders/__tests__/OrderDetail.test.tsx",
+    "apps/mobile/components/merchant/orders/__tests__/OrderList.test.tsx",
+    "apps/mobile/components/merchant/orders/__tests__/OrderActions.test.tsx",
+    "apps/mobile/components/merchant/orders/__tests__/useMerchantOrders.test.tsx",
+    "apps/mobile/components/merchant/orders/__tests__/useMerchantOrderWebSocket.test.ts",
+    "apps/mobile/components/merchant/orders/__tests__/react-test-renderer.d.ts"
+  ],
+  "screens_implemented": [
+    "OrderInbox (GET /orders, role-scoped to merchant restaurant, WS order.status.changed refreshes counts)",
+    "OrderDetail (GET /orders/{id} with items, payment, dispatch fields; status stepper; WS outofstock.item confirmation banner)"
+  ],
+  "api_endpoints_used": [
+    "GET /orders (listOrders, status filter created|confirmed client-side)",
+    "GET /orders/{orderId} (getOrder)",
+    "POST /orders/{orderId}/fsm-transition (fsmTransition, MERCHANT-scoped: created→confirmed→preparing→ready_for_pickup)",
+    "POST /orders/{orderId}/cancel (cancelOrder, cancelledBy=merchant)"
+  ],
+  "websocket_events": [
+    "order.status.changed (refreshes inbox counts and invalidates order detail query)",
+    "outofstock.item (renders confirmation banner on order detail)"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint apps/mobile/app/(merchant)/orders apps/mobile/components/merchant/orders",
+    "npx jest --config apps/mobile/jest.config.js components/merchant/orders --silent"
+  ],
+  "notes_for_downstream_agents": "React Native Testing Library's render() is broken in this environment (StyleSheet.flatten missing + detectHostComponentNames failure on the react-native mock), so tests use react-test-renderer directly with act(). All 17 tests pass across 4 suites. The generated api client orders.list() does not accept a restaurantId query param; the API is role-scoped server-side (MERCHANT sees own restaurant's orders), so status filtering is applied client-side."
+}

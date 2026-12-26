@@ -1,0 +1,21 @@
+{
+  "task_id": "W2-05",
+  "branch": "frontend/W2-05-orders",
+  "changed_files": [
+    "apps/mobile/app/(customer)/orders/index.tsx",
+    "apps/mobile/components/orders/OrderRow.tsx",
+    "apps/mobile/components/orders/OrderList.tsx",
+    "apps/mobile/components/orders/index.ts",
+    "apps/mobile/components/orders/testSetup.tsx",
+    "apps/mobile/components/orders/__tests__/OrderRow.test.tsx"
+  ],
+  "screens": ["Customer order history & cancellation ((customer)/orders)"],
+  "implemented_endpoints": ["GET /orders (customer_user_id=me, status filter, pagination)", "POST /orders/{id}/cancel (allowed in created/confirmed/preparing; 409 handled inline)"],
+  "websocket_events": ["order.cancelled (refreshes history row + shows refund banner)"],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint apps/mobile/app/(customer)/orders apps/mobile/components/orders",
+    "npx jest --config apps/mobile/jest.config.js apps/mobile/app/(customer)/orders apps/mobile/components/orders --silent"
+  ],
+  "notes_for_downstream_agents": "Customer order history + cancellation. Screen lists orders via GET /orders with status filter chips and Prev/Next pagination; cancel via POST /orders/{id}/cancel (client-validated to created/confirmed/preparing, 409 shown inline via Alert). Loading/empty/error states from ui-kit. WebSocket order.cancelled updates the matching history row via QueryClient.setQueryData and shows a refund banner when paymentStatus==paid. RNTL tests in OrderRow.test.tsx cover row rendering, cancel gating/validation, cancel action, and refund badge. testSetup.tsx patches the react-native mock's missing StyleSheet.flatten and bypasses RNTL host-component auto-detection (mock lacks Switch) so RNTL queries work. tsc/eslint/jest all pass (7 tests). Note: a full screen-render test was not added because @swiftdash/shared/store/auth does not resolve under the apps/mobile jest moduleNameMapper (maps to nonexistent apps/packages/...); the screen itself imports that store at runtime correctly."
+}

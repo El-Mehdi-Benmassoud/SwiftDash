@@ -1,0 +1,11 @@
+{
+  "task_id": "W2-08",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json (exit 0)",
+    "npx eslint apps/mobile/app/(merchant)/orders apps/mobile/components/merchant/orders (exit 0)",
+    "npx jest --config apps/mobile/jest.config.js components/merchant/orders --silent (4 suites, 17 tests passed)"
+  ],
+  "summary": "W2-08 merchant order inbox passes all verification: ownership clean (all files under owned_paths), tsc/eslint/jest exit 0 with 17 passing tests (0 skipped), API calls/WebSocket handling align with frozen order-service OpenAPI contract and AsyncAPI events. No blocking issues."
+}

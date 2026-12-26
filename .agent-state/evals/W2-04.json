@@ -1,0 +1,11 @@
+{
+  "task_id": "W2-04",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json (exit 0)",
+    "npx eslint apps/mobile/app/(customer)/checkout apps/mobile/components/checkout apps/mobile/components/payment (exit 0)",
+    "npx jest checkout --silent (1 suite, 5 tests passed)"
+  ],
+  "summary": "W2-04 customer checkout passes all verification: ownership confined to owned_paths, tsc/eslint exit 0, Jest 5/5 tests pass covering promo validation, order placement, 409 handling, degraded promo, and 402 retry UI, and all API/WebSocket calls align exactly with the frozen OpenAPI/AsyncAPI contracts with no hardcoded mock data in production screens."
+}
