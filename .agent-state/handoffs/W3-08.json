@@ -1,0 +1,53 @@
+{
+  "task_id": "W3-08",
+  "branch": "frontend/W3-08-customer-ratings-notifications",
+  "changed_files": [
+    "apps/mobile/components/ratings/StarRatingPicker.tsx",
+    "apps/mobile/components/ratings/index.ts",
+    "apps/mobile/app/(customer)/rate/[orderId].tsx",
+    "apps/mobile/components/notifications/useNotifications.ts",
+    "apps/mobile/components/notifications/NotificationItem.tsx",
+    "apps/mobile/components/notifications/NotificationList.tsx",
+    "apps/mobile/components/notifications/NotificationPreferences.tsx",
+    "apps/mobile/components/notifications/NotificationBadge.tsx",
+    "apps/mobile/components/notifications/NotificationToast.tsx",
+    "apps/mobile/components/notifications/index.ts",
+    "apps/mobile/app/(customer)/rate/__tests__/index.test.tsx",
+    "apps/mobile/components/notifications/__tests__/index.test.tsx"
+  ],
+  "screens": [
+    "Customer rate order screen (app/(customer)/rate/[orderId])"
+  ],
+  "implemented_endpoints": [
+    "GET /orders/{orderId} (order detail, eligibility gate)",
+    "POST /orders/{orderId}/rating (rateOrder: orderRating + driverRating 1-5 + comment)",
+    "GET /notifications (list)",
+    "PATCH /notifications/{id}/read (markRead)",
+    "GET /notifications/preferences (getPreferences)",
+    "PATCH /notifications/preferences (updatePreferences)"
+  ],
+  "api_endpoints_used": [
+    "POST /orders/{orderId}/rating (rateOrder, frozen contract)",
+    "GET /orders/{orderId} (getOrder, used to enforce delivered/completed gate)",
+    "GET /notifications (listNotifications)",
+    "PATCH /notifications/{notificationId}/read (markNotificationRead)",
+    "GET /notifications/preferences (getPreferences)",
+    "PATCH /notifications/preferences (updatePreferences)"
+  ],
+  "websocket_events": [
+    "notification.created (channel user:{userId}) -> in-app toast via NotificationToast + unread badge via NotificationBadge"
+  ],
+  "screens_implemented": [
+    "RateOrderScreen (POST /orders/{id}/rating after order.delivered/completed; validates 1-5 stars for order and driver; optional comment; navigates back to orders on success)",
+    "NotificationList (GET /notifications list; tap to mark read PATCH /notifications/{id}/read; unread count)",
+    "NotificationPreferences (GET/PATCH /notifications/preferences)",
+    "NotificationBadge (live unread count from WS notification.created on user:{userId})",
+    "NotificationToast (in-app toast for each incoming notification.created WS event, auto-dismisses after 4s)"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint components/ratings components/notifications app/(customer)/rate",
+    "npx jest --config apps/mobile/jest.config.js --testPathPattern='rate/__tests__|notifications/__tests__' --silent"
+  ],
+  "notes_for_downstream_agents": "All new files are under owned_paths (apps/mobile/components/ratings/, apps/mobile/components/notifications/, apps/mobile/app/(customer)/rate/). No existing files were modified. Uses @swiftdash/shared types (Order, Notification, Preferences), @/lib/api typed client (api.orders.rate, api.notifications.{list,markRead,getPreferences,updatePreferences}), and @/components/ui atoms (Button, Card, ListItem, Badge, LoadingState, ErrorState, EmptyState). TypeScript strict: zero errors in owned paths (baseline pre-existing errors elsewhere untouched). ESLint: clean in owned paths. Jest: 9/9 new tests pass (rating submit + validation + gating + navigation; notification list + mark-read + empty + error). Pre-existing jest failures in unrelated suites (driver navigation, tracking, map, customer orders) are outside owned_paths and were not caused by this task. NotificationBadge/NotificationToast consume useNotificationsWebSocket (channel user:{userId}); NotificationPreferences updates apply optimistically per key."
+}

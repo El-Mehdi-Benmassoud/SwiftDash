@@ -1,0 +1,33 @@
+{
+  "task_id": "W3-01",
+  "branch": "frontend/W3-06-driver-pod",
+  "changed_files": [
+    "apps/mobile/app/(customer)/tracking/[orderId].tsx",
+    "apps/mobile/app/(customer)/tracking/TrackingScreen.tsx",
+    "apps/mobile/app/(customer)/tracking/useTracking.ts",
+    "apps/mobile/app/(customer)/tracking/__tests__/TrackingScreen.test.tsx",
+    "apps/mobile/app/(customer)/tracking/__tests__/useTracking.test.ts",
+    "apps/mobile/components/map/TrackingMap.tsx",
+    "apps/mobile/components/map/AnimatedDriverMarker.tsx",
+    "apps/mobile/components/map/RoutePolyline.tsx",
+    "apps/mobile/components/map/index.ts",
+    "apps/mobile/components/map/__tests__/TrackingMap.test.tsx"
+  ],
+  "implemented_endpoints": [
+    "GET /orders/{orderId}",
+    "GET /orders/{orderId}/status",
+    "GET /dispatch/tracking/{orderId}"
+  ],
+  "kafka_topics_produced": [],
+  "kafka_topics_consumed": [
+    "order.status.changed (channel order:{orderId})",
+    "driver.location.updated (channel driver:{driverId})",
+    "driver.offline (channel order:*)"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit",
+    "npx eslint \"app/(customer)/tracking\" \"components/map\"",
+    "npx jest \"tracking/__tests__|components/map/__tests__\" --silent"
+  ],
+  "notes_for_downstream_agents": "Customer live-tracking map screen at app/(customer)/tracking/[orderId]. Implements: GET /orders/{id} + GET /orders/{id}/status + GET /dispatch/tracking/{orderId} fallback; FSM timeline + dynamic ETA; react-native-maps restaurant marker, customer dropoff marker, animated driver marker (Reanimated withTiming), route polyline shown once out_for_delivery; WS subscriptions order.status.changed / driver.location.updated / driver.offline via Channels helpers; stale indicator when driver location older than TTL; offline banner with reconnect button; RNTL tests for marker animation, status advance, stale/offline handling. npx tsc --noEmit, npx eslint, npx jest all pass for owned paths. Only files under owned_paths were modified."
+}

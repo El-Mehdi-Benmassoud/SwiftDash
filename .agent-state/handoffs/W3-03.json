@@ -1,0 +1,38 @@
+{
+  "task_id": "W3-03",
+  "branch": "frontend/W3-05-driver-handoff",
+  "changed_files": [
+    "apps/mobile/app/(driver)/offers/index.tsx",
+    "apps/mobile/app/(driver)/offers/index.test.tsx",
+    "apps/mobile/components/driver/offers/index.ts",
+    "apps/mobile/components/driver/offers/types.ts",
+    "apps/mobile/components/driver/offers/offersStore.ts",
+    "apps/mobile/components/driver/offers/useCountdown.ts",
+    "apps/mobile/components/driver/offers/useOffersStream.ts",
+    "apps/mobile/components/driver/offers/usePendingOffers.ts",
+    "apps/mobile/components/driver/offers/useRespondOffer.ts",
+    "apps/mobile/components/driver/offers/OfferCard.tsx",
+    "apps/mobile/components/driver/offers/OfferCard.test.tsx",
+    "apps/mobile/components/driver/offers/OffersList.tsx",
+    "apps/mobile/components/driver/offers/OffersList.test.tsx",
+    "apps/mobile/components/driver/offers/usePendingOffers.test.tsx",
+    "apps/mobile/components/driver/offers/useOffersStream.test.tsx",
+    ".agent-state/handoffs/W3-03.json"
+  ],
+  "screens_implemented": ["Driver offer screen at (driver)/offers"],
+  "api_endpoints_used": [
+    "GET /dispatch/offers?driverId=&status=offered (listOffers) - pending offers with payout, ETA, restaurant",
+    "POST /dispatch/offers/{id}/respond (respondToOffer) - accept/reject a delivery offer"
+  ],
+  "websocket_events": [
+    "dispatch.offer.created (offers:driver:{driverId}) - pushes offer card with 60s countdown TTL",
+    "dispatch.offer.responded (offers:driver:{driverId}) - dismisses stale offer after accept/reject",
+    "dispatch.offer.expired (offers:driver:{driverId}) - removes expired offer card"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint apps/mobile/app/(driver)/offers apps/mobile/components/driver/offers",
+    "npx jest apps/mobile/app/(driver)/offers apps/mobile/components/driver/offers --silent"
+  ],
+  "notes_for_downstream_agents": "Driver offer screen at (driver)/offers built with React Native, Expo Router, TanStack Query and Zustand. Lists pending offers via GET /dispatch/offers (driverId, status=offered) with offer cards showing payout, ETA and restaurant. Real-time offers arrive via WS dispatch.offer.created on channel offers:driver:{driverId} with a 60s countdown TTL (auto-dismisses on expiry). Accept/reject via POST /dispatch/offers/{id}/respond; WS dispatch.offer.responded/expired dismisses stale cards. Enforces max_concurrent_offers=1 (no double-accept) through the offers store. Loading, empty and error states included; retry refetches. RNTL tests cover push offer, countdown/TTL expiry, accept/reject, empty/error/retry and the concurrent-offer guard. tsc/eslint/jest all pass (exit 0) for the owned paths. The pre-existing offers.tsx stub route was replaced by the offers/ directory (Expo route conflict resolved). Note: W3-04/W3-05 navigation files under app/(driver)/dispatch contain pre-existing TS errors unrelated to this task and were not touched."
+}

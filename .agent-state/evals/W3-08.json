@@ -1,0 +1,11 @@
+{
+  "task_id": "W3-08",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json (zero errors in owned paths: components/ratings/, components/notifications/, app/(customer)/rate/)",
+    "npx eslint components/ratings components/notifications app/(customer)/rate (exit 0, zero errors)",
+    "npx jest --testPathPattern='rate/__tests__|notifications/__tests__' --silent (9/9 tests pass across 2 suites)"
+  ],
+  "summary": "W3-08 Customer ratings & reviews + notifications implemented. RateOrderScreen POSTs /orders/{id}/rating (orderRating+driverRating 1-5 + comment) gated to delivered/completed orders with client validation. NotificationList (GET /notifications, mark read via PATCH /notifications/{id}/read), NotificationPreferences (GET/PATCH /notifications/preferences), NotificationBadge and NotificationToast driven by notification.created WS on user:{userId}. StarRatingPicker reusable 1-5 picker. RNTL tests cover rating submit/validation/gating/navigation and notification list/read/empty/error. tsc/eslint/jest all clean for owned paths; no existing files modified."
+}

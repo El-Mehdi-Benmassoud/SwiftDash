@@ -5,6 +5,9 @@ import com.swiftdash.auth.repository.UserRepository;
 import com.swiftdash.shared.exception.BadRequestException;
 import com.swiftdash.shared.exception.ConflictException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,11 +16,17 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
+@Configuration
 @RequiredArgsConstructor
 public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 
     @Transactional(readOnly = true)
     public Optional<User> findById(java.util.UUID id) {
