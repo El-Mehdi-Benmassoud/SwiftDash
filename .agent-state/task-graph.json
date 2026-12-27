@@ -1123,8 +1123,8 @@
         "RNTL tests for route render and location publish batching",
         "npx tsc --noEmit, npx eslint, npx jest pass"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/W3-04.json",
       "eval_path": ".agent-state/evals/W3-04.json",

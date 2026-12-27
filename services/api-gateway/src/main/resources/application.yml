@@ -125,12 +125,13 @@ resilience4j:
         waitDurationInOpenState: 30s
         failureRateThreshold: 50
 
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health,info
-  endpoint:
+  management:
+    endpoints:
+      web:
+        exposure:
+          include: health,info
+  main:
+    allow-bean-definition-overriding: true
     health:
       show-details: always
     circuitbreakers:
