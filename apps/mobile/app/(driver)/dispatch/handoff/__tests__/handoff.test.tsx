@@ -111,7 +111,7 @@ afterAll(() => {
 });
 
 beforeEach(() => {
-  jest.clearAllMocks();
+  jest.resetAllMocks();
   (api.dispatch.recordEvent as jest.Mock).mockResolvedValue({ data: { ok: true } });
   (api.orders.fsmTransition as jest.Mock).mockResolvedValue({
     data: makeOrder('out_for_delivery'),
