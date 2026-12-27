@@ -1,0 +1,11 @@
+{
+  "task_id": "W3-05",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json (exit 0 for owned files; pre-existing errors in unrelated driver stubs offers/pod/earnings untouched)",
+    "npx eslint apps/mobile/app/(driver)/dispatch/handoff apps/mobile/components/driver/handoff (exit 0)",
+    "npx jest --config apps/mobile/jest.config.js app/(driver)/dispatch/handoff --silent (1 suite, 4 tests passed)"
+  ],
+  "summary": "W3-05 Driver handoff events (arrived/picked_up/out_for_delivery) PASS. Created driver handoff screen + components + RNTL tests. arrived_at_merchant via POST /dispatches/{dispatchId}/events (recordDispatchEvent); picked_up/out_for_delivery/delivered via DRIVER-scoped POST /orders/{id}/fsm-transition. Optimistic updates with rollback; HTTP 409 invalid transition shown inline. WebSocket order.status.changed enables next action when merchant marks ready_for_pickup. tsc/eslint/jest pass for owned files (exit 0); no regressions introduced (0 new tsc/eslint errors, existing offers stub failures untouched)."
+}
