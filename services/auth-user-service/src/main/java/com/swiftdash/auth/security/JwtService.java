@@ -86,15 +86,6 @@ public class JwtService {
     }
 
     @Bean
-    public JwtDecoder jwtDecoder() {
-        try {
-            return NimbusJwtDecoder.withPublicKey(rsaKey.toRSAPublicKey()).build();
-        } catch (com.nimbusds.jose.JOSEException e) {
-            throw new IllegalStateException("Failed to create JwtDecoder", e);
-        }
-    }
-
-    @Bean
     public JWKSource<SecurityContext> jwkSource() {
         return jwkSource;
     }

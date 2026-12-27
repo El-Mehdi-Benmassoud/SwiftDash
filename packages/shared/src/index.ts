@@ -130,7 +130,16 @@ export interface CancelRequest {
 }
 
 export interface FsmTransitionRequest {
-  to: 'confirmed' | 'preparing' | 'ready_for_pickup' | 'picked_up' | 'out_for_delivery' | 'delivered' | 'completed' | 'cancelled' | 'payment_failed';
+  to:
+    | 'confirmed'
+    | 'preparing'
+    | 'ready_for_pickup'
+    | 'picked_up'
+    | 'out_for_delivery'
+    | 'delivered'
+    | 'completed'
+    | 'cancelled'
+    | 'payment_failed';
   actor?: string;
 }
 
@@ -227,7 +236,16 @@ export interface CancelRequest {
 }
 
 export interface FsmTransitionRequest {
-  to: 'confirmed' | 'preparing' | 'ready_for_pickup' | 'picked_up' | 'out_for_delivery' | 'delivered' | 'completed' | 'cancelled' | 'payment_failed';
+  to:
+    | 'confirmed'
+    | 'preparing'
+    | 'ready_for_pickup'
+    | 'picked_up'
+    | 'out_for_delivery'
+    | 'delivered'
+    | 'completed'
+    | 'cancelled'
+    | 'payment_failed';
   actor?: string;
 }
 
@@ -364,7 +382,16 @@ export interface CancelRequest {
 }
 
 export interface FsmTransitionRequest {
-  to: 'confirmed' | 'preparing' | 'ready_for_pickup' | 'picked_up' | 'out_for_delivery' | 'delivered' | 'completed' | 'cancelled' | 'payment_failed';
+  to:
+    | 'confirmed'
+    | 'preparing'
+    | 'ready_for_pickup'
+    | 'picked_up'
+    | 'out_for_delivery'
+    | 'delivered'
+    | 'completed'
+    | 'cancelled'
+    | 'payment_failed';
   actor?: string;
 }
 

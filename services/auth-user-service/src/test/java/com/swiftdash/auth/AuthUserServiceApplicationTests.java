@@ -30,23 +30,32 @@ class AuthUserServiceApplicationTests {
         req.setFirstName("Jane");
         req.setLastName("Doe");
         req.setPhone("555-0199");
-        req.setRole(com.swiftdash.auth.entity.User.Role.CUSTOMER);
+        req.setRole("CUSTOMER");
 
         assertThat(req.getEmail()).isEqualTo("new@example.com");
         assertThat(req.getFirstName()).isEqualTo("Jane");
-        assertThat(req.getRole()).isEqualTo(com.swiftdash.auth.entity.User.Role.CUSTOMER);
+        assertThat(req.getRole()).isEqualTo("CUSTOMER");
     }
 
     @Test
     void authResponseCarriesTokenAndRole() {
+        UserDto user = new UserDto();
+        user.setId(UUID.randomUUID());
+        user.setEmail("merchant@example.com");
+        user.setRole("MERCHANT");
+        user.setPhone("555-0100");
+        user.setActive(true);
+
         AuthResponse resp = new AuthResponse();
         resp.setAccessToken("access-token-123");
         resp.setRefreshToken("refresh-token-456");
-        resp.setRole(com.swiftdash.auth.entity.User.Role.MERCHANT);
+        resp.setTokenType("Bearer");
+        resp.setExpiresIn(3600);
+        resp.setUser(user);
 
         assertThat(resp.getAccessToken()).isEqualTo("access-token-123");
         assertThat(resp.getRefreshToken()).isEqualTo("refresh-token-456");
-        assertThat(resp.getRole()).isEqualTo(com.swiftdash.auth.entity.User.Role.MERCHANT);
+        assertThat(resp.getUser().getRole()).isEqualTo("MERCHANT");
     }
 
     @Test
@@ -54,11 +63,12 @@ class AuthUserServiceApplicationTests {
         UserDto dto = new UserDto();
         dto.setId(UUID.randomUUID());
         dto.setEmail("user@example.com");
-        dto.setRole(com.swiftdash.auth.entity.User.Role.DRIVER);
+        dto.setRole("DRIVER");
+        dto.setPhone("555-0100");
         dto.setActive(true);
 
         assertThat(dto.getEmail()).isEqualTo("user@example.com");
-        assertThat(dto.getRole()).isEqualTo(com.swiftdash.auth.entity.User.Role.DRIVER);
+        assertThat(dto.getRole()).isEqualTo("DRIVER");
         assertThat(dto.isActive()).isTrue();
     }
 

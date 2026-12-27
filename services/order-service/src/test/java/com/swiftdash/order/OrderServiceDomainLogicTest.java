@@ -1,8 +1,8 @@
 package com.swiftdash.order;
 
 import com.swiftdash.order.entity.Cart;
+import com.swiftdash.order.entity.CartItem;
 import com.swiftdash.order.entity.Order;
-import com.swiftdash.order.entity.OrderItem;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -67,11 +67,11 @@ class OrderServiceDomainLogicTest {
     @Test
     void cartSubtotalSumsLineItems() {
         Cart cart = new Cart();
-        OrderItem item1 = new OrderItem();
+        CartItem item1 = new CartItem();
         item1.setMenuItemId(UUID.randomUUID());
         item1.setQuantity(2);
         item1.setUnitPrice(new BigDecimal("10.00"));
-        OrderItem item2 = new OrderItem();
+        CartItem item2 = new CartItem();
         item2.setMenuItemId(UUID.randomUUID());
         item2.setQuantity(1);
         item2.setUnitPrice(new BigDecimal("25.50"));
@@ -81,8 +81,8 @@ class OrderServiceDomainLogicTest {
     }
 
     @Test
-    void orderItemStoresUnitPriceAndQuantity() {
-        OrderItem item = new OrderItem();
+    void cartItemStoresUnitPriceAndQuantity() {
+        CartItem item = new CartItem();
         item.setQuantity(3);
         item.setUnitPrice(new BigDecimal("7.25"));
 

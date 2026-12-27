@@ -1,5 +1,13 @@
 import React from 'react';
-import { View, Text, StyleSheet, TextInput, ViewStyle, TouchableOpacity, Pressable } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  ViewStyle,
+  TouchableOpacity,
+  Pressable,
+} from 'react-native';
 
 export interface ButtonProps {
   title: string;

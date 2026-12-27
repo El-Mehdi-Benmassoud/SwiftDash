@@ -29,14 +29,14 @@ class OrderServiceApplicationTests {
     @Test
     void checkoutRequestHoldsAddressAndTip() {
         CheckoutRequest req = new CheckoutRequest();
-        req.setIdempotencyKey(UUID.randomUUID().toString());
+        req.setIdempotencyKey(UUID.randomUUID());
         req.setDeliveryAddress("123 Main St");
         req.setTip(new BigDecimal("5.00"));
         req.setPaymentMethodId(UUID.randomUUID());
 
         assertThat(req.getDeliveryAddress()).isEqualTo("123 Main St");
         assertThat(req.getTip()).isEqualByComparingTo(new BigDecimal("5.00"));
-        assertThat(req.getIdempotencyKey()).isNotBlank();
+        assertThat(req.getIdempotencyKey()).isNotNull();
     }
 
     @Test

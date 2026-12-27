@@ -69,7 +69,9 @@ class AuthUserServiceDomainLogicTest {
         assertThat(user.isAccountNonLocked()).isTrue();
         assertThat(user.isAccountNonExpired()).isTrue();
         assertThat(user.isCredentialsNonExpired()).isTrue();
-        assertThat(user.getAuthorities()).containsExactly(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_CUSTOMER"));
+        assertThat(user.getAuthorities())
+            .extracting(org.springframework.security.core.GrantedAuthority::getAuthority)
+            .containsExactly("ROLE_CUSTOMER");
     }
 
     @Test

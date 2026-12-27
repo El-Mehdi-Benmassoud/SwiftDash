@@ -108,7 +108,7 @@ public class Order {
                 case READY_FOR_PICKUP -> newStatus == PICKED_UP || newStatus == CANCELLED;
                 case PICKED_UP -> newStatus == OUT_FOR_DELIVERY;
                 case OUT_FOR_DELIVERY -> newStatus == DELIVERED;
-                case DELIVERED -> newStatus == COMPLETED;
+                case DELIVERED -> false;
                 case COMPLETED, CANCELLED, PAYMENT_FAILED -> false;
             };
         }
