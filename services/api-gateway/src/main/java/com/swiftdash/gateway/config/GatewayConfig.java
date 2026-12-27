@@ -18,7 +18,7 @@ public class GatewayConfig {
 
     @Bean
     public ReactiveJwtDecoder jwtDecoder() {
-        return NimbusReactiveJwtDecoder.fromJwkSetUri("http://auth-user-service:8081/.well-known/jwks.json");
+        return NimbusReactiveJwtDecoder.withJwkSetUri("http://auth-user-service:8081/.well-known/jwks.json").build();
     }
 
     @Bean
