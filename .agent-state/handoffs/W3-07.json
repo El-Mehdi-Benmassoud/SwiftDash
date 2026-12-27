@@ -1,0 +1,27 @@
+{
+  "task_id": "W3-07",
+  "branch": "feature/w3-07-driver-earnings",
+  "changed_files": [
+    "apps/mobile/app/(driver)/earnings.tsx",
+    "apps/mobile/app/(driver)/earnings/index.tsx",
+    "apps/mobile/app/(driver)/earnings/__tests__/earnings.test.tsx",
+    "apps/mobile/components/driver/earnings/useDriverEarnings.ts",
+    "apps/mobile/components/driver/earnings/EarningsSummary.tsx",
+    "apps/mobile/components/driver/earnings/index.ts",
+    "apps/mobile/components/driver/earnings/__tests__/EarningsSummary.test.tsx"
+  ],
+  "implemented_endpoints": [],
+  "kafka_topics_produced": [],
+  "kafka_topics_consumed": [],
+  "screen": "(driver)/earnings",
+  "api": "GET /drivers/{id}/earnings (payment-service getDriverEarnings)",
+  "websocket_events": [
+    "order.status.changed (status=delivered) refreshes earnings"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint apps/mobile/components/driver/earnings apps/mobile/app/(driver)/earnings",
+    "npx jest apps/mobile/components/driver/earnings apps/mobile/app/(driver)/earnings --silent"
+  ],
+  "notes_for_downstream_agents": "Driver earnings screen fetches per-trip payout and daily/weekly summary via GET /drivers/{id}/earnings from payment-service (frozen contract). WS order.status.changed events with status delivered invalidate the TanStack Query earnings cache. Empty/loading/error states rendered from ui-kit. RNTL tests cover summary render, empty state, loading, error+retry, and WS delivered refresh. The stub app/(driver)/earnings.tsx was removed because Expo Router cannot coexist with earnings/index.tsx for the same route."
+}
