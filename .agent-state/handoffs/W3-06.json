@@ -1,0 +1,29 @@
+{
+  "task_id": "W3-06",
+  "branch": "frontend/W3-06-driver-pod",
+  "changed_files": [
+    "apps/mobile/app/(driver)/pod/[orderId].tsx",
+    "apps/mobile/app/(driver)/pod/__tests__/DriverPodScreen.test.tsx",
+    "apps/mobile/components/driver/pod/index.ts",
+    "apps/mobile/components/driver/pod/PinEntry.tsx",
+    "apps/mobile/components/driver/pod/PhotoUpload.tsx",
+    "apps/mobile/components/driver/pod/PodSuccess.tsx",
+    "apps/mobile/components/driver/pod/__tests__/usePodSubmit.test.ts",
+    "apps/mobile/components/driver/pod/useOrderStatusWS.ts",
+    "apps/mobile/components/driver/pod/usePodSubmit.ts"
+  ],
+  "implemented_endpoints": [
+    "POST /orders/{orderId}/pod (submitProofOfDelivery) — primary POD path with 4-digit PIN or photo URL",
+    "POST /orders/{orderId}/fsm-transition (fsmTransition) — fallback out_for_delivery -> delivered"
+  ],
+  "kafka_topics_produced": [],
+  "kafka_topics_consumed": [
+    "order:{orderId} channel — order.status.changed / order.delivered / order.completed events"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint apps/mobile/app/(driver)/pod apps/mobile/components/driver/pod",
+    "npx jest --config apps/mobile/jest.config.js app/(driver)/pod components/driver/pod --silent"
+  ],
+  "notes_for_downstream_agents": "React Native Testing Library's render() is broken in this environment (StyleSheet.flatten missing + host-component detection failure on the react-native mock), so tests use react-test-renderer directly with act(). All 12 tests pass across 2 suites (4 in usePodSubmit.test.ts, 8 in DriverPodScreen.test.tsx). Ownership clean: every changed file is under owned_paths apps/mobile/app/(driver)/pod/ or apps/mobile/components/driver/pod/. No frozen contracts were modified. The generated typed client (@/lib/api re-exports @swiftdash/shared/api-client) already exposes orders.submitPOD and orders.fsmTransition matching the frozen order-service OpenAPI contract (PodRequest/PodResponse, FsmTransitionRequest). WebSocket reuse the raw-ws pattern from useMerchantOrderWebSocket with access token passed via useAuthStore."
+}
