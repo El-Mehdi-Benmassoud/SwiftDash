@@ -1,0 +1,11 @@
+{
+  "task_id": "W3-03",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json (exit 0)",
+    "npx eslint apps/mobile/app/(driver)/offers apps/mobile/components/driver/offers (exit 0)",
+    "npx jest --config apps/mobile/jest.config.js apps/mobile/app/(driver)/offers apps/mobile/components/driver/offers --silent (5 suites, 20 tests passed)"
+  ],
+  "summary": "W3-03 Driver offer screen PASS. Implements GET /dispatch/offers (driverId, status=offered) with payout/ETA/restaurant cards; WS dispatch.offer.created/responded/expired with 60s countdown TTL; accept/reject via POST /dispatch/offers/{id}/respond; max_concurrent_offers=1 guard; loading/empty/error states. tsc/eslint/jest all pass for owned paths."
+}

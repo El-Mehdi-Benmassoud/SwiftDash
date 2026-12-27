@@ -1,0 +1,10 @@
+.git
+node_modules
+apps/
+docs/
+.agent-state/
+infra/.env
+.env*
+**/target
+*.log
+.terraform/

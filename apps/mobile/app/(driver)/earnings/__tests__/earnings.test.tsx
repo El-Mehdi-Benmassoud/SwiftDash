@@ -10,18 +10,16 @@ if (!(StyleSheet as unknown as { flatten?: unknown }).flatten) {
 }
 
 // Bypass RNTL host-component auto-detection (the manual mock does not define Switch).
-configure(
-  {
-    hostComponentNames: {
-      text: 'span',
-      textInput: 'input',
-      image: 'img',
-      switch: 'input',
-      scrollView: 'div',
-      modal: 'div',
-    },
-  } as unknown as Record<string, string>
-);
+configure({
+  hostComponentNames: {
+    text: 'span',
+    textInput: 'input',
+    image: 'img',
+    switch: 'input',
+    scrollView: 'div',
+    modal: 'div',
+  },
+} as unknown as Record<string, string>);
 
 jest.mock('@/lib/api/client', () => ({
   apiClient: { get: jest.fn() },

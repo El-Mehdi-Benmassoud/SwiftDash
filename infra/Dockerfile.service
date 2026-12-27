@@ -1,0 +1,76 @@
+# Parameterized multi-stage Dockerfile for SwiftDash microservices
+# Usage:
+#   docker build --build-arg SERVICE_NAME=<service> --build-arg SERVICE_PORT=<port> -t swiftdash/<service> -f infra/Dockerfile.service .
+#
+# Args:
+#   SERVICE_NAME  - Maven module name under services/ (e.g. auth-user-service)
+#   SERVICE_PORT  - Port the service listens on (e.g. 8081)
+
+# Stage 1: Build the application JAR
+FROM maven:3.9.6-eclipse-temurin-17 AS builder
+
+WORKDIR /app
+
+# Copy root pom.xml and ALL module pom.xml files first (dependency resolution layer)
+# This caches dependency downloads across all services when POMs don't change.
+COPY pom.xml .
+COPY services/shared/pom.xml services/shared/pom.xml
+COPY services/discovery-server/pom.xml services/discovery-server/pom.xml
+COPY services/api-gateway/pom.xml services/api-gateway/pom.xml
+COPY services/auth-user-service/pom.xml services/auth-user-service/pom.xml
+COPY services/restaurant-menu-service/pom.xml services/restaurant-menu-service/pom.xml
+COPY services/order-service/pom.xml services/order-service/pom.xml
+COPY services/payment-service/pom.xml services/payment-service/pom.xml
+COPY services/dispatch-location-service/pom.xml services/dispatch-location-service/pom.xml
+COPY services/admin-service/pom.xml services/admin-service/pom.xml
+
+# Resolve and download all dependencies (cached layer, no --offline go-offline)
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn dependency:go-offline -B
+
+# Copy source for all modules
+COPY services/shared/src services/shared/src
+COPY services/discovery-server/src services/discovery-server/src
+COPY services/api-gateway/src services/api-gateway/src
+COPY services/auth-user-service/src services/auth-user-service/src
+COPY services/restaurant-menu-service/src services/restaurant-menu-service/src
+COPY services/order-service/src services/order-service/src
+COPY services/payment-service/src services/payment-service/src
+COPY services/dispatch-location-service/src services/dispatch-location-service/src
+COPY services/admin-service/src services/admin-service/src
+
+# Build only the target service module (with -am to include shared dependencies)
+ARG SERVICE_NAME
+ARG SERVICE_PORT
+
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -pl services/${SERVICE_NAME} -am package -DskipTests -B
+
+# Stage 2: Run the application
+FROM eclipse-temurin:17-jre-alpine
+
+# ARGs must be declared AFTER FROM in each stage that uses them
+ARG SERVICE_NAME
+ARG SERVICE_PORT
+ARG VERSION=1.0.0-MVP
+
+WORKDIR /app
+
+# Create a non-root user (UID/GID 1001)
+RUN addgroup -g 1001 -S appgroup && \
+    adduser -S appuser -u 1001 -G appgroup
+
+USER appuser
+
+# Copy only the executable Spring Boot JAR from the builder stage
+# Exclude *-plain.jar and *.original artifacts
+COPY --from=builder --chown=appuser:appgroup \
+    /app/services/${SERVICE_NAME}/target/${SERVICE_NAME}-${VERSION}.jar \
+    app.jar
+
+EXPOSE ${SERVICE_PORT}
+
+HEALTHCHECK --interval=30s --timeout=10s --retries=5 --start-period=60s \
+    CMD wget -qO- http://localhost:${SERVICE_PORT}/actuator/health || exit 1
+
+ENTRYPOINT ["java", "-jar", "app.jar"]

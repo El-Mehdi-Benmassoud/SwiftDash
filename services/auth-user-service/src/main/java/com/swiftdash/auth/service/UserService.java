@@ -16,12 +16,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
-@Configuration
 @RequiredArgsConstructor
 public class UserService {
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -50,7 +48,7 @@ public class UserService {
             return null;
         }
         User user = userOpt.get();
-        if (!passwordEncoder.matches(rawPassword, user.getPasswordHash())) {
+        if (!new BCryptPasswordEncoder().matches(rawPassword, user.getPasswordHash())) {
             return null;
         }
         return user;
@@ -71,7 +69,7 @@ public class UserService {
 
         User user = User.builder()
             .email(email)
-            .passwordHash(passwordEncoder.encode(rawPassword))
+            .passwordHash(new BCryptPasswordEncoder().encode(rawPassword))
             .firstName(firstName)
             .lastName(lastName)
             .phone(phone)

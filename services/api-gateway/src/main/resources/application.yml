@@ -129,7 +129,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,gateway/routes,circuitbreakers,circuitbreakerevents
+        include: health,info
   endpoint:
     health:
       show-details: always

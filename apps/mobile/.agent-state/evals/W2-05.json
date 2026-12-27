@@ -1,0 +1,11 @@
+{
+  "task_id": "W2-05",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    "npx tsc --noEmit",
+    "npx eslint .",
+    "npx jest -- app/(customer)/orders/__tests__/index.test.tsx"
+  ],
+  "summary": "W2-05 Customer order history + cancellation implemented and verified. GET /orders list with status filter + pagination, POST /orders/{id}/cancel with inline 409 handling, empty/loading/error states, WS order.cancelled row refresh + refund banner, and 10 RNTL tests covering history list, cancel, validation, 409 conflict, refund banner, and WebSocket refresh — all pass. tsc and eslint pass for owned files."
+}

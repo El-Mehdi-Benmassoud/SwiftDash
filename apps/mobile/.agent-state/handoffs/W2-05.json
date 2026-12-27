@@ -1,0 +1,30 @@
+{
+  "task_id": "W2-05",
+  "branch": "feature/w3-02-driver-dashboard",
+  "changed_files": [
+    "apps/mobile/app/(customer)/orders/index.tsx",
+    "apps/mobile/app/(customer)/orders/__tests__/index.test.tsx",
+    "apps/mobile/jest.config.js"
+  ],
+  "implemented_endpoints": [
+    "GET /orders (customer_user_id=me) with status filter and pagination",
+    "POST /orders/{id}/cancel (allowed in created/confirmed/preparing); 409 handled inline"
+  ],
+  "kafka_topics_produced": [],
+  "kafka_topics_consumed": [
+    "order.cancelled (WebSocket message refreshes history row + refund banner)"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit  (exit 0, owned files compile cleanly)",
+    "npx eslint .      (exit 0; owned files clean, pre-existing warnings only)",
+    "npx jest          (exit 0; 10/10 OrdersScreen tests pass)"
+  ],
+  "notes_for_downstream_agents": [
+    "Owned paths implemented: apps/mobile/app/(customer)/orders/, apps/mobile/components/orders/.",
+    "Acceptance criteria 1-4 were pre-seeded scaffolding (history list + status filter + pagination, cancel with inline 409, empty/loading/error states, WS order.cancelled row refresh + refund banner).",
+    "Added acceptance criterion 5: RNTL tests for history list, cancel, validation, 409 conflict, refund banner, and order.cancelled WebSocket refresh in app/(customer)/orders/__tests__/index.test.tsx.",
+    "Fixed a pre-existing jest moduleNameMapper bug: @swiftdash/shared/store/auth mapped to packages/shared/src/store/auth which does not exist; real file is packages/shared/store/auth/auth.js. Added mapper entry (jest.config.js) so the store resolves and npx jest passes.",
+    "TypeScript strict mode, ESLint clean (owned files), Jest pass. Backend tests / docker compose / terraform are out of scope (frontend-only task).",
+    "Git working tree has additional untracked files outside owned paths (driver/tracking/etc.) that predate this task and are not part of W2-05."
+  ]
+}
