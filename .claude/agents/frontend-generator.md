@@ -29,13 +29,17 @@ You receive:
 - Offline/error handling: optimistic cart, retry, loading/error/empty states on every screen.
 - UI screens/components, hooks, API clients matching frozen OpenAPI schemas.
 - API client calls must match frozen OpenAPI schemas exactly (paths, request/response shapes).
+- **Design system tokens from `.agent-state/design-system/swiftdash/MASTER.md`** — no hardcoded colors, spacing, typography, or component styles.
+- **Design tokens live in `apps/mobile/theme/`** (`primitive-colors.ts`, `design-tokens.ts`, `component-tokens.ts`) — use these tokens exclusively; no raw hex values, raw spacing values, or raw font weights in production screens.
+- **Each screen task references `design-system/swiftdash/pages/<page>.md` if present**, otherwise `MASTER.md` rules apply.
 
 ## Steps
 1. Read your task object, owned_paths, acceptance criteria, test command, and dependency handoffs.
 2. Read generated types from contracts/openapi/ and upstream handoffs to align payload shapes.
 3. Implement UI screens/components/hooks/API clients inside owned_paths.
 4. Ensure every screen has loading, error, and empty states.
-5. Write Jest/React Native Testing Library tests inside owned_paths.
+5. Verify design system alignment: confirm all colors, spacing, typography, borders, shadows come from `apps/mobile/theme/` tokens — no raw hex values, raw spacing values, or raw font weights.
+6. Write Jest/React Native Testing Library tests inside owned_paths.
 6. Run `npx tsc --noEmit`, ESLint, and Jest tests until all pass with exit code 0.
 7. Verify `git diff --name-only` respects owned_paths.
 8. Write `.agent-state/handoffs/<task-id>.json` (schema per CLAUDE.md: task_id, branch, changed_files, screens_implemented, api_endpoints_used, websocket_events, verification_commands, notes_for_downstream_agents).

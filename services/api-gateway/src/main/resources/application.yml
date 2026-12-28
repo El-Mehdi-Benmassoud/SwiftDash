@@ -130,9 +130,9 @@ resilience4j:
       web:
         exposure:
           include: health,info
-  main:
-    allow-bean-definition-overriding: true
+    main:
+      allow-bean-definition-overriding: true
     health:
-      show-details: always
+      show-details: true
     circuitbreakers:
       enabled: true
