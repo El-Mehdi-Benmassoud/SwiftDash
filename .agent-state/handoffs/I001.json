@@ -1,0 +1,40 @@
+{
+  "task_id": "I001",
+  "branch": "worktree-agent-a8ffabbdcbcff2a3e",
+  "changed_files": [
+    "infra/docker/validate-compose.sh"
+  ],
+  "docker_compose_file": "infra/docker-compose.yml",
+  "docker_services_validated": [
+    "postgres-auth",
+    "postgres-restaurant",
+    "postgres-order",
+    "postgres-payment",
+    "postgres-dispatch",
+    "postgres-admin",
+    "kafka",
+    "redis",
+    "discovery-server",
+    "api-gateway",
+    "auth-user-service",
+    "restaurant-menu-service",
+    "order-service",
+    "payment-service",
+    "dispatch-location-service",
+    "admin-service"
+  ],
+  "dockerfiles_checked": [
+    "infra/Dockerfile.service"
+  ],
+  "terraform_validation": {
+    "validate": "pass",
+    "fmt_check": "pass"
+  },
+  "verification_commands": [
+    "POSTGRES_PASSWORD=test123 EUREKA_ADMIN_PASSWORD=admin123 docker compose -f infra/docker-compose.yml config",
+    "POSTGRES_PASSWORD=test123 EUREKA_ADMIN_PASSWORD=admin123 ./infra/docker/validate-compose.sh",
+    "terraform -chdir=infra/terraform validate",
+    "terraform -chdir=infra/terraform fmt -check -recursive"
+  ],
+  "notes_for_downstream_agents": "I001 adds infra/docker/validate-compose.sh only; infra/docker-compose.yml (T005-owned) and infra/Dockerfiles.* (T005-owned) were NOT modified. The script validates that docker compose config parses, all 16 services define a healthcheck, every compose-referenced Dockerfile uses a non-root USER (infra/Dockerfile.service -> USER appuser), and no hardcoded secrets exist in compose files or Dockerfiles (only ${VAR} references). Requires POSTGRES_PASSWORD and EUREKA_ADMIN_PASSWORD env vars; never hardcode real secrets. Cross-checked that terraform -chdir=infra/terraform validate and fmt -check -recursive exit 0 (T013-owned). No forbidden libraries (Ribbon/Hystrix/Zuul/Sleuth/RestTemplate) present in infra/docker/. git diff scope is limited to infra/docker/."
+}
