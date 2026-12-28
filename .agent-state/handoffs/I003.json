@@ -1,0 +1,28 @@
+{
+  "task_id": "I003",
+  "branch": "feature/I003-ci-lint-validation",
+  "changed_files": [
+    "scripts/ci/lint-workflows.py",
+    "scripts/ci/validate-contracts.py",
+    "scripts/ci/scan-forbidden-libs.py"
+  ],
+  "implemented_docker_checks": [
+    "docker compose -f infra/docker-compose.yml config (exit 0)"
+  ],
+  "implemented_terraform_checks": [
+    "terraform -chdir=infra/terraform init -backend=false (exit 0)",
+    "terraform -chdir=infra/terraform validate (exit 0)",
+    "terraform -chdir=infra/terraform fmt -check -recursive (exit 0)"
+  ],
+  "verification_commands": [
+    "python3 scripts/ci/lint-workflows.py",
+    "python3 scripts/ci/validate-contracts.py",
+    "python3 scripts/ci/scan-forbidden-libs.py",
+    "python3 -c \"import yaml; [yaml.safe_load(open(f)) for f in __import__('glob').glob('.github/workflows/*.yml')]\"",
+    "docker compose -f infra/docker-compose.yml config",
+    "terraform -chdir=infra/terraform init -backend=false && terraform -chdir=infra/terraform validate",
+    "terraform -chdir=infra/terraform fmt -check -recursive",
+    "git status --short  (must show only scripts/ci/)"
+  ],
+  "notes_for_downstream_agents": "Created CI helper scripts under scripts/ci/ only (ownership strictly scripts/ci/; .github/workflows/ owned by T014 and not modified). lint-workflows.py parses all .github/workflows/*.yml files (warns+exit 0 when none present, as in this worktree snapshot where T014's 15 workflows are not yet checked out; validates them in real CI). validate-contracts.py fails if contracts/ is modified (frozen contracts). scan-forbidden-libs.py fails on Ribbon/Hystrix/Zuul/Sleuth/RestTemplate matches in Java/build files under services/. docker compose config and terraform validate/fmt all pass (terraform requires `init` before validate). No tracked files modified besides new scripts/ci/ scripts; __pycache__ cleaned up. Wave gate (integration-evaluator PASS before next wave) is enforced by T014's integration-evaluator workflow, not by these scripts."
+}
