@@ -159,9 +159,9 @@ describe('AdminModerationScreen', () => {
   });
 
   it('does not allow deactivating own account', async () => {
-    (api.admin.listUsers as jest.Mock).mockResolvedValue({ data: [
-      { id: 'current-user-1', email: 'me@example.com', role: 'ADMIN', isActive: true },
-    ] });
+    (api.admin.listUsers as jest.Mock).mockResolvedValue({
+      data: [{ id: 'current-user-1', email: 'me@example.com', role: 'ADMIN', isActive: true }],
+    });
     (api.admin.updateUser as jest.Mock).mockResolvedValue({});
 
     const { findByText, getAllByText } = renderScreen();
