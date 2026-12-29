@@ -1,0 +1,11 @@
+{
+  "task_id": "W4-05",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint apps/mobile/app/(admin)/throttling",
+    "npx jest app/(admin)/throttling/__tests__/index.test.tsx --silent"
+  ],
+  "summary": "W4-05 Admin throttling PASS. AdminThrottlingScreen with GET /admin/throttling and PUT /admin/throttling rate-limit config: list throttle rules per role/path (rpm, burst), add/update/delete rules with rpm/burst validation (>=1), loading/error/empty states. RNTL tests cover throttling rules render, create rule via API, delete rule after confirmation, empty state. tsc/eslint/jest all exit 0 for owned paths. Ownership confined to apps/mobile/app/(admin)/throttling/."
+}

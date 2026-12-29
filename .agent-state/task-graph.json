@@ -1390,8 +1390,8 @@
         "RNTL tests for config table and update",
         "npx tsc --noEmit, npx eslint, npx jest pass"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/W4-05.json",
       "eval_path": ".agent-state/evals/W4-05.json",
