@@ -1,0 +1,28 @@
+{
+  "task_id": "I002",
+  "branch": "main",
+  "changed_files": [
+    "infra/terraform/envs/dev/main.tf",
+    "infra/terraform/envs/staging/main.tf",
+    "infra/terraform/envs/prod/main.tf"
+  ],
+  "docker_compose_file": null,
+  "docker_services_validated": null,
+  "dockerfiles_checked": null,
+  "terraform_validation": {
+    "validate": "pass",
+    "fmt_check": "pass"
+  },
+  "verification_commands": [
+    "terraform -chdir=infra/terraform init -backend=false",
+    "terraform -chdir=infra/terraform validate",
+    "terraform -chdir=infra/terraform fmt -check -recursive",
+    "terraform -chdir=infra/terraform/envs/dev init -backend=false",
+    "terraform -chdir=infra/terraform/envs/dev validate",
+    "terraform -chdir=infra/terraform/envs/staging init -backend=false",
+    "terraform -chdir=infra/terraform/envs/staging validate",
+    "terraform -chdir=infra/terraform/envs/prod init -backend=false",
+    "terraform -chdir=infra/terraform/envs/prod validate"
+  ],
+  "notes_for_downstream_agents": "I002 adds terraform envs for dev/staging/prod referencing T013 modules with only accepted variables. No hardcoded secrets. terraform init/validate/fmt all exit 0. Ownership limited to infra/terraform/envs/."
+}

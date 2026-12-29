@@ -1445,8 +1445,8 @@
         "No hardcoded secrets in env configs",
         "Ownership limited to infra/terraform/envs/"
       ],
-      "status": "PENDING",
-      "branch": null,
+      "status": "MERGED",
+      "branch": "main",
       "worktree_path": null,
       "handoff_path": ".agent-state/handoffs/I002.json",
       "eval_path": ".agent-state/evals/I002.json",

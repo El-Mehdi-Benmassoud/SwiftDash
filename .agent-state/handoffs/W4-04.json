@@ -1,0 +1,23 @@
+{
+  "task_id": "W4-04",
+  "branch": "feature/w4-04-admin-W404",
+  "changed_files": [
+    "apps/mobile/app/(admin)/moderation.tsx",
+    "apps/mobile/app/(admin)/moderation/index.tsx",
+    "apps/mobile/app/(admin)/moderation/__tests__/index.test.tsx"
+  ],
+  "screens_implemented": [
+    "AdminModerationScreen (GET /admin/users with role/is_active filters and pagination, suspend/activate and role change via PATCH /admin/users/{id}, cannot-deactivate-own-account guard)"
+  ],
+  "api_endpoints_used": [
+    "GET /admin/users",
+    "PATCH /admin/users/{id}"
+  ],
+  "websocket_events": [],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint apps/mobile/app/(admin)/moderation",
+    "npx jest app/(admin)/moderation/__tests__/index.test.tsx --silent"
+  ],
+  "notes_for_downstream_agents": "Moderation screen with user list, suspend/activate, role change, cannot-deactivate-own-account guard, loading/error/empty states. Uses design-system tokens from apps/mobile/theme/. Ownership confined to apps/mobile/app/(admin)/moderation/."
+}

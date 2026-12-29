@@ -1,0 +1,27 @@
+{
+  "task_id": "W4-02",
+  "branch": "feature/w4-02-admin-W402",
+  "changed_files": [
+    "apps/mobile/app/(admin)/zones.tsx",
+    "apps/mobile/app/(admin)/zones/index.tsx",
+    "apps/mobile/components/admin/zones/ZoneCard.tsx",
+    "apps/mobile/components/admin/zones/index.ts",
+    "apps/mobile/app/(admin)/zones/__tests__/index.test.tsx"
+  ],
+  "screens_implemented": [
+    "AdminZonesScreen (GET/POST/PUT/DELETE /admin/zones zone CRUD with coverage_polygon GeoJSON and base_delivery_fee)"
+  ],
+  "api_endpoints_used": [
+    "GET /admin/zones",
+    "POST /admin/zones",
+    "PUT /admin/zones/{id}",
+    "DELETE /admin/zones/{id}"
+  ],
+  "websocket_events": [],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint apps/mobile/app/(admin)/zones apps/mobile/components/admin/zones",
+    "npx jest app/(admin)/zones/__tests__/index.test.tsx --silent"
+  ],
+  "notes_for_downstream_agents": "Zone management screen with CRUD forms, coverage polygon support, loading/error/empty states. Uses design-system tokens from apps/mobile/theme/. Ownership confined to apps/mobile/app/(admin)/zones/ and apps/mobile/components/admin/zones/."
+}

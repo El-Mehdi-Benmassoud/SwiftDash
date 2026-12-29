@@ -1,0 +1,28 @@
+{
+  "task_id": "W4-01",
+  "branch": "feature/w4-01-admin-W401",
+  "changed_files": [
+    "apps/mobile/app/(admin)/dashboard.tsx",
+    "apps/mobile/app/(admin)/dashboard/index.tsx",
+    "apps/mobile/components/admin/dashboard/AlertsList.tsx",
+    "apps/mobile/components/admin/dashboard/StatCard.tsx",
+    "apps/mobile/components/admin/dashboard/index.ts"
+  ],
+  "screens_implemented": [
+    "AdminDashboardScreen (GET /admin/dashboard/stats, GET /dispatch/offers pending-offer volume, WebSocket order.status.changed and driver.offline subscriptions, auto-refresh with WS override)"
+  ],
+  "api_endpoints_used": [
+    "GET /admin/dashboard/stats",
+    "GET /dispatch/offers"
+  ],
+  "websocket_events": [
+    "order.status.changed (order:*) feeds ops board",
+    "driver.offline raises alert"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint apps/mobile/app/(admin)/dashboard apps/mobile/components/admin/dashboard",
+    "npx jest app/(admin)/dashboard/__tests__/index.test.tsx --silent"
+  ],
+  "notes_for_downstream_agents": "Admin dashboard screen with stats cards, alerts list, WS status indicator, auto-refresh 10s with WS override, loading/error/empty states. Uses design-system tokens from apps/mobile/theme/. Ownership confined to apps/mobile/app/(admin)/dashboard/ and apps/mobile/components/admin/dashboard/."
+}

@@ -1,0 +1,25 @@
+{
+  "task_id": "W4-03",
+  "branch": "feature/w4-03-admin-W403",
+  "changed_files": [
+    "apps/mobile/app/(admin)/promotions.tsx",
+    "apps/mobile/app/(admin)/promotions/index.tsx",
+    "apps/mobile/app/(admin)/promotions/__tests__/index.test.tsx"
+  ],
+  "screens_implemented": [
+    "AdminPromotionsScreen (GET/POST/PUT/DELETE /admin/promotions promo CRUD with code, discount type/value, validity dates, usage limit)"
+  ],
+  "api_endpoints_used": [
+    "GET /admin/promotions",
+    "POST /admin/promotions",
+    "PUT /admin/promotions/{id}",
+    "DELETE /admin/promotions/{id}"
+  ],
+  "websocket_events": [],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint apps/mobile/app/(admin)/promotions",
+    "npx jest app/(admin)/promotions/__tests__/index.test.tsx --silent"
+  ],
+  "notes_for_downstream_agents": "Promotions screen with CRUD forms, date-range and code-uniqueness validation, loading/error/empty states. Uses design-system tokens from apps/mobile/theme/. Ownership confined to apps/mobile/app/(admin)/promotions/."
+}

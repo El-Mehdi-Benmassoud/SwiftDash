@@ -1,0 +1,23 @@
+{
+  "task_id": "W4-05",
+  "branch": "feature/w4-05-admin-W405",
+  "changed_files": [
+    "apps/mobile/app/(admin)/throttling.tsx",
+    "apps/mobile/app/(admin)/throttling/index.tsx",
+    "apps/mobile/app/(admin)/throttling/__tests__/index.test.tsx"
+  ],
+  "screens_implemented": [
+    "AdminThrottlingScreen (GET /admin/throttling and PUT /admin/throttling rate-limit config per role/path)"
+  ],
+  "api_endpoints_used": [
+    "GET /admin/throttling",
+    "PUT /admin/throttling"
+  ],
+  "websocket_events": [],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint apps/mobile/app/(admin)/throttling",
+    "npx jest app/(admin)/throttling/__tests__/index.test.tsx --silent"
+  ],
+  "notes_for_downstream_agents": "Throttling config screen with rate-limit rules per role/path (rpm, burst), add/update/delete with validation (>=1), loading/error/empty states. Uses design-system tokens from apps/mobile/theme/. Ownership confined to apps/mobile/app/(admin)/throttling/."
+}

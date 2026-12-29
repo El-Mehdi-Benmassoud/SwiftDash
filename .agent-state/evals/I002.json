@@ -1,0 +1,17 @@
+{
+  "task_id": "I002",
+  "verdict": "PASS",
+  "blocking_issues": [],
+  "tests_run": [
+    "terraform -chdir=infra/terraform init -backend=false",
+    "terraform -chdir=infra/terraform validate",
+    "terraform -chdir=infra/terraform fmt -check -recursive",
+    "terraform -chdir=infra/terraform/envs/dev init -backend=false",
+    "terraform -chdir=infra/terraform/envs/dev validate",
+    "terraform -chdir=infra/terraform/envs/staging init -backend=false",
+    "terraform -chdir=infra/terraform/envs/staging validate",
+    "terraform -chdir=infra/terraform/envs/prod init -backend=false",
+    "terraform -chdir=infra/terraform/envs/prod validate"
+  ],
+  "summary": "I002 Terraform multi-stage environment validation PASS. Added infra/terraform/envs/dev/, staging/, prod/ with stage-appropriate instance sizing documented as comments. All envs reference only T013 module-accepted variables (vpc_id, subnet_ids, environment, db_password). No hardcoded secrets (db_password is a sensitive variable). terraform init, validate, and fmt -check -recursive all exit 0 for root and all three envs. Ownership limited to infra/terraform/envs/."
+}
