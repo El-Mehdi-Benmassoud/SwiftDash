@@ -1,2 +1,3 @@
 .claude/worktrees/
 services/*/target/
+infra/terraform/.terraform/
