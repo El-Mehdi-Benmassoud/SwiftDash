@@ -1,0 +1,28 @@
+{
+  "task_id": "W3-04",
+  "branch": "main",
+  "changed_files": [
+    "apps/mobile/app/(driver)/dispatch/navigation/index.tsx",
+    "apps/mobile/components/driver/navigation/DispatchMap.tsx",
+    "apps/mobile/components/driver/navigation/useGpsPublish.ts",
+    "apps/mobile/components/driver/navigation/index.ts",
+    "apps/mobile/app/(driver)/dispatch/navigation/__tests__/NavigationScreen.test.tsx"
+  ],
+  "screens_implemented": [
+    "DriverDispatchNavigationScreen (GET /dispatch/tracking/{orderId}, GPS publish via POST /dispatch/location + WS driver.location.publish)"
+  ],
+  "api_endpoints_used": [
+    "GET /dispatch/tracking/{orderId}",
+    "POST /dispatch/location"
+  ],
+  "websocket_events": [
+    "driver.location.publish (every ~4s)",
+    "driver.location.updated (heartbeat)"
+  ],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint apps/mobile/app/(driver)/dispatch/navigation apps/mobile/components/driver/navigation",
+    "npx jest apps/mobile/app/(driver)/dispatch/navigation --silent"
+  ],
+  "notes_for_downstream_agents": "Driver navigation screen with route polyline, GPS publish, heartbeat, retry queue when offline. Ownership confined to apps/mobile/app/(driver)/dispatch/navigation/ and apps/mobile/components/driver/navigation/."
+}

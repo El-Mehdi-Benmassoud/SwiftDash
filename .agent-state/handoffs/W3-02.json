@@ -1,0 +1,25 @@
+{
+  "task_id": "W3-02",
+  "branch": "main",
+  "changed_files": [
+    "apps/mobile/app/(driver)/dashboard/index.tsx",
+    "apps/mobile/components/driver/dashboard/DriverProfileCard.tsx",
+    "apps/mobile/components/driver/dashboard/index.ts",
+    "apps/mobile/app/(driver)/dashboard/__tests__/dashboard.test.tsx",
+    "apps/mobile/components/driver/dashboard/__tests__/DriverProfileCard.test.tsx"
+  ],
+  "screens_implemented": [
+    "DriverDashboardScreen (GET /auth/me with DRIVER role gate, online/offline toggle via PATCH /dispatch/drivers/me/availability)"
+  ],
+  "api_endpoints_used": [
+    "GET /auth/me",
+    "PATCH /dispatch/drivers/me/availability"
+  ],
+  "websocket_events": [],
+  "verification_commands": [
+    "npx tsc --noEmit -p apps/mobile/tsconfig.json",
+    "npx eslint apps/mobile/app/(driver)/dashboard apps/mobile/components/driver/dashboard",
+    "npx jest apps/mobile/app/(driver)/dashboard apps/mobile/components/driver/dashboard --silent"
+  ],
+  "notes_for_downstream_agents": "Driver dashboard with availability toggle (optimistic with rollback), loading/error states. Ownership confined to apps/mobile/app/(driver)/dashboard/ and apps/mobile/components/driver/dashboard/."
+}
