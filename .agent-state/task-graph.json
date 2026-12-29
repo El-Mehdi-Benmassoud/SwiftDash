@@ -1251,6 +1251,236 @@
       "source": "frontend",
       "build_command": null,
       "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(customer)/rate apps/mobile/components/ratings apps/mobile/components/notifications --silent && npx eslint apps/mobile/app/(customer)/rate apps/mobile/components/ratings apps/mobile/components/notifications"
+    },
+    {
+      "id": "W4-01",
+      "name": "Admin: live-ops dashboard",
+      "wave": 4,
+      "depends_on": [
+        "W0-03",
+        "W1-01",
+        "W1-02",
+        "W1-03"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(admin)/dashboard/",
+        "apps/mobile/components/admin/dashboard/"
+      ],
+      "acceptance_criteria": [
+        "Admin dashboard (RN Web): GET /admin/dashboard/stats → active orders + stats (drivers online, merchants online, alerts)",
+        "WS order.status.changed (order:*) feeds ops board; driver.offline raises alert",
+        "GET /dispatch/offers pending-offer volume; GET /actuator/gateway/routes route introspection",
+        "Loading/error/empty states; auto-refresh 10s with WS override",
+        "RNTL tests for stats render and WS alert handling",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "status": "MERGED",
+      "branch": "main",
+      "worktree_path": null,
+      "handoff_path": ".agent-state/handoffs/W4-01.json",
+      "eval_path": ".agent-state/evals/W4-01.json",
+      "source": "frontend",
+      "build_command": null,
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(admin)/dashboard apps/mobile/components/admin/dashboard --silent && npx eslint apps/mobile/app/(admin)/dashboard apps/mobile/components/admin/dashboard"
+    },
+    {
+      "id": "W4-02",
+      "name": "Admin: zone management (coverage polygons)",
+      "wave": 4,
+      "depends_on": [
+        "W1-01",
+        "W1-02",
+        "W1-03",
+        "W3-01"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(admin)/zones/",
+        "apps/mobile/components/admin/zones/"
+      ],
+      "acceptance_criteria": [
+        "Zone CRUD: GET/POST/PUT/DELETE /admin/zones (listZones/createZone/updateZone/deleteZone, frozen contract) with coverage_polygon (GeoJSON) and base_delivery_fee",
+        "Map-based polygon editor (reuses map patterns from W3-01 components/map)",
+        "Invalid polygon and duplicate-name validation; optimistic with rollback",
+        "RNTL tests for create/edit/delete and polygon validation",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "status": "MERGED",
+      "branch": "main",
+      "worktree_path": null,
+      "handoff_path": ".agent-state/handoffs/W4-02.json",
+      "eval_path": ".agent-state/evals/W4-02.json",
+      "source": "frontend",
+      "build_command": null,
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(admin)/zones apps/mobile/components/admin/zones --silent && npx eslint apps/mobile/app/(admin)/zones apps/mobile/components/admin/zones"
+    },
+    {
+      "id": "W4-03",
+      "name": "Admin: promotions (CRUD promo codes)",
+      "wave": 4,
+      "depends_on": [
+        "W1-01",
+        "W1-02",
+        "W1-03"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(admin)/promotions/",
+        "apps/mobile/components/admin/promotions/"
+      ],
+      "acceptance_criteria": [
+        "Promo CRUD: GET/POST/PUT/DELETE /admin/promotions (listPromotions/createPromotion/updatePromotion/deletePromotion, frozen contract) with code, discount type/value, min/max, validity, usage limit",
+        "Date-range and code-uniqueness validation; inactive instead of hard delete where supported",
+        "Loading/error/empty states",
+        "RNTL tests for promotion form and list",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "status": "MERGED",
+      "branch": "main",
+      "worktree_path": null,
+      "handoff_path": ".agent-state/handoffs/W4-03.json",
+      "eval_path": ".agent-state/evals/W4-03.json",
+      "source": "frontend",
+      "build_command": null,
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(admin)/promotions apps/mobile/components/admin/promotions --silent && npx eslint apps/mobile/app/(admin)/promotions apps/mobile/components/admin/promotions"
+    },
+    {
+      "id": "W4-04",
+      "name": "Admin: user/driver/merchant moderation",
+      "wave": 4,
+      "depends_on": [
+        "W1-01",
+        "W1-02",
+        "W1-03"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(admin)/moderation/",
+        "apps/mobile/components/admin/moderation/"
+      ],
+      "acceptance_criteria": [
+        "User list: GET /admin/users with role/is_active filters and pagination",
+        "Suspend/activate (is_active) and role change via PATCH /admin/users/{id}",
+        "Cannot deactivate own account guard; loading/error states",
+        "RNTL tests for list, toggle, role change",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "status": "MERGED",
+      "branch": "main",
+      "worktree_path": null,
+      "handoff_path": ".agent-state/handoffs/W4-04.json",
+      "eval_path": ".agent-state/evals/W4-04.json",
+      "source": "frontend",
+      "build_command": null,
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(admin)/moderation apps/mobile/components/admin/moderation --silent && npx eslint apps/mobile/app/(admin)/moderation apps/mobile/components/admin/moderation"
+    },
+    {
+      "id": "W4-05",
+      "name": "Admin: throttling / rate-limit configuration",
+      "wave": 4,
+      "depends_on": [
+        "W1-01",
+        "W1-02",
+        "W1-03"
+      ],
+      "owned_paths": [
+        "apps/mobile/app/(admin)/throttling/",
+        "apps/mobile/components/admin/throttling/"
+      ],
+      "acceptance_criteria": [
+        "GET /admin/throttling shows rate limits per role/path (rpm, burst) (getThrottlingConfig/updateThrottlingConfig, frozen contract); PUT updates config",
+        "Validation of rpm/burst values; loading/error states",
+        "RNTL tests for config table and update",
+        "npx tsc --noEmit, npx eslint, npx jest pass"
+      ],
+      "status": "PENDING",
+      "branch": null,
+      "worktree_path": null,
+      "handoff_path": ".agent-state/handoffs/W4-05.json",
+      "eval_path": ".agent-state/evals/W4-05.json",
+      "source": "frontend",
+      "build_command": null,
+      "test_command": "npx tsc --noEmit -p apps/mobile/tsconfig.json && npx jest apps/mobile/app/(admin)/throttling apps/mobile/components/admin/throttling --silent && npx eslint apps/mobile/app/(admin)/throttling apps/mobile/components/admin/throttling"
+    },
+    {
+      "id": "I001",
+      "name": "Docker Compose full-stack integration validation",
+      "wave": 4,
+      "depends_on": [
+        "T005"
+      ],
+      "owned_paths": [
+        "infra/docker/"
+      ],
+      "acceptance_criteria": [
+        "infra/docker/ defines integration healthcheck validation config for all 9 services (Postgres per service, Kafka, Redis, Eureka, api-gateway)",
+        "docker compose -f infra/docker-compose.yml config exits 0 with env vars set",
+        "All service healthchecks defined; validation script confirms compose parses and images reference non-root users",
+        "No secrets committed in compose files or Dockerfiles",
+        "terraform/validate and docker compose config both exit 0",
+        "No forbidden libraries / no hardcoded secrets",
+        "Ownership limited to infra/docker/"
+      ],
+      "status": "MERGED",
+      "branch": "main",
+      "worktree_path": null,
+      "handoff_path": ".agent-state/handoffs/I001.json",
+      "eval_path": ".agent-state/evals/I001.json",
+      "source": "infra",
+      "build_command": "docker compose -f infra/docker-compose.yml config",
+      "test_command": "docker compose -f infra/docker-compose.yml config"
+    },
+    {
+      "id": "I002",
+      "name": "Terraform multi-stage environment validation",
+      "wave": 4,
+      "depends_on": [
+        "T013"
+      ],
+      "owned_paths": [
+        "infra/terraform/envs/"
+      ],
+      "acceptance_criteria": [
+        "infra/terraform/envs/<stage> (dev, staging, prod) with stage-appropriate instance sizing and variable defaults",
+        "terraform -chdir=infra/terraform fmt -check -recursive exits 0",
+        "terraform -chdir=infra/terraform validate exits 0",
+        "Least-privilege IAM roles referenced; secrets in Secrets Manager (not in repo)",
+        "No hardcoded secrets in env configs",
+        "Ownership limited to infra/terraform/envs/"
+      ],
+      "status": "PENDING",
+      "branch": null,
+      "worktree_path": null,
+      "handoff_path": ".agent-state/handoffs/I002.json",
+      "eval_path": ".agent-state/evals/I002.json",
+      "source": "infra",
+      "build_command": "terraform -chdir=infra/terraform validate",
+      "test_command": "terraform -chdir=infra/terraform validate"
+    },
+    {
+      "id": "I003",
+      "name": "CI/CD workflow lint and validation",
+      "wave": 4,
+      "depends_on": [
+        "T014"
+      ],
+      "owned_paths": [
+        "scripts/ci/"
+      ],
+      "acceptance_criteria": [
+        "scripts/ci/ contains workflow lint + contract validation + forbidden-libraries scan scripts",
+        "All 15 GitHub Actions workflow YAML files parse without error",
+        "Contract validation step fails if contracts/ modified",
+        "Forbidden-libraries scan (Ribbon, Hystrix, Zuul, Sleuth, RestTemplate) fails the build on match",
+        "docker compose config and terraform validate steps pass",
+        "Wave gate: integration-evaluator PASS required before next wave",
+        "Ownership limited to scripts/ci/"
+      ],
+      "status": "MERGED",
+      "branch": "main",
+      "worktree_path": null,
+      "handoff_path": ".agent-state/handoffs/I003.json",
+      "eval_path": ".agent-state/evals/I003.json",
+      "source": "infra",
+      "build_command": "python3 -c \"import yaml; [yaml.safe_load(open(f)) for f in __import__('glob').glob('.github/workflows/*.yml')]\"",
+      "test_command": "python3 -c \"import yaml; [yaml.safe_load(open(f)) for f in __import__('glob').glob('.github/workflows/*.yml')]\""
     }
   ],
   "notes_for_downstream_agents": [
