@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SwiftDash Design System Preview</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #FFF7ED;
+      color: #0F172A;
+      line-height: 1.5;
+      padding: 24px;
+    }
+    h1 { font-size: 24px; font-weight: 700; margin-bottom: 24px; color: #0F172A; }
+    h2 { font-size: 18px; font-weight: 700; margin: 24px 0 12px; color: #0F172A; }
+    h3 { font-size: 16px; font-weight: 600; margin: 16px 0 8px; color: #0F172A; }
+    p { font-size: 14px; color: #475569; margin-bottom: 12px; }
+    .token-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+    .token-table th, .token-table td { padding: 12px; text-align: left; border-bottom: 1px solid #FCEAE1; }
+    .token-table th { background: #FDF4F0; font-weight: 600; color: #475569; }
+    .color-swatch { width: 24px; height: 24px; border-radius: 6px; display: inline-block; margin-right: 8px; border: 1px solid #FCEAE1; }
+    .token-row { display: flex; align-items: center; gap: 12px; }
+    .token-name { font-family: monospace; font-size: 13px; color: #EA580C; min-width: 180px; }
+    .token-value { font-family: monospace; font-size: 13px; color: #475569; }
+    .card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-primary { background: #EA580C; color: #000000; }
+    .badge-secondary { background: #FDF4F0; color: #475569; }
+    .badge-destructive { background: #DC2626; color: #FFFFFF; }
+    .badge-accent { background: #2563EB; color: #FFFFFF; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 24px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    .button-primary { background: #EA580C; color: #000000; }
+    .button-secondary { background: transparent; color: #EA580C; border: 2px solid #EA580C; }
+    .button-outline { background: transparent; color: #2563EB; border: 2px solid #2563EB; }
+    .button:disabled { opacity: 0.5; }
+    .input {
+      width: 100%;
+      padding: 16px;
+      border: 1px solid #FCEAE1;
+      border-radius: 8px;
+      font-size: 16px;
+      background: #FFFFFF;
+      color: #0F172A;
+    }
+    .input:focus { border-color: #EA580C; outline: none; box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.1); }
+    .layout-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .widget-card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid #FCEAE1;
+    }
+    .widget-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; color: #0F172A; }
+    .widget-value { font-size: 24px; font-weight: 700; color: #EA580C; }
+    .touch-target { width: 44px; height: 44px; border-radius: 8px; background: #EA580C; display: flex; align-items: center; justify-content: center; color: #000000; font-weight: 700; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h1>SwiftDash Design System</h1>
+  <p>Version 1.0.0-MVP &bull; DoorDash-style food &amp; local delivery platform</p>
+
+  <div class="card">
+    <h2>1. Primitive Colors</h2>
+    <table class="token-table">
+      <thead><tr><th>Token</th><th>Value</th><th>Preview</th></tr></thead>
+      <tbody>
+        <tr><td class="token-name">color-primary</td><td class="token-value">#EA580C</td><td><div class="color-swatch" style="background:#EA580C"></div></td></tr>
+        <tr><td class="token-name">color-secondary</td><td class="token-value">#F97316</td><td><div class="color-swatch" style="background:#F97316"></div></td></tr>
+        <tr><td class="token-name">color-accent</td><td class="token-value">#2563EB</td><td><div class="color-swatch" style="background:#2563EB"></div></td></tr>
+        <tr><td class="token-name">color-background</td><td class="token-value">#FFF7ED</td><td><div class="color-swatch" style="background:#FFF7ED"></div></td></tr>
+        <tr><td class="token-name">color-card</td><td class="token-value">#FFFFFF</td><td><div class="color-swatch" style="background:#FFFFFF"></div></td></tr>
+        <tr><td class="token-name">color-muted</td><td class="token-value">#FDF4F0</td><td><div class="color-swatch" style="background:#FDF4F0"></div></td></tr>
+        <tr><td class="token-name">color-foreground</td><td class="token-value">#0F172A</td><td><div class="color-swatch" style="background:#0F172A"></div></td></tr>
+        <tr><td class="token-name">color-muted-foreground</td><td class="token-value">#475569</td><td><div class="color-swatch" style="background:#475569"></div></td></tr>
+        <tr><td class="token-name">color-border</td><td class="token-value">#FCEAE1</td><td><div class="color-swatch" style="background:#FCEAE1"></div></td></tr>
+        <tr><td class="token-name">color-destructive</td><td class="token-value">#DC2626</td><td><div class="color-swatch" style="background:#DC2626"></div></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>2. Component Tokens</h2>
+    <table class="token-table">
+      <thead><tr><th>Token</th><th>Value</th><th>Preview</th></tr></thead>
+      <tbody>
+        <tr><td class="token-name">button-primary-background</td><td class="token-value">#EA580C</td><td><button class="button button-primary">Primary</button></td></tr>
+        <tr><td class="token-name">button-secondary-background</td><td class="token-value">transparent</td><td><button class="button button-secondary">Secondary</button></td></tr>
+        <tr><td class="token-name">button-outline</td><td class="token-value">#2563EB</td><td><button class="button button-outline">Outline</button></td></tr>
+        <tr><td class="token-name">badge-primary-background</td><td class="token-value">#EA580C</td><td><span class="badge badge-primary">Active</span></td></tr>
+        <tr><td class="token-name">badge-muted-background</td><td class="token-value">#FDF4F0</td><td><span class="badge badge-secondary">Muted</span></td></tr>
+        <tr><td class="token-name">badge-destructive-background</td><td class="token-value">#DC2626</td><td><span class="badge badge-destructive">Destructive</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>3. Typography Scale</h2>
+    <div class="layout-grid">
+      <div class="widget-card">
+        <div class="widget-title">xs (12px)</div>
+        <div class="widget-value" style="font-size:12px">12px</div>
+      </div>
+      <div class="widget-card">
+        <div class="widget-title">sm (14px)</div>
+        <div class="widget-value" style="font-size:14px">14px</div>
+      </div>
+      <div class="widget-card">
+        <div class="widget-title">md (16px)</div>
+        <div class="widget-value" style="font-size:16px">16px</div>
+      </div>
+      <div class="widget-card">
+        <div class="widget-title">lg (18px)</div>
+        <div class="widget-value" style="font-size:18px">18px</div>
+      </div>
+      <div class="widget-card">
+        <div class="widget-title">xl (20px)</div>
+        <div class="widget-value" style="font-size:20px">20px</div>
+      </div>
+      <div class="widget-card">
+        <div class="widget-title">2xl (24px)</div>
+        <div class="widget-value" style="font-size:24px">24px</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4. Touch Targets (44px Minimum)</h2>
+    <div class="layout-grid">
+      <div class="touch-target">44px</div>
+      <div class="touch-target" style="background:#F97316">44px</div>
+      <div class="touch-target" style="background:#2563EB;color:#FFFFFF">44px</div>
+      <div class="touch-target" style="background:#DC2626;color:#FFFFFF">44px</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>5. Screens Covered</h2>
+    <ul style="list-style:none; padding:0">
+      <li style="margin-bottom:8px"><span class="badge badge-primary">Customer</span> Restaurant Discovery</li>
+      <li style="margin-bottom:8px"><span class="badge badge-primary">Customer</span> Restaurant Detail + Menu</li>
+      <li style="margin-bottom:8px"><span class="badge badge-primary">Customer</span> Cart</li>
+      <li style="margin-bottom:8px"><span class="badge badge-primary">Customer</span> Checkout</li>
+      <li style="margin-bottom:8px"><span class="badge badge-primary">Customer</span> Order History</li>
+      <li style="margin-bottom:8px"><span class="badge badge-primary">Customer</span> Live Tracking</li>
+      <li style="margin-bottom:8px"><span class="badge badge-primary">Customer</span> Ratings &amp; Reviews</li>
+      <li style="margin-bottom:8px"><span class="badge badge-secondary">Merchant</span> Dashboard</li>
+      <li style="margin-bottom:8px"><span class="badge badge-secondary">Merchant</span> Menu Management</li>
+      <li style="margin-bottom:8px"><span class="badge badge-secondary">Merchant</span> Order Inbox</li>
+      <li style="margin-bottom:8px"><span class="badge badge-accent">Driver</span> Dashboard</li>
+      <li style="margin-bottom:8px"><span class="badge badge-accent">Driver</span> Offers</li>
+      <li style="margin-bottom:8px"><span class="badge badge-accent">Driver</span> Navigation + GPS</li>
+      <li style="margin-bottom:8px"><span class="badge badge-accent">Driver</span> Handoff Events</li>
+      <li style="margin-bottom:8px"><span class="badge badge-accent">Driver</span> Proof of Delivery</li>
+      <li style="margin-bottom:8px"><span class="badge badge-accent">Driver</span> Earnings</li>
+      <li style="margin-bottom:8px"><span class="badge badge-destructive">Admin</span> Live-ops Dashboard</li>
+      <li style="margin-bottom:8px"><span class="badge badge-destructive">Admin</span> Zone Management</li>
+      <li style="margin-bottom:8px"><span class="badge badge-destructive">Admin</span> Promotions</li>
+      <li style="margin-bottom:8px"><span class="badge badge-destructive">Admin</span> Moderation</li>
+      <li style="margin-bottom:8px"><span class="badge badge-destructive">Admin</span> Throttling</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>6. Design Rules</h2>
+    <ul>
+      <li>No raw hex values in production screens — use design tokens</li>
+      <li>No raw font weights — use token values (400, 500, 600, 700)</li>
+      <li>No raw spacing values — use theme-defined spacing</li>
+      <li>Touch targets &gt;= 44px for accessibility</li>
+      <li>Contrast ratios &gt;= 4.5:1 normal text, &gt;= 3:1 large text</li>
+      <li>Color is not the only means of conveying information</li>
+      <li>Reduced motion support required</li>
+      <li>SafeArea padding required on all screens</li>
+      <li>All screens must have loading, error, and empty states</li>
+      <li>All screens must use design-system atoms (Button, Input, Card, ListItem, Badge, LoadingState, ErrorState, EmptyState)</li>
+    </ul>
+  </div>
+</body>
+</html>

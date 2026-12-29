@@ -1,0 +1,234 @@
+{
+  "query": null,
+  "page": null,
+  "stack": null,
+  "domain": null,
+  "total": 45,
+  "tokens": {
+    "primitive-colors.color-primary": {
+      "file": "primitive-colors",
+      "token": "color-primary",
+      "value": "#EA580C"
+    },
+    "primitive-colors.color-on-primary": {
+      "file": "primitive-colors",
+      "token": "color-on-primary",
+      "value": "#000000"
+    },
+    "primitive-colors.color-secondary": {
+      "file": "primitive-colors",
+      "token": "color-secondary",
+      "value": "#F97316"
+    },
+    "primitive-colors.color-on-secondary": {
+      "file": "primitive-colors",
+      "token": "color-on-secondary",
+      "value": "#000000"
+    },
+    "primitive-colors.color-accent": {
+      "file": "primitive-colors",
+      "token": "color-accent",
+      "value": "#2563EB"
+    },
+    "primitive-colors.color-on-accent": {
+      "file": "primitive-colors",
+      "token": "color-on-accent",
+      "value": "#FFFFFF"
+    },
+    "primitive-colors.color-background": {
+      "file": "primitive-colors",
+      "token": "color-background",
+      "value": "#FFF7ED"
+    },
+    "primitive-colors.color-card": {
+      "file": "primitive-colors",
+      "token": "color-card",
+      "value": "#FFFFFF"
+    },
+    "primitive-colors.color-muted": {
+      "file": "primitive-colors",
+      "token": "color-muted",
+      "value": "#FDF4F0"
+    },
+    "primitive-colors.color-foreground": {
+      "file": "primitive-colors",
+      "token": "color-foreground",
+      "value": "#0F172A"
+    },
+    "primitive-colors.color-muted-foreground": {
+      "file": "primitive-colors",
+      "token": "color-muted-foreground",
+      "value": "#475569"
+    },
+    "primitive-colors.color-border": {
+      "file": "primitive-colors",
+      "token": "color-border",
+      "value": "#FCEAE1"
+    },
+    "primitive-colors.color-destructive": {
+      "file": "primitive-colors",
+      "token": "color-destructive",
+      "value": "#DC2626"
+    },
+    "primitive-colors.color-on-destructive": {
+      "file": "primitive-colors",
+      "token": "color-on-destructive",
+      "value": "#FFFFFF"
+    },
+    "primitive-colors.color-ring": {
+      "file": "primitive-colors",
+      "token": "color-ring",
+      "value": "#EA580C"
+    },
+    "design-tokens.color-background": {
+      "file": "design-tokens",
+      "token": "color-background",
+      "value": "#FFF7ED"
+    },
+    "design-tokens.color-card": {
+      "file": "design-tokens",
+      "token": "color-card",
+      "value": "#FFFFFF"
+    },
+    "design-tokens.color-muted": {
+      "file": "design-tokens",
+      "token": "color-muted",
+      "value": "#FDF4F0"
+    },
+    "design-tokens.color-foreground": {
+      "file": "design-tokens",
+      "token": "color-foreground",
+      "value": "#0F172A"
+    },
+    "design-tokens.color-muted-foreground": {
+      "file": "design-tokens",
+      "token": "color-muted-foreground",
+      "value": "#475569"
+    },
+    "design-tokens.color-border": {
+      "file": "design-tokens",
+      "token": "color-border",
+      "value": "#FCEAE1"
+    },
+    "design-tokens.color-primary": {
+      "file": "design-tokens",
+      "token": "color-primary",
+      "value": "#EA580C"
+    },
+    "design-tokens.color-primary-hover": {
+      "file": "design-tokens",
+      "token": "color-primary-hover",
+      "value": "#c2410c"
+    },
+    "design-tokens.color-accent": {
+      "file": "design-tokens",
+      "token": "color-accent",
+      "value": "#2563EB"
+    },
+    "design-tokens.color-on-accent": {
+      "file": "design-tokens",
+      "token": "color-on-accent",
+      "value": "#FFFFFF"
+    },
+    "design-tokens.color-destructive": {
+      "file": "design-tokens",
+      "token": "color-destructive",
+      "value": "#DC2626"
+    },
+    "design-tokens.color-on-destructive": {
+      "file": "design-tokens",
+      "token": "color-on-destructive",
+      "value": "#FFFFFF"
+    },
+    "design-tokens.color-ring": {
+      "file": "design-tokens",
+      "token": "color-ring",
+      "value": "#EA580C"
+    },
+    "component-tokens.button-primary-background": {
+      "file": "component-tokens",
+      "token": "button-primary-background",
+      "value": "#EA580C"
+    },
+    "component-tokens.button-primary-on": {
+      "file": "component-tokens",
+      "token": "button-primary-on",
+      "value": "#000000"
+    },
+    "component-tokens.button-primary-hover": {
+      "file": "component-tokens",
+      "token": "button-primary-hover",
+      "value": "#c2410c"
+    },
+    "component-tokens.button-secondary-background": {
+      "file": "component-tokens",
+      "token": "button-secondary-background",
+      "value": "transparent"
+    },
+    "component-tokens.button-secondary-border": {
+      "file": "component-tokens",
+      "token": "button-secondary-border",
+      "value": "#EA580C"
+    },
+    "component-tokens.button-secondary-on": {
+      "file": "component-tokens",
+      "token": "button-secondary-on",
+      "value": "#EA580C"
+    },
+    "component-tokens.card-background": {
+      "file": "component-tokens",
+      "token": "card-background",
+      "value": "#FFFFFF"
+    },
+    "component-tokens.card-foreground": {
+      "file": "component-tokens",
+      "token": "card-foreground",
+      "value": "#0F172A"
+    },
+    "component-tokens.input-background": {
+      "file": "component-tokens",
+      "token": "input-background",
+      "value": "#FFFFFF"
+    },
+    "component-tokens.input-border": {
+      "file": "component-tokens",
+      "token": "input-border",
+      "value": "#FCEAE1"
+    },
+    "component-tokens.input-focus-ring": {
+      "file": "component-tokens",
+      "token": "input-focus-ring",
+      "value": "#EA580C"
+    },
+    "component-tokens.badge-primary-background": {
+      "file": "component-tokens",
+      "token": "badge-primary-background",
+      "value": "#EA580C"
+    },
+    "component-tokens.badge-primary-on": {
+      "file": "component-tokens",
+      "token": "badge-primary-on",
+      "value": "#000000"
+    },
+    "component-tokens.badge-muted-background": {
+      "file": "component-tokens",
+      "token": "badge-muted-background",
+      "value": "#FDF4F0"
+    },
+    "component-tokens.badge-muted-foreground": {
+      "file": "component-tokens",
+      "token": "badge-muted-foreground",
+      "value": "#475569"
+    },
+    "component-tokens.badge-destructive-background": {
+      "file": "component-tokens",
+      "token": "badge-destructive-background",
+      "value": "#DC2626"
+    },
+    "component-tokens.badge-destructive-on": {
+      "file": "component-tokens",
+      "token": "badge-destructive-on",
+      "value": "#FFFFFF"
+    }
+  }
+}

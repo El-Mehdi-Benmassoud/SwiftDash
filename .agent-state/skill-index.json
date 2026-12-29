@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "total": 521,
+  "total": 522,
   "skills": [
     {
       "name": "skill-router",
@@ -9,6 +9,14 @@
       "source": "/data/deliveryApp/.claude/skills/skill-router/SKILL.md",
       "plugin_id": "skills/skill-router/SKILL.md",
       "file_path": "/data/deliveryApp/.claude/skills/skill-router/SKILL.md"
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "description": "UI/UX Pro Max skill: design system tokens, component specifications, brand-aligned UI design, design review, design audit, and WCAG accessibility auditing for SwiftDash React Native screens.",
+      "tags": [],
+      "source": "/data/deliveryApp/.claude/skills/ui-ux-pro-max/SKILL.md",
+      "plugin_id": "skills/ui-ux-pro-max/SKILL.md",
+      "file_path": "/data/deliveryApp/.claude/skills/ui-ux-pro-max/SKILL.md"
     },
     {
       "name": "banner-design",

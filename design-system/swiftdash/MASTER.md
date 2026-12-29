@@ -1,216 +1,136 @@
-# Design System Master File
+# SwiftDash Design System — MASTER.md
 
-> **LOGIC:** When building a specific page, first check `design-system/pages/[page-name].md`.
-> If that file exists, its rules **override** this Master file.
-> If not, strictly follow the rules below.
+**Version:** 1.0.0-MVP  
+**Platform:** SwiftDash — DoorDash-style food & local delivery platform  
+**Panels:** Customer, Merchant, Driver, Admin  
+**Tech Stack:** React Native (TypeScript, Expo Router, TanStack Query, Zustand, react-native-maps, expo-secure-store)
 
----
+## 1. Token Architecture (Three-Layer)
 
-**Project:** SWIFTDASH FOOD DELIVERY MARKETPLACE CUSTOMER DISCOVERY CHECKOUT MERCHANT DRIVER
-**Generated:** 2026-12-27 19:16:21
-**Category:** Food Delivery / On-Demand
-**Token files:** `tokens.json` (W3C Design Tokens Community Group JSON).
-Token files are master-level only; `--page` overrides do not emit tokens.
+The SwiftDash design system uses a three-layer token architecture:
 
----
+### Layer 1: Primitive Tokens
+Raw values sourced from the design palette. Stored in `apps/mobile/theme/primitive-colors.ts`.
 
-## Global Rules
+| Token | Value | Description |
+|-------|-------|-------------|
+| color-primary | #EA580C | Orange-600 — primary brand color |
+| color-on-primary | #000000 | Text on primary background |
+| color-secondary | #F97316 | Orange-500 — secondary brand color |
+| color-on-secondary | #000000 | Text on secondary background |
+| color-accent | #2563EB | Blue-600 — accent color |
+| color-on-accent | #FFFFFF | Text on accent background |
+| color-background | #FFF7ED | Orange-50 — page background |
+| color-card | #FFFFFF | Card surface background |
+| color-muted | #FDF4F0 | Orange-100 — muted surface |
+| color-foreground | #0F172A | Slate-900 — primary text |
+| color-muted-foreground | #475569 | Slate-600 — secondary text |
+| color-border | #FCEAE1 | Orange-100-ish — borders/outlines |
+| color-destructive | #DC2626 | Red-600 — destructive actions |
+| color-on-destructive | #FFFFFF | Text on destructive background |
+| color-ring | #EA580C | Orange-600 — focus ring |
 
-### Color Palette
-
-| Role | Hex | CSS Variable |
-|------|-----|--------------|
-| Primary | `#EA580C` | `--color-primary` |
-| On Primary | `#000000` | `--color-on-primary` |
-| Secondary | `#F97316` | `--color-secondary` |
-| On Secondary | `#000000` | `--color-on-secondary` |
-| Accent/CTA | `#2563EB` | `--color-accent` |
-| On Accent/CTA | `#FFFFFF` | `--color-on-accent` |
-| Background | `#FFF7ED` | `--color-background` |
-| Foreground | `#0F172A` | `--color-foreground` |
-| Card | `#FFFFFF` | `--color-card` |
-| Card Foreground | `#0F172A` | `--color-card-foreground` |
-| Muted | `#FDF4F0` | `--color-muted` |
-| Muted Foreground | `#475569` | `--color-muted-foreground` |
-| Border | `#FCEAE1` | `--color-border` |
-| Destructive | `#DC2626` | `--color-destructive` |
-| On Destructive | `#FFFFFF` | `--color-on-destructive` |
-| Ring | `#EA580C` | `--color-ring` |
-
-**Color Notes:** Appetizing orange + trust blue
-
-### Typography
-
-- **Heading Font:** Playfair Display SC
-- **Body Font:** Karla
-- **Mood:** restaurant, menu, culinary, elegant, foodie, hospitality
-- **Google Fonts:** [Playfair Display SC + Karla](https://fonts.googleapis.com/css2?family=Karla:wght@300;400;500;600;700&family=Playfair+Display+SC:wght@400;700&display=swap)
-
-**CSS Import:**
-```css
-@import url('https://fonts.googleapis.com/css2?family=Karla:wght@300;400;500;600;700&family=Playfair+Display+SC:wght@400;700&display=swap');
-```
-
-### Spacing Variables
+### Layer 2: Semantic Tokens
+Maps semantic names to primitive values. Stored in `apps/mobile/theme/design-tokens.ts`.
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `--space-xs` | `4px` / `0.25rem` | Tight gaps |
-| `--space-sm` | `8px` / `0.5rem` | Icon gaps, inline spacing |
-| `--space-md` | `16px` / `1rem` | Standard padding |
-| `--space-lg` | `24px` / `1.5rem` | Section padding |
-| `--space-xl` | `32px` / `2rem` | Large gaps |
-| `--space-2xl` | `48px` / `3rem` | Section margins |
-| `--space-3xl` | `64px` / `4rem` | Hero padding |
+| color-background | #FFF7ED | Page backgrounds |
+| color-card | #FFFFFF | Card surfaces |
+| color-muted | #FDF4F0 | Muted surfaces |
+| color-foreground | #0F172A | Primary text |
+| color-muted-foreground | #475569 | Secondary text |
+| color-border | #FCEAE1 | Borders/outlines |
+| color-primary | #EA580C | Primary interactive |
+| color-primary-hover | #c2410c | Primary hover state |
+| color-accent | #2563EB | Accent interactive |
+| color-on-accent | #FFFFFF | Text on accent |
+| color-destructive | #DC2626 | Destructive/error |
+| color-on-destructive | #FFFFFF | Text on destructive |
+| color-ring | #EA580C | Focus ring |
 
-### Shadow Depths
+### Layer 3: Component Tokens
+Component-level tokens derived from semantic colors. Stored in `apps/mobile/theme/component-tokens.ts`.
 
-| Level | Value | Usage |
+| Token | Value | Usage |
 |-------|-------|-------|
-| `--shadow-sm` | `0 1px 2px rgba(0,0,0,0.05)` | Subtle lift |
-| `--shadow-md` | `0 4px 6px rgba(0,0,0,0.1)` | Cards, buttons |
-| `--shadow-lg` | `0 10px 15px rgba(0,0,0,0.1)` | Modals, dropdowns |
-| `--shadow-xl` | `0 20px 25px rgba(0,0,0,0.15)` | Hero images, featured cards |
+| button-primary-background | #EA580C | Primary button background |
+| button-primary-on | #000000 | Primary button text/icon |
+| button-primary-hover | #c2410c | Primary button hover |
+| button-secondary-background | transparent | Secondary button background |
+| button-secondary-border | #EA580C | Secondary button border |
+| button-secondary-on | #EA580C | Secondary button text/icon |
+| card-background | #FFFFFF | Card background |
+| card-foreground | #0F172A | Card text |
+| input-background | #FFFFFF | Input background |
+| input-border | #FCEAE1 | Input border |
+| input-focus-ring | #EA580C | Input focus ring |
+| badge-primary-background | #EA580C | Primary badge background |
+| badge-primary-on | #000000 | Primary badge text |
+| badge-muted-background | #FDF4F0 | Muted badge background |
+| badge-muted-foreground | #475569 | Muted badge text |
+| badge-destructive-background | #DC2626 | Destructive badge background |
+| badge-destructive-on | #FFFFFF | Destructive badge text |
 
----
+## 2. Spacing & Typography Scale
 
-## Component Specs
+| Token | Value | Usage |
+|-------|-------|-------|
+| spacing-xs | 4px | Extra small spacing |
+| spacing-sm | 8px | Small spacing |
+| spacing-md | 16px | Medium spacing |
+| spacing-lg | 24px | Large spacing |
+| spacing-xl | 32px | Extra large spacing |
+| font-size-xs | 12px | Extra small text |
+| font-size-sm | 14px | Small text |
+| font-size-md | 16px | Medium text |
+| font-size-lg | 18px | Large text |
+| font-size-xl | 20px | Extra large text |
+| font-size-2xl | 24px | 2x large text |
+| font-weight-normal | 400 | Normal font weight |
+| font-weight-medium | 500 | Medium font weight |
+| font-weight-semibold | 600 | Semibold font weight |
+| font-weight-bold | 700 | Bold font weight |
+| border-radius-sm | 8px | Small border radius |
+| border-radius-md | 12px | Medium border radius |
+| border-radius-lg | 16px | Large border radius |
 
-### Buttons
+## 3. Design Rules (Non-Negotiable)
 
-```css
-/* Primary Button */
-.btn-primary {
-  background: #2563EB;
-  color: #FFFFFF;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
+1. **No raw hex values** in production screens — all colors must come from `PRIMITIVE_COLORS` → `SEMANTIC_COLORS` → `COMPONENT_TOKENS`
+2. **No raw font weights** — use token values (`'400'`, `'500'`, `'600'`, `'700'`)
+3. **No raw spacing values** — use theme-defined spacing tokens
+4. **Touch targets >= 44px** for accessibility
+5. **Contrast ratios >= 4.5:1** for normal text, >= 3:1 for large text (WCAG 2.2 AA)
+6. **Color is not the only means** of conveying information
+7. **Reduced motion** support required
+8. **SafeArea** padding required on all screens
+9. **All screens** must have loading, error, and empty states
+10. **All screens** must use design-system atoms (Button, Input, Card, ListItem, Badge, LoadingState, ErrorState, EmptyState)
 
-.btn-primary:hover {
-  opacity: 0.9;
-  transform: translateY(-1px);
-}
+## 4. Component Library
 
-/* Secondary Button */
-.btn-secondary {
-  background: transparent;
-  color: #0F172A;
-  border: 2px solid #EA580C;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-weight: 600;
-  transition: all 200ms ease;
-  cursor: pointer;
-}
+Shared ui-kit components re-exported via `apps/mobile/components/ui/`:
+- Button — primary, secondary, outline variants
+- Input — text input with label, error state
+- Card — container with shadow
+- ListItem — list row with title/subtitle
+- Badge — status badge (primary, muted, destructive)
+- LoadingState — loading spinner
+- ErrorState — error with retry
+- EmptyState — empty state with message
+
+## 5. Color Palette Reference
+
 ```
-
-### Cards
-
-```css
-.card {
-  background: #FFF7ED;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: var(--shadow-md);
-  transition: all 200ms ease;
-  cursor: pointer;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
-}
+Primary:   #EA580C (orange-600)
+Secondary: #F97316 (orange-500)
+Accent:    #2563EB (blue-600)
+Background:#FFF7ED (orange-50)
+Card:      #FFFFFF
+Muted:     #FDF4F0 (orange-100)
+Foreground:#0F172A (slate-900)
+MutedFG:   #475569 (slate-600)
+Border:    #FCEAE1
+Destructive:#DC2626 (red-600)
 ```
-
-### Inputs
-
-```css
-.input {
-  padding: 12px 16px;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  font-size: 16px;
-  transition: border-color 200ms ease;
-}
-
-.input:focus {
-  border-color: #EA580C;
-  outline: none;
-  box-shadow: 0 0 0 3px #EA580C20;
-}
-```
-
-### Modals
-
-```css
-.modal-overlay {
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-}
-
-.modal {
-  background: white;
-  border-radius: 16px;
-  padding: 32px;
-  box-shadow: var(--shadow-xl);
-  max-width: 500px;
-  width: 90%;
-}
-```
-
----
-
-## Style Guidelines
-
-**Style:** Vibrant & Block-based
-
-**Keywords:** Bold, energetic, playful, block layout, geometric shapes, high color contrast, duotone, modern, energetic
-
-**Best For:** Startups, creative agencies, gaming, social media, youth-focused, entertainment, consumer
-
-**Key Effects:** Large sections (48px+ gaps), animated patterns, bold hover (color shift), scroll-snap, large type (32px+), 200-300ms
-
-### Page Pattern
-
-**Pattern Name:** Hero-Centric Design
-
-- **Conversion Strategy:** One primary CTA. Let the hero dominate the initial viewport without hiding the next content cue. Use a static hero and non-pulsing CTA when reduced motion is requested; provide video controls. Pause hero media offscreen/hidden and keep the final hero message and CTA static under reduced motion.
-- **CTA Placement:** Hero dominant (center/bottom) + Sticky nav CTA
-- **Section Order:** Full-bleed Hero (headline + visual) > Single value prop strip > Key benefit or proof > Primary CTA
-
----
-
-## Anti-Patterns (Do NOT Use)
-
-- ❌ Muted colors
-- ❌ Low energy
-
-### Additional Forbidden Patterns
-
-- ❌ **Emojis as icons** — Use SVG icons (Heroicons, Lucide, Simple Icons)
-- ❌ **Missing cursor:pointer** — All clickable elements must have cursor:pointer
-- ❌ **Layout-shifting hovers** — Avoid scale transforms that shift layout
-- ❌ **Low contrast text** — Maintain 4.5:1 minimum contrast ratio
-- ❌ **Instant state changes** — Always use transitions (150-300ms)
-- ❌ **Invisible focus states** — Focus states must be visible for a11y
-
----
-
-## Pre-Delivery Checklist
-
-Before delivering any UI code, verify:
-
-- [ ] No emojis used as icons (use SVG instead)
-- [ ] All icons from consistent icon set (Heroicons/Lucide)
-- [ ] `cursor-pointer` on all clickable elements
-- [ ] Hover states with smooth transitions (150-300ms)
-- [ ] Light mode: text contrast 4.5:1 minimum
-- [ ] Focus states visible for keyboard navigation
-- [ ] `prefers-reduced-motion` respected
-- [ ] Responsive: 375px, 768px, 1024px, 1440px
-- [ ] No content hidden behind fixed navbars
-- [ ] No horizontal scroll on mobile

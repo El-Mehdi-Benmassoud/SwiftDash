@@ -1,0 +1,66 @@
+{
+  "version": "1.0.0-mvp",
+  "platform": "SwiftDash",
+  "description": "Feature backlog organized by Phase 0-3 with gate definitions",
+  "phases": {
+    "phase-0": {
+      "name": "Foundation",
+      "description": "Repo scaffolding, shared contracts/type generation, discovery-server (Eureka), api-gateway (Spring Security JWT), local Docker Compose",
+      "gate": "permitAll() removed, Docker/Eureka boot verified, MockMvc/Testcontainers tests pass (or compile verified if Docker unavailable), Jest open handles resolved, frozen design tokens used",
+      "backend_tasks": ["T001", "T002", "T003", "T004", "T005"],
+      "frontend_tasks": ["W0-01", "W0-02", "W0-03", "W0-04"],
+      "infra_tasks": [],
+      "task_count": 9
+    },
+    "phase-1": {
+      "name": "Core Services & App Shell",
+      "description": "auth-user-service, restaurant-menu-service, apps/mobile shell + auth/navigation + generated API client",
+      "gate": "Wave 0 fully MERGED + integration-evaluator PASS",
+      "backend_tasks": ["T006", "T007"],
+      "frontend_tasks": ["W1-01", "W1-02", "W1-03", "W1-04", "W1-05"],
+      "infra_tasks": [],
+      "task_count": 7
+    },
+    "phase-2": {
+      "name": "Order & Payment",
+      "description": "order-service (FSM + Kafka Outbox), payment-service, Customer menu/cart/checkout screens, Merchant order/menu screens",
+      "gate": "Wave 1 fully MERGED + integration-evaluator PASS",
+      "backend_tasks": ["T008", "T009"],
+      "frontend_tasks": ["W2-01", "W2-02", "W2-03", "W2-04", "W2-05", "W2-06", "W2-07", "W2-08"],
+      "infra_tasks": [],
+      "task_count": 10
+    },
+    "phase-3": {
+      "name": "Real-Time Logistics",
+      "description": "dispatch-location-service (Redis Geo + Kafka tracking), notification-service, Driver offer/navigation/POD screens, Customer live-tracking map screen",
+      "gate": "Wave 2 fully MERGED + integration-evaluator PASS",
+      "backend_tasks": ["T010", "T011"],
+      "frontend_tasks": ["W3-01", "W3-02", "W3-03", "W3-04", "W3-05", "W3-06", "W3-07", "W3-08"],
+      "infra_tasks": [],
+      "task_count": 10
+    },
+    "phase-4": {
+      "name": "Ops, Hardening & AWS",
+      "description": "Admin live-ops/zone/promo module, AWS Terraform modules, CI/CD pipelines",
+      "gate": "Wave 3 fully MERGED + integration-evaluator PASS",
+      "backend_tasks": ["T012", "T013", "T014"],
+      "frontend_tasks": ["W4-01", "W4-02", "W4-03", "W4-04", "W4-05"],
+      "infra_tasks": ["I001", "I002", "I003"],
+      "task_count": 11
+    }
+  },
+  "total_tasks": 47,
+  "merged_tasks": 47,
+  "pending_tasks": 0,
+  "blocked_tasks": 0,
+  "all_merged": true,
+  "wave_gates": {
+    "wave_0_gate": "integration-evaluator PASS",
+    "wave_1_gate": "integration-evaluator PASS",
+    "wave_2_gate": "integration-evaluator PASS",
+    "wave_3_gate": "integration-evaluator PASS",
+    "wave_4_gate": "integration-evaluator PASS"
+  },
+  "forbidden_libraries": ["Ribbon", "Hystrix", "Zuul", "Spring Cloud Sleuth", "RestTemplate"],
+  "zero_forbidden_imports": true
+}
