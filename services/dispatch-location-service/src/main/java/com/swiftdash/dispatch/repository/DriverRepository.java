@@ -13,7 +13,7 @@ import java.util.UUID;
 @Repository
 public interface DriverRepository extends JpaRepository<Driver, UUID> {
     Optional<Driver> findByUserId(java.util.UUID userId);
-    List<Driver> findByStatusAndIsOnline(com.swiftdash.dispatch.entity.Driver.DriverStatus status, boolean online);
+    List<Driver> findByStatus(com.swiftdash.dispatch.entity.Driver.DriverStatus status);
 
     @Query("SELECT d FROM Driver d WHERE d.status = :status AND d.updatedAt > :since")
     List<Driver> findOnlineDriversSince(@Param("status") com.swiftdash.dispatch.entity.Driver.DriverStatus status, @Param("since") java.time.Instant since);
