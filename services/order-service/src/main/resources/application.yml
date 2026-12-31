@@ -52,3 +52,14 @@ logging:
   level:
     com.swiftdash: DEBUG
     org.springframework.kafka: DEBUG
+eureka:
+  client:
+    service-url:
+      defaultZone: http://admin:${EUREKA_ADMIN_PASSWORD}@discovery-server:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+  instance:
+    prefer-ip-address: true
+    metadata-map:
+      user.name: admin
+      user.password: ${EUREKA_ADMIN_PASSWORD}
