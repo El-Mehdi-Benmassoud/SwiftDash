@@ -168,7 +168,11 @@ describe('AdminModerationScreen', () => {
 
     await findByText('me@example.com');
 
-    fireEvent.press(getAllByText('Suspend')[0]);
+    // The component should show an alert when trying to suspend own account
+    // We need to await the act that triggers the alert
+    await waitFor(() => {
+      fireEvent.press(getAllByText('Suspend')[0]);
+    });
 
     await waitFor(() => {
       expect(Alert.alert).toHaveBeenCalledWith(

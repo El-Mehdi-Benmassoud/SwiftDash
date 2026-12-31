@@ -7,6 +7,7 @@ import java.util.UUID;
 public class MenuItemDto {
     private UUID id;
     private UUID categoryId;
+    private String categoryName;
     private String name;
     private String description;
     private BigDecimal price;
@@ -19,11 +20,12 @@ public class MenuItemDto {
 
     public MenuItemDto() {}
 
-    public MenuItemDto(UUID id, UUID categoryId, String name, String description, BigDecimal price,
+    public MenuItemDto(UUID id, UUID categoryId, String categoryName, String name, String description, BigDecimal price,
             boolean isAvailable, boolean isOutOfStock, String imageUrl, Integer sortOrder,
             Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.categoryId = categoryId;
+        this.categoryName = categoryName;
         this.name = name;
         this.description = description;
         this.price = price;
@@ -40,6 +42,9 @@ public class MenuItemDto {
 
     public UUID getCategoryId() { return categoryId; }
     public void setCategoryId(UUID categoryId) { this.categoryId = categoryId; }
+
+    public String getCategoryName() { return categoryName; }
+    public void setCategoryName(String categoryName) { this.categoryName = categoryName; }
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }

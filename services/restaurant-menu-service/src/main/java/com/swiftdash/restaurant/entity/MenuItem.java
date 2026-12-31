@@ -16,8 +16,9 @@ public class MenuItem {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "category_id", nullable = false)
-    private UUID categoryId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id", nullable = false)
+    private MenuCategory category;
 
     @Column(nullable = false)
     private String name;
@@ -53,8 +54,8 @@ public class MenuItem {
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
 
-    public UUID getCategoryId() { return categoryId; }
-    public void setCategoryId(UUID categoryId) { this.categoryId = categoryId; }
+    public MenuCategory getCategory() { return category; }
+    public void setCategory(MenuCategory category) { this.category = category; }
 
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }

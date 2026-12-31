@@ -106,8 +106,8 @@ public class MenuService {
                 .stream().map(this::toItemDto).collect(Collectors.toList());
         } else if (restaurantId != null) {
             Page<MenuItem> items = availableOnly
-                ? itemRepository.findByRestaurantIdAndIsAvailableTrue(restaurantId, PageRequest.of(page, size))
-                : itemRepository.findByRestaurantId(restaurantId, PageRequest.of(page, size));
+                ? itemRepository.findAllByRestaurantIdAndIsAvailableTrue(restaurantId, PageRequest.of(page, size))
+                : itemRepository.findAllByRestaurantId(restaurantId, PageRequest.of(page, size));
             return items.stream().map(this::toItemDto).collect(Collectors.toList());
         }
         return List.of();
@@ -119,7 +119,7 @@ public class MenuService {
             .orElseThrow(() -> new com.swiftdash.shared.exception.NotFoundException("CATEGORY_NOT_FOUND", "Category not found"));
 
         com.swiftdash.restaurant.entity.MenuItem item = new com.swiftdash.restaurant.entity.MenuItem();
-        item.setCategoryId(request.getCategoryId());
+        item.setCategory(category);
         item.setName(request.getName());
         item.setDescription(request.getDescription());
         item.setPrice(request.getPrice());
@@ -174,7 +174,7 @@ public class MenuService {
         try {
             UUID userId = UUID.fromString(userIdStr);
             return itemRepository.findById(itemId)
-                .flatMap(i -> categoryRepository.findById(i.getCategoryId()))
+                .flatMap(i -> categoryRepository.findById(i.getCategory().getId()))
                 .flatMap(c -> restaurantRepository.findById(c.getRestaurantId()))
                 .map(r -> r.getOwnerUserId().equals(userId))
                 .orElse(false);
@@ -199,7 +199,8 @@ public class MenuService {
     private com.swiftdash.restaurant.dto.MenuItemDto toItemDto(com.swiftdash.restaurant.entity.MenuItem i) {
         com.swiftdash.restaurant.dto.MenuItemDto dto = new com.swiftdash.restaurant.dto.MenuItemDto();
         dto.setId(i.getId());
-        dto.setCategoryId(i.getCategoryId());
+        dto.setCategoryId(i.getCategory().getId());
+        dto.setCategoryName(i.getCategory().getName());
         dto.setName(i.getName());
         dto.setDescription(i.getDescription());
         dto.setPrice(i.getPrice());

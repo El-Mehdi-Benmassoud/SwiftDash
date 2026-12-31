@@ -23,7 +23,11 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(org.springframework.security.config.http.SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/actuator/health", "/actuator/info", "/dispatch/location", "/dispatch/nearby", "/dispatch/offers/**", "/dispatch/tracking/**").permitAll()
+                .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                .requestMatchers("/dispatch/location").hasRole("DRIVER")
+                .requestMatchers("/dispatch/nearby").hasRole("DRIVER")
+                .requestMatchers("/dispatch/offers/**").hasRole("DRIVER")
+                .requestMatchers("/dispatch/tracking/**").authenticated()
                 .anyRequest().authenticated()
             )
             .oauth2ResourceServer(oauth2 -> oauth2

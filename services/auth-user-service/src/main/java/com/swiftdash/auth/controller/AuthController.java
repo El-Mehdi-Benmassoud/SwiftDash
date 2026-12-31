@@ -13,11 +13,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/auth")
@@ -83,11 +86,46 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public ResponseEntity<AuthResponse> refresh() {
-        // In real implementation: validate refresh token from secure store/cookie
-        // For MVP, we issue new access token based on current authentication
-        // Real implementation would use refresh token rotation
-        throw new UnsupportedOperationException("Refresh token rotation not implemented in MVP");
+    public ResponseEntity<AuthResponse> refresh(@RequestBody Map<String, String> request) {
+        String refreshToken = request.get("refresh_token");
+        if (refreshToken == null || refreshToken.isBlank()) {
+            throw new BadRequestException("MISSING_REFRESH_TOKEN", "Refresh token is required");
+        }
+
+        try {
+            // Validate refresh token (simple validation - in production would check against secure store)
+            Jwt parsedRefresh = NimbusJwtDecoder.withJwkSetUri("http://localhost:8081/.well-known/jwks.json")
+                .build()
+                .decode(refreshToken);
+
+            String subject = parsedRefresh.getSubject();
+            String type = parsedRefresh.getClaimAsString("type");
+            if (!"refresh".equals(type)) {
+                throw new BadRequestException("INVALID_TOKEN_TYPE", "Token is not a refresh token");
+            }
+
+            var user = userService.findById(java.util.UUID.fromString(subject))
+                .orElseThrow(() -> new BadRequestException("USER_NOT_FOUND", "User not found"));
+
+            if (!user.isActive()) {
+                throw new BadRequestException("ACCOUNT_SUSPENDED", "Account is suspended");
+            }
+
+            // Generate new access token
+            String accessToken = jwtService.generateAccessToken(
+                user.getId().toString(),
+                user.getEmail(),
+                user.getRole().name(),
+                user.getPermissions()
+            );
+
+            // Optionally generate new refresh token (rotation)
+            String newRefreshToken = jwtService.generateRefreshToken(user.getId().toString());
+
+            return ResponseEntity.ok(new AuthResponse(accessToken, newRefreshToken, "Bearer", 900, toUserDto(user)));
+        } catch (Exception e) {
+            throw new BadRequestException("INVALID_REFRESH_TOKEN", "Invalid or expired refresh token");
+        }
     }
 
     @GetMapping("/me")

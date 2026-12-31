@@ -41,7 +41,9 @@ class RestaurantMenuServiceDomainLogicTest {
     void menuItemDefaultsToAvailableAndInStock() {
         MenuItem item = new MenuItem();
         item.setId(UUID.randomUUID());
-        item.setCategoryId(UUID.randomUUID());
+        MenuCategory category = new MenuCategory();
+        category.setId(UUID.randomUUID());
+        item.setCategory(category);
         item.setName("Cheeseburger");
         item.setPrice(new BigDecimal("12.50"));
 

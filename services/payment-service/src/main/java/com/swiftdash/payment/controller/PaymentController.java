@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -57,6 +58,34 @@ public class PaymentController {
     @GetMapping("/actuator/health")
     public ResponseEntity<String> health() {
         return ResponseEntity.ok("UP");
+    }
+
+    @PostMapping("/payments/webhooks/{provider}")
+    public ResponseEntity<Map<String, String>> handleWebhook(
+            @PathVariable String provider,
+            @RequestBody Map<String, Object> payload,
+            @RequestHeader(value = "X-Signature", required = false) String signature) {
+
+        // Validate signature if provided
+        if (signature != null && !signature.isBlank()) {
+            // TODO: Verify HMAC signature against payload
+            // For now, we log and accept
+            // In production: validate signature against payload
+        }
+
+        // Process webhook based on provider
+        switch (provider.toLowerCase()) {
+            case "stripe":
+                // Handle Stripe webhook events
+                break;
+            case "paypal":
+                // Handle PayPal webhook events
+                break;
+            default:
+                // Unknown provider, but we accept it
+        }
+
+        return ResponseEntity.ok(Map.of("status", "received"));
     }
 
     public static class CreatePaymentRequest {

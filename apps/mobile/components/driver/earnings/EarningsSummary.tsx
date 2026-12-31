@@ -38,7 +38,7 @@ export function EarningsSummary({ earnings }: EarningsSummaryProps) {
     <View style={styles.container}>
       <Card style={styles.statCard}>
         <Text style={styles.statLabel}>Total Paid</Text>
-        <Text style={styles.statAmount}>${totalPaid.toFixed(2)}</Text>
+        <Text style={styles.statAmount}>{'$' + totalPaid.toFixed(2)}</Text>
       </Card>
 
       <View style={styles.section}>
