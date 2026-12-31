@@ -22,6 +22,7 @@ public class GatewayConfig {
                 .pathMatchers(HttpMethod.OPTIONS).permitAll()
                 .pathMatchers("/actuator/health", "/actuator/info", "/.well-known/jwks.json", "/auth/register", "/auth/login").permitAll()
                 .pathMatchers("/payments/webhooks/**").permitAll()
+                .pathMatchers(HttpMethod.GET, "/restaurants", "/restaurants/**", "/menu", "/menu/**").permitAll()
                 .pathMatchers("/actuator/gateway/routes").hasRole("ADMIN")
                 .anyExchange().authenticated()
             )
@@ -58,6 +59,8 @@ public class GatewayConfig {
 
     @Bean
     public RedisRateLimiter redisRateLimiter() {
-        return new RedisRateLimiter(100, 20);
+        // Constructor: RedisRateLimiter(replenishRate, burstCapacity)
+        // burstCapacity must be >= replenishRate
+        return new RedisRateLimiter(20, 100);
     }
 }

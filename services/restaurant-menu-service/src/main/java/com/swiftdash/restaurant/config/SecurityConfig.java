@@ -39,7 +39,7 @@ public class SecurityConfig {
 
     @Bean
     public JwtDecoder jwtDecoder() {
-        return NimbusJwtDecoder.withJwkSetUri("http://localhost:8081/.well-known/jwks.json").build();
+        return NimbusJwtDecoder.withJwkSetUri("http://auth-user-service:8081/.well-known/jwks.json").build();
     }
 
     @Bean

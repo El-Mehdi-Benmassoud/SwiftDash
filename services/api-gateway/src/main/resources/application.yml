@@ -8,6 +8,10 @@ spring:
     name: api-gateway
   cloud:
     gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
       routes:
         - id: auth-user-service
           uri: lb://auth-user-service
@@ -58,13 +62,23 @@ spring:
             allowedMethods: "*"
             allowedHeaders: "*"
             allowCredentials: true
+    consul:
+      enabled: false
+  config:
+    import: "optional:configserver:"
   security:
     oauth2:
       resourceserver:
         jwt:
           issuer-uri: http://auth-user-service:8081
+  eureka:
+    client:
+      service-url:
+        defaultZone: http://admin:${EUREKA_ADMIN_PASSWORD}@discovery-server:8761/eureka/
+      register-with-eureka: true
+      fetch-registry: true
   redis:
-    host: localhost
+    host: redis
     port: 6379
 
 resilience4j:
@@ -127,14 +141,14 @@ resilience4j:
         waitDurationInOpenState: 30s
         failureRateThreshold: 50
 
-  management:
-    endpoints:
-      web:
-        exposure:
-          include: health,info
-    main:
-      allow-bean-definition-overriding: true
-    health:
-      show-details: true
-    circuitbreakers:
-      enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  main:
+    allow-bean-definition-overriding: true
+  health:
+    show-details: true
+  circuitbreakers:
+    enabled: true
